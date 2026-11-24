@@ -1,0 +1,13 @@
+{
+  "name": "semastruct",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A lean skeleton that turns a short questionnaire into structured queries and rendered results, driven by JSON config.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env.local server.js",
+    "test": "node --env-file-if-exists=.env.local --test"
+  }
+}

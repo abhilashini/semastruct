@@ -1,3 +1,5 @@
 .env*
-.kiro
+!.env.example
+node_modules/
 .DS_Store
+# NOTE: never ignore .kiro/ - the hackathon requires it in the repo

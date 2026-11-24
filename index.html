@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>semastruct</title>
+  </head>
+  <body>
+    <h1>semastruct</h1>
+    <p>Setup check: <code id="status">checking…</code></p>
+    <script type="module">
+      const el = document.getElementById('status');
+      try {
+        const r = await fetch('/api/health');
+        el.textContent = JSON.stringify(await r.json());
+      } catch (e) {
+        el.textContent = 'API unreachable';
+      }
+    </script>
+  </body>
+</html>
