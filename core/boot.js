@@ -1,0 +1,88 @@
+// @ts-check
+// Browser entry. boot() loads a config; mount() renders one (the admin preview calls mount directly).
+import './builtins.js';
+import { h } from './dom.js';
+import { get, register } from './registry.js';
+import { runApp } from './run.js';
+import { validateConfig } from './validate.js';
+
+/** @param {string} url */
+async function getJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Could not load ${url} (${res.status})`);
+  return res.json();
+}
+
+/** @param {HTMLElement} root @param {string} message @param {string[]} [details] */
+function showProblem(root, message, details = []) {
+  root.replaceChildren(
+    h('div', { class: 'status error', role: 'alert' }, h('strong', {}, message), details.length ? h('ul', {}, details.map((d) => h('li', {}, d))) : null),
+  );
+}
+
+/**
+ * @param {HTMLElement} root
+ * @param {{config: string, extend?: () => Promise<{default?: (core: {register: typeof register}) => void}>}} opts
+ */
+export async function boot(root, { config: configPath, extend }) {
+  root.replaceChildren(h('p', { class: 'status' }, 'Loading…'));
+  try {
+    const configUrl = new URL(configPath, location.href).href;
+    const [config, providers] = await Promise.all([getJson(configUrl), getJson('/api/providers')]);
+    if (extend) (await extend()).default?.({ register });
+    const issues = validateConfig(config, { providers });
+    if (issues.length) return showProblem(root, 'This app has a configuration problem.', issues.map((i) => `${i.path}: ${i.message}`));
+    mount(root, config, { configUrl });
+  } catch (err) {
+    showProblem(root, err instanceof Error ? err.message : 'Something went wrong.');
+  }
+}
+
+/**
+ * @param {HTMLElement} root
+ * @param {any} config a validated config
+ * @param {{configUrl?: string}} [opts]
+ */
+export function mount(root, config, { configUrl = location.href } = {}) {
+  const controls = config.questions.map((/** @type {any} */ q) => ({ q, ui: get('question', q.type).render(q) }));
+  const layout = get('layout', config.results.layout);
+  const results = h('section', { class: 'results', 'aria-live': 'polite' });
+  const submit = /** @type {HTMLButtonElement} */ (h('button', { type: 'submit', class: 'primary' }, 'Show results'));
+  const form = h('form', { class: 'form', novalidate: true }, controls.map((/** @type {any} */ c) => c.ui.el), submit);
+  let latest = 0;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    /** @type {Record<string, any>} */
+    const answers = {};
+    let firstMissing = null;
+    for (const { q, ui } of controls) {
+      const value = ui.read();
+      const empty = value === '' || (Array.isArray(value) && value.length === 0);
+      ui.setError(q.required && empty ? 'Please answer this question.' : '');
+      if (q.required && empty && !firstMissing) firstMissing = ui;
+      answers[q.id] = value;
+    }
+    if (firstMissing) return firstMissing.focus();
+
+    const mine = ++latest;
+    submit.disabled = true;
+    results.setAttribute('aria-busy', 'true');
+    results.replaceChildren(h('p', { class: 'status' }, 'Searching…'));
+    try {
+      const items = await runApp(config, answers, { configUrl });
+      if (mine !== latest) return;
+      results.replaceChildren(items.length ? layout.render(items, config.results.fields) : h('p', { class: 'status' }, 'No results. Try different answers.'));
+    } catch (err) {
+      if (mine !== latest) return;
+      results.replaceChildren(h('p', { class: 'status error', role: 'alert' }, err instanceof Error ? err.message : 'Something went wrong.'));
+    } finally {
+      if (mine === latest) {
+        submit.disabled = false;
+        results.removeAttribute('aria-busy');
+      }
+    }
+  });
+
+  root.replaceChildren(h('header', {}, h('h1', {}, config.title), config.description ? h('p', { class: 'lead' }, config.description) : null), form, results);
+}

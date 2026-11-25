@@ -1,5 +1,5 @@
 // @ts-check
-import { ProviderError, getJson, intParam, needKey } from '../_lib/provider.js';
+import { ProviderError, decodeEntities, getJson, intParam, needKey } from '../_lib/provider.js';
 
 export default {
   id: 'youtube',
@@ -18,6 +18,15 @@ export default {
       key: needKey(env, 'YT_DATA_KW'),
     }).toString();
     const body = await getJson(fetch, 'YouTube', url.href);
-    return { items: body.items ?? [], meta: {} };
+    const items = (body.items ?? []).map((/** @type {any} */ item) => ({
+      ...item,
+      snippet: {
+        ...item.snippet,
+        title: decodeEntities(item.snippet?.title),
+        channelTitle: decodeEntities(item.snippet?.channelTitle),
+        description: decodeEntities(item.snippet?.description),
+      },
+    }));
+    return { items, meta: {} };
   },
 };

@@ -4,17 +4,26 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>semastruct</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="core/style.css" />
   </head>
   <body>
-    <h1>semastruct</h1>
-    <p>Setup check: <code id="status">checking…</code></p>
+    <main>
+      <h1>semastruct</h1>
+      <p class="lead">One small core. Many apps. Each one is a questionnaire, a data source, and a layout.</p>
+      <ul class="apps">
+        <li><a href="apps/workout/"><strong>Workout picker</strong><br /><span class="muted">Answers become a YouTube search.</span></a></li>
+      </ul>
+      <p class="muted" id="status"></p>
+    </main>
     <script type="module">
-      const el = document.getElementById('status');
+      // Setup check: which provider keys does the server see (true/false only)?
       try {
-        const r = await fetch('/api/health');
-        el.textContent = JSON.stringify(await r.json());
-      } catch (e) {
-        el.textContent = 'API unreachable';
+        const { keys } = await (await fetch('/api/health')).json();
+        const missing = Object.keys(keys).filter((k) => !keys[k]);
+        document.getElementById('status').textContent = missing.length ? `Missing keys: ${missing.join(', ')}` : '';
+      } catch {
+        document.getElementById('status').textContent = 'API unreachable';
       }
     </script>
   </body>

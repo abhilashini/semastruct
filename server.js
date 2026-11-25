@@ -45,7 +45,13 @@ async function serveStatic(pathname, res) {
   try {
     const data = await readFile(file);
     return send(res, 200, data, TYPES[extname(file)] ?? 'application/octet-stream');
-  } catch {
+  } catch (err) {
+    // /apps/workout -> /apps/workout/ so relative links in index.html resolve
+    if (err.code === 'EISDIR') {
+      res.statusCode = 301;
+      res.setHeader('location', pathname + '/');
+      return res.end();
+    }
     return send(res, 404, 'Not found');
   }
 }

@@ -1,0 +1,28 @@
+// @ts-check
+import { h } from '../dom.js';
+import { answerOf, checkOptions, shell } from './shared.js';
+
+export default {
+  /** @param {any} q @param {(m: string) => void} bad */
+  validate(q, bad) {
+    checkOptions(q, bad);
+    if (q.default !== undefined && !(q.options ?? []).some((/** @type {any} */ o) => o?.label === q.default)) {
+      bad('default must match an option label');
+    }
+  },
+  /** @param {any} q */
+  render(q) {
+    const name = `q-${q.id}`;
+    const choices = q.options.map((/** @type {any} */ o, /** @type {number} */ i) =>
+      h('label', { class: 'choice' }, h('input', { type: 'radio', name, value: i, checked: o.label === q.default }), h('span', {}, o.label)),
+    );
+    const ui = shell(q, { group: true }, h('div', { class: 'choices' }, choices));
+    return {
+      ...ui,
+      read() {
+        const picked = /** @type {HTMLInputElement | null} */ (ui.el.querySelector('input:checked'));
+        return picked ? answerOf(q.options[Number(picked.value)]) : '';
+      },
+    };
+  },
+};

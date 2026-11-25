@@ -19,12 +19,12 @@
 - [x] 7. Tests use saved samples in `test/fixtures/`; no live calls.
 
 ### Browser
-- [ ] 8. `core/questions/`: single, multi, slider, text; required check; accessible markup. Req 2.
-- [ ] 9. `core/layouts/`: grid, list, highlight; text only, http(s) links only; loading, empty, error. Req 6.
-- [ ] 10. `core/boot.js` and `local_matrix` loader (STAR). Req 4.
+- [x] 8. `core/questions/`: single, multi, slider, text; required check; accessible markup. Req 2.
+- [x] 9. `core/layouts/`: grid, list, highlight; text only, http(s) links only; loading, empty, error. Req 6.
+- [x] 10. `core/boot.js` and `local_matrix` loader (STAR). Req 4.
 
 ### Prove it
-- [ ] 11. `apps/workout/` runs end to end on the core with no core edits. Req 1 to 8.
+- [x] 11. `apps/workout/` runs end to end on the core with no core edits. Req 1 to 8.
 - [ ] 12. Hook: validate `apps/**/config.json` on save. Steering `schema.md` for config files.
 
 ## Task Dependency Graph

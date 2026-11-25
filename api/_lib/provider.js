@@ -53,4 +53,20 @@ export function intParam(raw, { min, max, fallback }) {
   return Number.isNaN(n) ? fallback : Math.min(max, Math.max(min, n));
 }
 
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+/**
+ * Decode HTML entities once (YouTube search returns "&#39;" and "&amp;" in titles).
+ * The browser renders text as text, so decoding is safe.
+ * @param {any} value
+ */
+export function decodeEntities(value) {
+  if (typeof value !== 'string') return value;
+  return value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (match, code) => {
+    if (code[0] !== '#') return NAMED[/** @type {keyof typeof NAMED} */ (code.toLowerCase())];
+    const point = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+    return point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : match;
+  });
+}
+
 export const USER_AGENT = 'semastruct-hackathon/0.1 (github.com/abhilashini/semastruct)';
