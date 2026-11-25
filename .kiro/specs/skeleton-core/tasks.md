@@ -9,9 +9,9 @@ Each task ends with passing `npm test`. Tick a box when done.
 - [x] 4. `core/validate.js`: path-based errors, registry-aware, provider params checked. Req 1.
 
 ## Server
-- [ ] 5. `api/proxy.js`: param allowlist, cache, rate limit, `{items, meta}`. Req 7.
-- [ ] 6. `api/providers/`: `youtube`, `openweather`, `places` (Nominatim then Overpass), plus `/api/providers`.
-- [ ] 7. Tests use saved samples in `test/fixtures/`; no live calls.
+- [x] 5. `api/proxy.js`: param allowlist, cache, rate limit, `{items, meta}`. Req 7.
+- [x] 6. `api/_providers/`: `youtube`, `openweather`, `places` (Nominatim then Overpass), plus `/api/providers`.
+- [x] 7. Tests use saved samples in `test/fixtures/`; no live calls.
 
 ## Browser
 - [ ] 8. `core/questions/`: single, multi, slider, text; required check; accessible markup. Req 2.
