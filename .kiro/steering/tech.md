@@ -7,6 +7,7 @@
 
 ## Run and test
 - `npm run dev` serves on http://localhost:3000. `npm test` runs `node:test`. Tests live in `test/`.
+- `npm run validate` checks every `apps/*/config.json`. Hooks in `.kiro/hooks/` run it on save and block `.env` access.
 - Write a test with each feature. Keep tests fast and offline; use saved sample responses, not live APIs.
 
 ## Env vars

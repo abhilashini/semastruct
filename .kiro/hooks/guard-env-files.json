@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Block access to .env files",
+      "trigger": "PreToolUse",
+      "description": "Stops file tools from reading or writing .env and .env.* files (API keys). .env.example is allowed.",
+      "matcher": "^(read_file|read_multiple_files|fs_write|str_replace|fs_append|grep_search)$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/guard-env.js",
+        "timeout": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Validate app config on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the schema validator when an app's config.json is saved, so a bad config is caught before the app is opened.",
+      "matcher": "apps/[^/]+/config\\.json$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/validate-config.js",
+        "timeout": 30
+      },
+      "enabled": true
+    }
+  ]
+}

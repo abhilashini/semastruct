@@ -25,7 +25,7 @@
 
 ### Prove it
 - [x] 11. `apps/workout/` runs end to end on the core with no core edits. Req 1 to 8.
-- [ ] 12. Hook: validate `apps/**/config.json` on save. Steering `schema.md` for config files.
+- [x] 12. Hook: validate `apps/**/config.json` on save. Steering `schema.md` for config files.
 
 ## Task Dependency Graph
 
