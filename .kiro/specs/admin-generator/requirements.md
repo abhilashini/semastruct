@@ -10,7 +10,7 @@
 - **Bundle**: a `<id>.app.json` file holding a config and, if used, a matrix.
 - **Library**: apps saved in the browser's localStorage, plus repo apps from `apps/index.json`.
 - **Runner**: `admin/run.html`, which launches a saved app without a folder.
-- **Descriptor**: an optional editor description that a question type supplies for the builder.
+- **Theme**: optional `accent` and `mode` presets that restyle an app without code. A question type may also supply an `editor` descriptor for the builder.
 
 ## Requirements
 
@@ -64,7 +64,7 @@
 1. The whole config, the transform, and the matrix SHALL also be editable as raw JSON.
 2. IF the JSON has a syntax error, THEN the admin SHALL show the message and SHALL NOT overwrite the form state.
 3. Switching between form and JSON SHALL keep everything the form has no field for.
-4. A question type without a descriptor SHALL be edited as JSON.
+4. A question type without an `editor` descriptor SHALL be edited as JSON.
 
 ### Requirement 7: Safety, fidelity, extensibility
 **User Story:** As the owner, I want the admin small, safe, and open to extension, so that it can grow without rewrites.
@@ -74,3 +74,12 @@
 3. Loading any repo config into the builder and exporting it SHALL give an equal config.
 4. Question types and layouts SHALL be listed from the registries.
 5. Store, bundle, generator, and round-trip logic SHALL be DOM-free modules with tests.
+
+### Requirement 8: Look and feel
+**User Story:** As an app author, I want to pick a layout and a few style presets, so that apps look different without extra work.
+#### Acceptance Criteria
+1. A config MAY have `theme` with `accent` (`violet`, `teal`, `blue`, `green`, `orange`, `rose`) and `mode` (`auto`, `light`, `dark`). Defaults are `violet` and `auto`.
+2. Theme values SHALL be named presets only, never free colors or CSS.
+3. The core SHALL apply the preset as `data-accent` and `data-mode` on the app's root, so a preview does not restyle the admin.
+4. The builder SHALL have a Look section with a layout picker, accent swatches, and a mode switch, and the preview SHALL update at once.
+5. Presets SHALL come from registries, so an app's `extend.js` can add one with its own CSS.
