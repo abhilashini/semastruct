@@ -49,7 +49,7 @@ Scope: the lean runtime that any `apps/<name>/config.json` runs on. Admin and ge
 
 ## 7. Provider proxy
 **Story:** As the owner, I want keys kept server-side and the quota protected.
-- `/api/proxy` SHALL accept only providers registered in `api/providers/`.
+- `/api/proxy` SHALL accept only providers registered in `api/_providers/`.
 - Each provider SHALL declare its host, key env var, and allowed params; others are dropped.
 - The proxy SHALL cache identical requests briefly and SHALL rate limit per IP.
 - Responses and logs SHALL NOT contain keys.

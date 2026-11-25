@@ -11,7 +11,7 @@ answers -> params (templates) -> /api/proxy or matrix.json -> items -> transform
 ## Layout
 - `core/`: `boot.js`, `validate.js`, `template.js`, `transform.js`, `registry.js`, `render/`.
 - `core/questions/`, `core/layouts/`, `core/operators.js`: built-ins, registered by name.
-- `api/proxy.js` and `api/providers/<name>.js`: server only. Keys never reach the browser.
+- `api/proxy.js` and `api/_providers/<name>.js` (the underscore keeps Vercel from exposing it): server only. Keys never reach the browser.
 - `apps/<name>/`: `index.html`, `app.js` (calls `boot`), `config.json`, optional `matrix.json`, `extend.js`.
 - Tests in `test/`, saved API samples in `test/fixtures/`.
 
