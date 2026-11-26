@@ -10,6 +10,11 @@ import { createState } from './state.js';
 import { createStore } from './store.js';
 import { renderBasics } from './ui/basics.js';
 import { renderLibrary } from './ui/library.js';
+import { renderQuestions, signature as questionsSig } from './ui/questions.js';
+import { renderResults, signature as resultsSig } from './ui/results.js';
+import { createSections } from './ui/sections.js';
+import { renderSource, signature as sourceSig } from './ui/source.js';
+import { renderTransform, signature as transformSig } from './ui/transform.js';
 
 const el = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
@@ -72,9 +77,13 @@ function discardOk() {
 }
 
 // ---------- rendering ----------
-function buildEditor() {
-  el('editor').replaceChildren(renderBasics(state));
-}
+const sections = createSections(el('editor'), state, { providers }, [
+  { id: 'basics', render: renderBasics, signature: () => '' },
+  { id: 'questions', render: renderQuestions, signature: questionsSig },
+  { id: 'source', render: renderSource, signature: sourceSig },
+  { id: 'transform', render: renderTransform, signature: transformSig },
+  { id: 'results', render: renderResults, signature: resultsSig },
+]);
 
 function refreshLibrary() {
   el('library').replaceChildren(
@@ -94,7 +103,6 @@ function refreshLibrary() {
 function load(next) {
   state.set(next, 'load');
   showIssues([]);
-  buildEditor();
   refreshLibrary();
   updateRunLink();
 }
@@ -240,7 +248,7 @@ state.subscribe((s) => {
   updateRunLink();
 });
 
-buildEditor();
+sections.rebuildAll();
 refreshLibrary();
 updateRunLink();
 if (restored) say('Restored your last working copy.', 'ok');

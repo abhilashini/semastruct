@@ -97,3 +97,41 @@ test('duplicateConfig picks a free id and marks the title', async () => {
   copy.questions[0].label = 'changed';
   assert.notEqual(c.questions[0].label, 'changed'); // a deep copy, not a shared reference
 });
+
+test('transform helpers build rules and drop the transform when empty', async () => {
+  const m = await import('../admin/model.js');
+  let c = blankConfig();
+  assert.equal('transform' in c, false);
+  c = m.addFilter(c);
+  c = m.updateFilter(c, 0, { path: 'clouds.all', op: '<', value: '{{max}}' });
+  c = m.setSort(c, { path: 'clouds.all', dir: 'asc' });
+  c = m.setLimit(c, 3);
+  assert.deepEqual(c.transform, { filter: [{ path: 'clouds.all', op: '<', value: '{{max}}' }], sort: { path: 'clouds.all', dir: 'asc' }, limit: 3 });
+  c = m.addFilter(c);
+  assert.equal(c.transform.filter.length, 2);
+  c = m.removeFilter(m.removeFilter(c, 1), 0);
+  assert.deepEqual(c.transform, { sort: { path: 'clouds.all', dir: 'asc' }, limit: 3 });
+  c = m.setLimit(m.setSort(c, undefined), undefined);
+  assert.equal('transform' in c, false);
+});
+
+test('transform helpers never mutate their input', async () => {
+  const m = await import('../admin/model.js');
+  const c = m.setLimit(m.addFilter(blankConfig()), 2);
+  const frozen = structuredClone(c);
+  m.updateFilter(c, 0, { path: 'x' });
+  m.removeFilter(c, 0);
+  m.setSort(c, { path: 'y' });
+  m.setLimit(c, undefined);
+  assert.deepEqual(c, frozen);
+});
+
+test('toValue turns numeric text into numbers and leaves templates alone', async () => {
+  const { toValue } = await import('../admin/model.js');
+  assert.deepEqual(['12', '-3', '1.5', ' 7 ', '{{a}}', '1e3', '', 'abc1'].map(toValue), [12, -3, 1.5, 7, '{{a}}', '1e3', '', 'abc1']);
+});
+
+test('addQuestion puts id first so exported configs read naturally', () => {
+  const c = addQuestion(blankConfig(), { type: 'slider', label: 'Minutes', min: 0, max: 5 });
+  assert.deepEqual(Object.keys(c.questions[1]), ['id', 'type', 'label', 'min', 'max']);
+});

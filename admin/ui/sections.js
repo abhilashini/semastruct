@@ -1,0 +1,41 @@
+// @ts-check
+// Keeps each editor section in sync with the state without wiping the field you are typing in.
+// A section is rebuilt only when its `signature` (the structure it draws) changes, or on 'load'.
+import { h } from '../../core/dom.js';
+
+/**
+ * @typedef {{providers: Record<string, string[]>}} Context
+ * @typedef {{id: string, render: (state: any, ctx: Context) => Node, signature: (config: any) => string}} SectionDef
+ */
+
+/**
+ * @param {HTMLElement} container
+ * @param {ReturnType<typeof import('../state.js').createState>} state
+ * @param {Context} ctx
+ * @param {SectionDef[]} defs
+ */
+export function createSections(container, state, ctx, defs) {
+  /** @type {Map<string, {slot: HTMLElement, sig: string}>} */
+  const slots = new Map();
+  for (const def of defs) {
+    const slot = h('div', { class: 'section-slot', 'data-section': def.id });
+    container.append(slot);
+    slots.set(def.id, { slot, sig: '' });
+  }
+
+  /** @param {SectionDef} def */
+  function build(def) {
+    const entry = /** @type {{slot: HTMLElement, sig: string}} */ (slots.get(def.id));
+    entry.sig = def.signature(state.get().config);
+    entry.slot.replaceChildren(def.render(state, ctx));
+  }
+
+  state.subscribe((s, kind) => {
+    for (const def of defs) {
+      const entry = /** @type {{slot: HTMLElement, sig: string}} */ (slots.get(def.id));
+      if (kind === 'load' || def.signature(s.config) !== entry.sig) build(def);
+    }
+  });
+
+  return { rebuildAll: () => defs.forEach(build) };
+}

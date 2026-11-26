@@ -53,9 +53,8 @@ export function uniqueId(/** @type {any} */ config, base = 'q') {
 
 /** Append a question. Its id (or type, if it has none) becomes a unique id. */
 export function addQuestion(/** @type {any} */ config, /** @type {any} */ question) {
-  const q = structuredClone(question);
-  q.id = uniqueId(config, q.id ?? q.type);
-  return { ...config, questions: [...config.questions, q] };
+  const { id, ...rest } = structuredClone(question);
+  return { ...config, questions: [...config.questions, { id: uniqueId(config, id ?? rest.type), ...rest }] };
 }
 
 export function removeQuestion(/** @type {any} */ config, /** @type {number} */ index) {
@@ -125,4 +124,49 @@ export function duplicateConfig(config, takenIds) {
   let id = base;
   for (let i = 2; taken.has(id); i++) id = `${base}-${i}`;
   return { ...structuredClone(config), id, title: `${config.title} (copy)` };
+}
+
+/**
+ * Edit the transform through `fn`, then drop the key entirely when nothing is left.
+ * @param {any} config
+ * @param {(t: any) => any} fn receives a copy of the current transform (or {})
+ */
+function withTransform(config, fn) {
+  const next = fn(structuredClone(config.transform ?? {}));
+  const { transform: _old, ...rest } = config;
+  const empty = !next || (!next.filter?.length && !next.sort && next.limit === undefined);
+  return empty ? rest : { ...rest, transform: next };
+}
+
+/** Add an empty filter rule (the validator flags it until a path is filled in). */
+export const addFilter = (/** @type {any} */ config) =>
+  withTransform(config, (t) => ({ ...t, filter: [...(t.filter ?? []), { path: '', op: '==', value: '' }] }));
+
+export const updateFilter = (/** @type {any} */ config, /** @type {number} */ index, /** @type {Record<string, any>} */ patch) =>
+  withTransform(config, (t) => ({ ...t, filter: t.filter.map((/** @type {any} */ r, /** @type {number} */ i) => (i === index ? { ...r, ...patch } : r)) }));
+
+export const removeFilter = (/** @type {any} */ config, /** @type {number} */ index) =>
+  withTransform(config, (t) => {
+    const { filter, ...rest } = t;
+    const left = (filter ?? []).filter((/** @type {any} */ _, /** @type {number} */ i) => i !== index);
+    return left.length ? { ...rest, filter: left } : rest;
+  });
+
+/** Set the sort, or pass undefined to remove it. */
+export const setSort = (/** @type {any} */ config, /** @type {{path: string, dir?: string} | undefined} */ sort) =>
+  withTransform(config, (t) => {
+    const { sort: _s, ...rest } = t;
+    return sort ? { ...rest, sort } : rest;
+  });
+
+/** Set the limit, or pass undefined to remove it. */
+export const setLimit = (/** @type {any} */ config, /** @type {number | undefined} */ limit) =>
+  withTransform(config, (t) => {
+    const { limit: _l, ...rest } = t;
+    return limit === undefined ? rest : { ...rest, limit };
+  });
+
+/** "12" becomes 12, "1.5" becomes 1.5, anything else stays text. Used for ids-free inputs like maps_to and params. */
+export function toValue(/** @type {string} */ text) {
+  return /^-?\d+(\.\d+)?$/.test(text.trim()) ? Number(text) : text;
 }

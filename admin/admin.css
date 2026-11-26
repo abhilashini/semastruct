@@ -23,3 +23,24 @@ textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); borde
 .issues { list-style: none; margin: 8px 0; padding: 10px 14px; border: 1px solid var(--error); border-radius: 10px; color: var(--error); display: grid; gap: 4px; font-size: .9rem; }
 .issues[hidden] { display: none; }
 .issues code { font-size: .85em; }
+
+.section-slot { display: block; }
+select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: inherit; font: inherit; }
+input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: inherit; font: inherit; }
+.stack { display: grid; gap: 12px; }
+.qcard { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 12px; }
+.qhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.options, .rule { display: grid; gap: 8px; }
+.opt-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
+@media (max-width: 600px) { .opt-row { grid-template-columns: 1fr; } }
+.rule { border: 1px dashed var(--line); border-radius: 10px; padding: 10px; }
+.add-row { display: flex; gap: 8px; align-items: end; }
+.add-row .field { flex: 1; }
+.check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+button.chip { font: inherit; font-size: .85rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.error-text { margin: 0; color: var(--error); font-size: .85rem; }
+.error-text[hidden] { display: none; }
+.extra-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.panel > button.mini, .options > button.mini, .stack > button.mini { justify-self: start; }
+button.mini:disabled { opacity: .45; cursor: default; }
