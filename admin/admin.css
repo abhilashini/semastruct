@@ -90,3 +90,6 @@ details.howto ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px;
 details.json-panel > summary { cursor: pointer; font-weight: 600; }
 details.json-panel[open] > summary { margin-bottom: 12px; }
 textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; line-height: 1.45; }
+
+.param-field.target > input { outline: 2px solid var(--accent); outline-offset: 1px; }
+.param-field.target > label::after { content: '  \2190  answers go here'; color: var(--accent); font-weight: 400; font-size: .8rem; }

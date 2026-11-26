@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { handleDev } from './scripts/lib/dev-endpoint.js';
+import { isMain } from './scripts/lib/is-main.js';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
 const PUBLIC_DIRS = ['core', 'apps', 'admin'];
@@ -70,7 +71,7 @@ export function createServer({ appsDir = join(ROOT, 'apps'), dev = !process.env.
   });
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const port = Number(process.env.PORT) || 3000;
   createServer().listen(port, () => console.log(`semastruct dev server: http://localhost:${port}`));
 }

@@ -9,6 +9,7 @@ import '../core/builtins.js';
 import { validateMatrix } from '../core/matrix.js';
 import { register } from '../core/registry.js';
 import { validateConfig } from '../core/validate.js';
+import { isMain } from './lib/is-main.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -62,7 +63,7 @@ export async function validateApps(appsDir, only = []) {
   return results;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const dirAt = args.indexOf('--dir');
   const dir = dirAt === -1 ? join(ROOT, 'apps') : resolve(args.splice(dirAt, 2)[1] ?? '');

@@ -75,6 +75,7 @@ export async function openBrowser({ width = 1300, height = 900 } = {}) {
     throw new Error(`timed out waiting for: ${expr}`);
   };
   await send('Page.enable'); await send('Runtime.enable');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // headless pages are unfocused by default, so focus events would not fire
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   return {
     send, ev, waitFor, errors,

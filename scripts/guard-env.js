@@ -2,6 +2,7 @@
 // PreToolUse hook: stop file tools from reading or writing .env files (keys live there).
 // Reads the hook's JSON from stdin. Exit 2 blocks the tool call. Anything unclear exits 0.
 import { fileURLToPath } from 'node:url';
+import { isMain } from './lib/is-main.js';
 
 /** True for .env, .env.local, .env.production, ... but not .env.example. */
 export const isSecretFile = (/** @type {string} */ path) => /(^|[\\/])\.env(\.[\w.-]+)?$/.test(path) && !/\.example$/.test(path);
@@ -16,7 +17,7 @@ export function blockedPath(input) {
   return paths.find((p) => typeof p === 'string' && isSecretFile(p));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   let raw = '';
   if (!process.stdin.isTTY) for await (const chunk of process.stdin) raw += chunk;
   let found;

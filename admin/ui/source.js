@@ -54,8 +54,17 @@ export function renderSource(state, { providers, info = {} }) {
         h('li', {}, 'List it in api/_providers/index.js.'),
         h('li', {}, 'Add the key name to .env.example, and the value to .env.local and to Vercel. Keys never go through this admin.')));
 
+    // Answers are inserted into the "target" box: the last one you clicked in, or the first by default.
+    // It is highlighted and named, so you can always see where a click on an answer will land.
     /** @type {HTMLInputElement | null} */
-    let lastInput = null;
+    let target = null;
+    const targetName = h('strong', {}, '');
+    /** @param {HTMLInputElement} input */
+    const setTarget = (input) => {
+      target = input;
+      for (const el of document.querySelectorAll('[data-section="source"] .param-field')) el.classList.toggle('target', el.contains(input));
+      targetName.textContent = input.closest('.field')?.querySelector('label')?.textContent ?? '';
+    };
     const params = (providers[ds.provider] ?? []).map((/** @type {string} */ name) => {
       const help = about?.params?.[name] ?? '';
       const field = textField({
@@ -69,16 +78,18 @@ export function renderSource(state, { providers, info = {} }) {
           hint.classList.toggle('bad', runsTogether(v));
         },
       });
+      field.classList.add('param-field');
       const input = /** @type {HTMLInputElement} */ (field.querySelector('input'));
-      input.addEventListener('focus', () => (lastInput = input));
+      input.addEventListener('focus', () => setTarget(input));
       return field;
     });
+    const firstInput = /** @type {HTMLInputElement | null} */ (params[0]?.querySelector('input') ?? null);
+    if (firstInput) queueMicrotask(() => setTarget(firstInput)); // after the fields are in the page
 
     const chips = (config.questions ?? []).map((/** @type {any} */ q) =>
       h('button', {
         type: 'button', class: 'chip', 'aria-label': `Insert answer ${q.id}`,
         onclick: () => {
-          const target = lastInput ?? /** @type {HTMLInputElement | null} */ (document.querySelector('[data-section="source"] .param-field input'));
           if (!target) return;
           const at = target.selectionStart ?? target.value.length;
           const done = insertPlaceholder(target.value, at, target.selectionEnd ?? at, q.id);
@@ -89,7 +100,6 @@ export function renderSource(state, { providers, info = {} }) {
         },
       }, `{{${q.id}}}`),
     );
-    for (const f of params) f.classList.add('param-field');
 
     // What a request would look like with the default answers, kept current as you edit.
     const example = h('code', { class: 'example' });
@@ -106,6 +116,7 @@ export function renderSource(state, { providers, info = {} }) {
 
     return h('div', { class: 'stack' }, provider, keyLine, howTo,
       h('p', { class: 'hint' }, 'Each param is a template. {{name}} is replaced by the visitor\'s answer, exactly where you put it, so the text is built left to right. Add your own words around the answers, for example "{{diet}} {{cuisine}} recipe", and keep spaces between them.'),
+      h('p', { class: 'hint' }, 'Click an answer to insert it into the box marked below: ', targetName, '. Click in another box to change where answers go.'),
       h('div', { class: 'chips' }, chips.length ? chips : h('span', { class: 'muted' }, 'Add a question to insert its answer.')),
       params,
       h('div', { class: 'example-box' }, h('span', { class: 'hint' }, 'Example request with default answers:'), example));

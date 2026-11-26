@@ -8,6 +8,7 @@ import { parseBundle } from '../admin/bundle.js';
 import { providerParams } from '../api/_providers/index.js';
 import '../core/builtins.js';
 import { GenerateError, generateApp } from './lib/generate.js';
+import { isMain } from './lib/is-main.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const USAGE = 'Usage: npm run create-app -- <file.app.json> [--force]';
@@ -59,4 +60,4 @@ export function run(args, { appsDir = join(ROOT, 'apps'), out = console.log, err
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = run(process.argv.slice(2));
+if (isMain(import.meta.url)) process.exitCode = run(process.argv.slice(2));

@@ -34,3 +34,22 @@ test('CLI allows normal files and fails open on bad input', () => {
   assert.equal(run('not json').status, 0);
   assert.equal(run('').status, 0);
 });
+
+test('a script started through a symlinked path still runs (it must not exit 0 and do nothing)', async () => {
+  const { mkdtempSync, symlinkSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = new URL('..', import.meta.url).pathname;
+  const link = join(mkdtempSync(join(tmpdir(), 'link-')), 'repo');
+  symlinkSync(root, link);
+  for (const [script, args, expectCode, expectText] of [
+    ['scripts/create-app.js', [], 2, /Usage: npm run create-app/],
+    ['scripts/validate-config.js', ['--dir', join(link, 'apps')], 0, /apps\/workout\/config\.json/],
+  ]) {
+    const r = spawnSync('node', [join(link, script), ...args], { encoding: 'utf8' });
+    assert.equal(r.status, expectCode, `${script}: ${r.stderr}`);
+    assert.match(r.stdout + r.stderr, expectText, `${script} printed nothing`);
+  }
+  const blocked = spawnSync('node', [join(link, 'scripts/guard-env.js')], { input: JSON.stringify({ tool_input: { path: '.env.local' } }), encoding: 'utf8' });
+  assert.equal(blocked.status, 2);
+});
