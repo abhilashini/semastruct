@@ -9,6 +9,7 @@ import { loadRepoApp, loadRepoApps } from './repo.js';
 import { createState } from './state.js';
 import { createStore } from './store.js';
 import { renderBasics } from './ui/basics.js';
+import { createJsonPanel } from './ui/json-panel.js';
 import { renderLibrary } from './ui/library.js';
 import { renderLook, signature as lookSig } from './ui/look.js';
 import { createPreview } from './ui/preview.js';
@@ -104,6 +105,7 @@ function refreshLibrary() {
 /** @param {{config: any, matrix?: any, from: string | null}} next */
 function load(next) {
   state.set(next, 'load');
+  jsonPanel.reset();
   refreshLibrary();
   updateRunLink();
 }
@@ -248,6 +250,8 @@ state.subscribe((s) => {
 });
 
 sections.rebuildAll();
+const jsonPanel = createJsonPanel(state);
+el('editor').append(jsonPanel.el);
 preview.run();
 refreshLibrary();
 updateRunLink();

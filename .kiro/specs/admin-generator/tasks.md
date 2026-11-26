@@ -27,7 +27,7 @@
 - [x] 11. Builder sections: questions, data source, transform, results. Provider list from `/api/providers`. Req 1.
 - [x] 12. Look section: layout tiles, accent swatches, mode switch. Req 1.5, 8.4.
 - [x] 13. Live validation list and debounced preview with `mount()`. Req 2.
-- [ ] 14. JSON editors for the whole config and the transform, kept in sync with the form. The matrix box is already in the data source section. Req 6.
+- [x] 14. JSON editors for the whole config and the transform, kept in sync with the form. The matrix box is already in the data source section. Req 6.
 
 ### Runner and proof
 - [x] 15. `admin/run.html` runner for saved apps. Req 5.

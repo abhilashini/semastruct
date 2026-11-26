@@ -44,7 +44,7 @@ export function renderSource(state, { providers, info = {} }) {
     // Where does the key come from, and is it set? (never the value)
     const key = about?.key;
     const keyLine = h('p', { class: `hint key ${key ? (key.configured ? 'ok' : 'bad') : ''}` },
-      !about ? 'Key status unavailable.'
+      !about ? 'Provider details could not be loaded from /api/provider-info. If you changed server code, restart npm run dev.'
       : !key ? 'No API key needed.'
       : key.configured ? `Key ${key.env} is set on the server.`
       : `Key ${key.env} is not set. Add it to .env.local (and to the Vercel project's environment variables), then reload. /api/health shows the same status.`);

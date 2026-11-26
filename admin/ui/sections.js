@@ -30,7 +30,11 @@ export function createSections(container, state, ctx, defs) {
     // Remember which keyed control had focus (tiles, swatches) so a rebuild does not drop the keyboard.
     const active = document.activeElement;
     const key = active instanceof HTMLElement && entry.slot.contains(active) ? active.dataset.key : undefined;
-    entry.slot.replaceChildren(def.render(state, ctx));
+    try {
+      entry.slot.replaceChildren(def.render(state, ctx));
+    } catch (err) {
+      entry.slot.replaceChildren(h('section', { class: 'panel' }, h('p', { class: 'error-text', role: 'alert' }, `This section could not be drawn (${err instanceof Error ? err.message : 'unknown error'}). Fix the config in the JSON editor below.`)));
+    }
     if (key) /** @type {HTMLElement | null} */ (entry.slot.querySelector(`[data-key="${CSS.escape(key)}"]`))?.focus();
   }
 
