@@ -16,9 +16,25 @@ const FIELDS = ['title', 'subtitle', 'image', 'link', 'body'];
 /** @param {any} v */
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
+/** A provider's rules, from either the old list of param names or the new `{params, required, oneOf}`. */
+const rulesOf = (/** @type {any} */ entry) =>
+  Array.isArray(entry) ? { params: entry, required: [], oneOf: [] } : { params: entry?.params ?? [], required: entry?.required ?? [], oneOf: entry?.oneOf ?? [] };
+
+/**
+ * Provider id -> allowed param names, from either form. For the parts of the admin that only need names.
+ * @param {Record<string, any>} providers
+ * @returns {Record<string, string[]>}
+ */
+export function providerNames(providers) {
+  return Object.fromEntries(Object.entries(providers ?? {}).map(([id, entry]) => [id, rulesOf(entry).params]));
+}
+
+/** A param has a value when it is set and not blank. A template like {{q}} counts: it will be filled at run time. */
+const isBound = (/** @type {any} */ v) => v !== undefined && v !== null && String(v).trim() !== '';
+
 /**
  * @param {any} config
- * @param {{providers?: Record<string, string[]>}} [options] provider id -> allowed param names
+ * @param {{providers?: Record<string, any>}} [options] provider id -> allowed param names, or {params, required, oneOf}
  * @returns {Issue[]} empty when the config is valid
  */
 export function validateConfig(config, { providers = {} } = {}) {
@@ -83,7 +99,8 @@ export function validateConfig(config, { providers = {} } = {}) {
   if (!isObj(ds)) bad('$.data_source', 'data_source is required');
   else if (ds.type === 'api') {
     onlyKeys(ds, ['type', 'provider', 'params'], '$.data_source');
-    const allowed = providers[ds.provider];
+    const rule = Object.hasOwn(providers, ds.provider) ? rulesOf(providers[ds.provider]) : undefined;
+    const allowed = rule?.params;
     if (!allowed) bad('$.data_source.provider', `Unknown provider "${ds.provider}" (known: ${Object.keys(providers).join(', ') || 'none'})`);
     if (!isObj(ds.params)) bad('$.data_source.params', 'params must be an object');
     else {
@@ -91,6 +108,15 @@ export function validateConfig(config, { providers = {} } = {}) {
         if (allowed && !allowed.includes(k)) bad(`$.data_source.params.${k}`, `Param "${k}" is not allowed for ${ds.provider}`);
       }
       checkTokens(ds.params, '$.data_source.params');
+      // What the provider needs: each required param, and at least one whole either-or group.
+      for (const name of rule?.required ?? []) {
+        if (!isBound(ds.params[name])) bad(`$.data_source.params.${name}`, `"${name}" is required by ${ds.provider}. Connect it to a question or give it a fixed value.`);
+      }
+      const groups = rule?.oneOf ?? [];
+      if (groups.length && !groups.some((/** @type {string[]} */ g) => g.every((n) => isBound(ds.params[n])))) {
+        const choices = groups.map((/** @type {string[]} */ g) => g.map((n) => `"${n}"`).join(' and ')).join(', or ');
+        bad('$.data_source.params', `${ds.provider} needs ${choices}.`);
+      }
     }
   } else if (ds.type === 'local_matrix') {
     onlyKeys(ds, ['type', 'file'], '$.data_source');

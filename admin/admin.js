@@ -4,6 +4,7 @@ import '../core/builtins.js';
 import { h } from '../core/dom.js';
 import { MAX_BYTES, makeBundle, parseBundle } from './bundle.js';
 import { download } from './download.js';
+import { providerNames } from '../core/validate.js';
 import { blankConfig, duplicateConfig } from './model.js';
 import { loadRepoApp, loadRepoApps } from './repo.js';
 import { createState } from './state.js';
@@ -32,7 +33,10 @@ function pickStorage() {
   }
 }
 
+/** Each provider's rules: params, required params, either-or groups. Passed to every validation. */
 const providers = await (await fetch('/api/providers')).json();
+/** Just the param names, for the parts of the editor that list them. */
+const names = providerNames(providers);
 /** Provider details for hints and notes. The admin still works without them. */
 const info = await fetch('/api/provider-info').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 let repo = await loadRepoApps(fetch.bind(window));
@@ -94,7 +98,7 @@ function showTab(name) {
 for (const b of document.querySelectorAll('.tabs [data-tab]')) b.addEventListener('click', () => showTab(/** @type {HTMLElement} */ (b).dataset.tab ?? 'build'));
 
 // ---------- rendering ----------
-const sections = createSections(el('editor'), state, { providers, info }, [
+const sections = createSections(el('editor'), state, { providers: names, info }, [
   { id: 'basics', render: renderBasics, signature: () => '' },
   { id: 'questions', render: renderQuestions, signature: questionsSig },
   { id: 'source', render: renderSource, signature: sourceSig },
@@ -123,7 +127,6 @@ function load(next) {
   jsonPanel.reset();
   showTab('build'); // on a narrow screen, opening an app from the library goes to the editor
   refreshLibrary();
-  updateRunLink();
 }
 
 // ---------- actions ----------
@@ -175,7 +178,6 @@ function remove(id) {
   if (!result.ok) return say(result.error, 'error');
   if (state.get().from === id) state.set({ ...state.get(), from: null }, 'text');
   refreshLibrary();
-  updateRunLink();
   say(`Deleted "${id}".`, 'ok');
 }
 
@@ -198,8 +200,7 @@ function save() {
   state.set({ ...state.get(), from: config.id }, 'text');
   overwriteArmed = null;
   refreshLibrary();
-  updateRunLink();
-  say('Saved in this browser. Use Run to try it as a standalone app.', 'ok');
+  say('Saved in this browser. Use Run on its tile in the library to try it as a standalone app.', 'ok');
 }
 
 function exportApp() {
@@ -273,15 +274,6 @@ fileInput.addEventListener('change', () => {
   fileInput.value = '';
   if (file) importFile(file);
 });
-const runLink = /** @type {HTMLAnchorElement} */ (h('a', { class: 'secondary', target: '_blank', rel: 'noopener', hidden: true }, 'Run'));
-
-function updateRunLink() {
-  const id = state.get().config?.id;
-  const saved = typeof id === 'string' && store.get(id) !== undefined;
-  runLink.hidden = !saved;
-  if (saved) runLink.href = `run.html?app=${encodeURIComponent(id)}`;
-}
-
 // Generate only exists when the local dev server answers. On the hosted site the probe 404s and no button is drawn.
 const canGenerate = await fetch('/__dev/ping').then((r) => r.ok).catch(() => false);
 
@@ -291,7 +283,6 @@ el('toolbar').append(
   h('button', { type: 'button', class: 'secondary', onclick: () => fileInput.click() }, 'Import'),
   h('button', { type: 'button', class: 'secondary', onclick: exportApp }, 'Export'),
   ...(canGenerate ? [h('button', { type: 'button', class: 'secondary', onclick: generate, title: 'Write apps/<id>/ on this machine' }, 'Generate')] : []),
-  runLink,
   fileInput,
 );
 
@@ -304,7 +295,6 @@ state.subscribe((s) => {
   const warning = el('storage-warning');
   warning.hidden = result.ok;
   warning.textContent = result.ok ? '' : result.error;
-  updateRunLink();
 });
 
 sections.rebuildAll();
@@ -312,5 +302,5 @@ const jsonPanel = createJsonPanel(state);
 el('editor').append(jsonPanel.el);
 preview.run();
 refreshLibrary();
-updateRunLink();
+
 if (restored) say('Restored your last working copy.', 'ok');

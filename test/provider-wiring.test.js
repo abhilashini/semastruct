@@ -68,6 +68,35 @@ test('provider-info describes providers and key status, never a key value', asyn
   assert.deepEqual(info.youtube.key, { env: 'YT_DATA_KW', configured: true });
   assert.equal(info.places.key, null);
   assert.match(info.youtube.quota, /100 of the 10,000/);
-  assert.equal(info.youtube.params.q.length > 0, true);
+  assert.equal(info.youtube.help.q.length > 0, true);
   assert.deepEqual(providerInfo({}).youtube.key, { env: 'YT_DATA_KW', configured: false });
+});
+
+// ---------- the kit as served to the admin ----------
+test('provider-info serves the whole kit: params with required flags, calls, result fields, and a sample', async () => {
+  const { body } = await get(providerInfoEndpoint, {});
+  const info = JSON.parse(body);
+  for (const [id, p] of Object.entries(providers)) {
+    const served = info[id];
+    assert.deepEqual(served.params, p.params, `${id} params`);
+    assert.deepEqual(served.oneOf, p.oneOf ?? [], `${id} oneOf`);
+    assert.deepEqual(served.calls, p.calls, `${id} calls`);
+    assert.deepEqual(served.resultFields, p.resultFields, `${id} result fields`);
+    assert.ok(served.sample.items.length >= 3, `${id} sample`);
+    assert.deepEqual(Object.keys(served.help).sort(), p.allowedParams.slice().sort(), `${id} help`);
+  }
+  assert.deepEqual(info.places.params.filter((x) => x.required).map((x) => x.name), ['city', 'tag']);
+  assert.equal(info.places.params.find((x) => x.name === 'tag').values.length >= 10, true);
+});
+
+test('Property 4: whatever the environment holds, the served kit never contains a key value', async () => {
+  const values = ['k', 'AIzaSyD-test-key-value-0123456789', 'a'.repeat(40), 'x y z'];
+  for (const value of values) {
+    const { body } = await get(providerInfoEndpoint, { YT_DATA_KW: value, OW_DATA_KW: value });
+    // a one-character key would match anywhere, so test the longer ones against the whole body
+    if (value.length > 3) assert.ok(!body.includes(value), `a key of length ${value.length} leaked`);
+    const info = JSON.parse(body);
+    assert.deepEqual(info.youtube.key, { env: 'YT_DATA_KW', configured: true });
+    for (const call of info.youtube.calls) assert.ok(Object.values(call.query).includes('{{key}}'), 'the key stays a placeholder');
+  }
 });

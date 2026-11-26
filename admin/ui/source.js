@@ -66,7 +66,7 @@ export function renderSource(state, { providers, info = {} }) {
       targetName.textContent = input.closest('.field')?.querySelector('label')?.textContent ?? '';
     };
     const params = (providers[ds.provider] ?? []).map((/** @type {string} */ name) => {
-      const help = about?.params?.[name] ?? '';
+      const help = about?.help?.[name] ?? '';
       const field = textField({
         label: name,
         value: ds.params?.[name] ?? '',

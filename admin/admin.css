@@ -24,15 +24,24 @@ main.admin { flex: 1; min-height: 0; max-width: none; margin: 0; padding: 14px 2
   .shell-top { padding: 8px 12px; }
 }
 @media (min-width: 1200px) {
-  .admin-grid { grid-template-columns: 280px minmax(0, 1fr) minmax(340px, 0.85fr); }
+  .admin-grid { grid-template-columns: 310px minmax(0, 1fr) minmax(340px, 0.85fr); }
 }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; display: grid; gap: 12px; }
 .panel h2 { margin: 0; font-size: 1rem; }
 .app-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.app-row { border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
-.app-row.current { border-color: var(--accent); }
-.app-name { display: grid; word-break: break-word; }
-.app-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.app-row { border: 1px solid var(--line); border-radius: 10px; display: flex; align-items: stretch; gap: 4px; background: var(--card); position: relative; }
+.app-row:hover { border-color: var(--accent); }
+.app-row.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.app-main { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; padding: 10px 6px 10px 12px; background: none; border: 0; border-radius: 10px; color: inherit; cursor: pointer; font: inherit; }
+.app-main strong { overflow-wrap: anywhere; }
+.app-main .muted { font-size: .8rem; overflow-wrap: anywhere; }
+.app-side { display: flex; align-items: center; gap: 4px; padding: 0 8px 0 0; }
+.menu-wrap { position: relative; }
+.tile-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 150px; display: grid; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+.tile-menu[hidden] { display: none; }
+.tile-menu button { text-align: left; padding: 8px 10px; background: none; border: 0; border-radius: 8px; color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
+.tile-menu button:hover, .tile-menu button:focus-visible { background: var(--bg); }
+.tile-menu button.danger { color: var(--error); }
 button.mini, a.mini { font-size: .8rem; line-height: 1.4; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); text-decoration: none; cursor: pointer; }
 button.mini.danger { color: var(--error); }
 .hint { margin: 0; font-size: .8rem; color: var(--muted); }
@@ -118,3 +127,5 @@ textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
   .tabs button { padding: 6px 8px; font-size: .9rem; }
   .shell-top .status { max-height: 2.9em; font-size: .85rem; } /* two lines; a longer message scrolls inside */
 }
+
+.sample-note { margin: 0 0 10px; padding-left: 10px; border-left: 3px solid var(--accent); color: var(--muted); font-size: .85rem; }

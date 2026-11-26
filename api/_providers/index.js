@@ -10,6 +10,7 @@ import youtube from './youtube.js';
 
 /** @typedef {{
  *   id: string, label: string, keyEnv: string | null, allowedParams: string[],
+ *   params: any[], oneOf?: string[][], calls: any[], resultFields: any[], sample: {items: any[], meta: any},
  *   help: Record<string, string>, quota: string,
  *   run: (params: Record<string, string>, ctx: {env: any, fetch: typeof fetch}) => Promise<{items: any[], meta: any}>,
  * }} Provider */
@@ -17,20 +18,44 @@ import youtube from './youtube.js';
 /** @type {Record<string, Provider>} */
 export const providers = { youtube, openweather, places };
 
-/** Provider id -> allowed param names. Safe to expose: no hosts, no keys. */
+/** Provider id -> allowed param names. */
 export function providerParams() {
   return Object.fromEntries(Object.entries(providers).map(([id, p]) => [id, p.allowedParams]));
 }
 
 /**
- * What the admin shows about each provider. The key's name and whether it is set, never its value.
+ * What the validator needs from each provider: the params it accepts, the ones it requires, and any
+ * either-or groups (at least one whole group must be given). Served at /api/providers.
+ */
+export function providerSchema() {
+  return Object.fromEntries(
+    Object.entries(providers).map(([id, p]) => [
+      id,
+      { params: p.allowedParams, required: p.params.filter((x) => x.required).map((x) => x.name), oneOf: p.oneOf ?? [] },
+    ]),
+  );
+}
+
+/**
+ * The kit: what the admin shows about each provider. Its params, the calls it makes (public endpoints, key
+ * left as a placeholder), result fields, a sample response, and whether its key is set. Never the key's value.
  * @param {Record<string, string | undefined>} env
  */
 export function providerInfo(env) {
   return Object.fromEntries(
     Object.entries(providers).map(([id, p]) => [
       id,
-      { label: p.label, params: p.help, quota: p.quota, key: p.keyEnv ? { env: p.keyEnv, configured: Boolean(env[p.keyEnv]) } : null },
+      {
+        label: p.label,
+        quota: p.quota,
+        key: p.keyEnv ? { env: p.keyEnv, configured: Boolean(env[p.keyEnv]) } : null,
+        help: p.help,
+        params: p.params,
+        oneOf: p.oneOf ?? [],
+        calls: p.calls,
+        resultFields: p.resultFields,
+        sample: p.sample,
+      },
     ]),
   );
 }

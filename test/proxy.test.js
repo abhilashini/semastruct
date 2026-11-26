@@ -4,7 +4,7 @@ import http from 'node:http';
 import { readFileSync } from 'node:fs';
 import { createProxy } from '../api/proxy.js';
 import providersEndpoint from '../api/providers.js';
-import { providerParams } from '../api/_providers/index.js';
+import { providerSchema } from '../api/_providers/index.js';
 import { applyTransform } from '../core/transform.js';
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
@@ -196,11 +196,14 @@ test('places: unknown city is a 404', async () => {
   });
 });
 
-test('/api/providers lists ids and params only', async () => {
+test('/api/providers lists each provider\'s params, required params, and either-or groups only', async () => {
   await withServer(providersEndpoint, async (base) => {
     const { body } = await json(base);
-    assert.deepEqual(body, providerParams());
+    assert.deepEqual(body, providerSchema());
     assert.deepEqual(Object.keys(body).sort(), ['openweather', 'places', 'youtube']);
+    assert.deepEqual(body.youtube, { params: ['q', 'maxResults'], required: ['q'], oneOf: [] });
+    assert.deepEqual(body.places.required, ['city', 'tag']);
+    assert.deepEqual(body.openweather.oneOf, [['q'], ['lat', 'lon']]);
     assert.ok(!JSON.stringify(body).match(/https?:|KW/));
   });
 });

@@ -42,16 +42,17 @@ export async function boot(root, { config: configPath, extend }) {
 /**
  * @param {HTMLElement} root
  * @param {any} config a validated config
- * @param {{configUrl?: string, matrix?: any, themeTarget?: HTMLElement}} [opts]
+ * @param {{configUrl?: string, matrix?: any, themeTarget?: HTMLElement, sample?: {items: any[], note: string}, submitLabel?: string}} [opts]
  *   `matrix` replaces the matrix file. `themeTarget` is where the theme attributes go
- *   (the whole page for a standalone app; the root itself for a preview).
+ *   (the whole page for a standalone app; the root itself for a preview). `sample` shows labelled example
+ *   results before anything is searched (the admin preview). `submitLabel` renames the button.
  */
-export function mount(root, config, { configUrl = location.href, matrix, themeTarget = root } = {}) {
+export function mount(root, config, { configUrl = location.href, matrix, themeTarget = root, sample, submitLabel = 'Show results' } = {}) {
   applyTheme(themeTarget, config.theme);
   const controls = config.questions.map((/** @type {any} */ q) => ({ q, ui: get('question', q.type).render(q) }));
   const layout = get('layout', config.results.layout);
   const results = h('section', { class: 'results', 'aria-live': 'polite' });
-  const submit = /** @type {HTMLButtonElement} */ (h('button', { type: 'submit', class: 'primary' }, 'Show results'));
+  const submit = /** @type {HTMLButtonElement} */ (h('button', { type: 'submit', class: 'primary' }, submitLabel));
   const form = h('form', { class: 'form', novalidate: true }, controls.map((/** @type {any} */ c) => c.ui.el), submit);
   let latest = 0;
 
@@ -87,6 +88,12 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
       }
     }
   });
+
+  if (sample) {
+    results.replaceChildren(
+      h('div', { class: 'sample' }, h('p', { class: 'sample-note' }, sample.note), sample.items.length ? layout.render(sample.items, config.results.fields) : null),
+    );
+  }
 
   root.replaceChildren(h('header', {}, h('h1', {}, config.title), config.description ? h('p', { class: 'lead' }, config.description) : null), form, results);
 }

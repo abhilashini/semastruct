@@ -21,6 +21,7 @@ Source of truth: `core/validate.js`. Check with `npm run validate`. A hook runs 
 ## data_source
 - `{"type": "api", "provider": "<id>", "params": {...}}`: params must be allowed by the provider. Ids and params come from `GET /api/providers`.
 - `{"type": "local_matrix", "file": "matrix.json"}`: a plain `.json` file in the same folder.
+- Required params must be bound: a question (`{{q}}`) or a fixed value. A provider may need one whole group, such as a city, or a latitude with a longitude.
 - Never put a URL or a key here.
 
 ## transform and results

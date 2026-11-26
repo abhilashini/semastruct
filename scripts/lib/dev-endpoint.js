@@ -7,7 +7,7 @@
 //   - Origin equals this server                 (blocks other websites posting here)
 //   - the header x-semastruct-dev: 1            (a custom header forces a CORS preflight we never answer)
 import { MAX_BYTES, parseBundle } from '../../admin/bundle.js';
-import { providerParams } from '../../api/_providers/index.js';
+import { providerSchema } from '../../api/_providers/index.js';
 import '../../core/builtins.js'; // parseBundle validates, which needs the built-ins registered
 import { GenerateError, generateApp } from './generate.js';
 
@@ -93,7 +93,7 @@ export async function handleDev(req, res, { appsDir }) {
     return json(res, 400, { error: 'Send { "bundle": "<app file text>", "force": true|false }.' });
   }
 
-  const providers = providerParams();
+  const providers = providerSchema();
   const parsed = parseBundle(body.bundle, { providers });
   if (!parsed.ok) return json(res, 400, { ok: false, code: 'invalid', error: 'The app is not valid.', issues: parsed.issues });
 

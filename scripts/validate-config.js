@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { providerParams } from '../api/_providers/index.js';
+import { providerSchema } from '../api/_providers/index.js';
 import '../core/builtins.js';
 import { validateMatrix } from '../core/matrix.js';
 import { register } from '../core/registry.js';
@@ -47,7 +47,7 @@ export async function validateApps(appsDir, only = []) {
       }
     }
 
-    for (const issue of validateConfig(config, { providers: providerParams() })) problems.push(`${issue.path}: ${issue.message}`);
+    for (const issue of validateConfig(config, { providers: providerSchema() })) problems.push(`${issue.path}: ${issue.message}`);
 
     const file = config?.data_source?.type === 'local_matrix' ? config.data_source.file : undefined;
     if (typeof file === 'string' && !problems.some((p) => p.startsWith('$.data_source.file'))) {

@@ -23,6 +23,7 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 - Unit tests were green while the real dev server rejected a valid app. Every test file imported the built-ins itself, which hid a missing import in the code under test.
 - Fix: two tests that start a fresh process with nothing pre-loaded. They fail without the fix and pass with it.
 - A running `npm run dev` kept old modules in memory after I added code. `node --watch` fixes that.
+- The property-based tests use a small seeded generator, not a library. A failure prints the seed and case to replay. I broke the code on purpose twice to check they can fail.
 
 ## Iterating (checkpoint after the first PoC)
 - Tests and the e2e script were all green while a human still could not tell how answers became API params. Dogfooding found what the checks could not.

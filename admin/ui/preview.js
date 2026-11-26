@@ -5,13 +5,14 @@ import { h } from '../../core/dom.js';
 import { mount } from '../../core/boot.js';
 import { checkApp } from '../bundle.js';
 import { appKey, describeIssues } from '../live.js';
+import { sampleResults } from '../sample-results.js';
 
 /**
  * @param {{
  *   state: ReturnType<typeof import('../state.js').createState>,
  *   providers: Record<string, string[]>,
  *   previewRoot: HTMLElement, validityEl: HTMLElement, issuesEl: HTMLElement, noteEl?: HTMLElement,
- *   info?: Record<string, {quota?: string}>, delay?: number,
+ *   info?: Record<string, {quota?: string, sample?: {items?: any[]}}>, delay?: number,
  * }} o
  */
 export function createPreview({ state, providers, previewRoot, validityEl, issuesEl, noteEl, info = {}, delay = 250 }) {
@@ -40,7 +41,7 @@ export function createPreview({ state, providers, previewRoot, validityEl, issue
       return;
     }
     const quota = info[source.provider]?.quota ?? 'Each search calls the real API and may use quota.';
-    noteEl.textContent = `Heads up: this preview is live. ${quota} Nothing is searched until you press the button in the preview.`;
+    noteEl.textContent = `Results below are saved samples. "Run live" makes a real search. ${quota}`;
     noteEl.hidden = false;
   }
 
@@ -60,7 +61,12 @@ export function createPreview({ state, providers, previewRoot, validityEl, issue
     if (key === mountedKey) return; // nothing that matters changed, so keep the visitor's answers
     mountedKey = key;
     try {
-      mount(previewRoot, structuredClone(config), { configUrl: location.href, matrix: matrix === undefined ? undefined : structuredClone(matrix) });
+      mount(previewRoot, structuredClone(config), {
+        configUrl: location.href,
+        matrix: matrix === undefined ? undefined : structuredClone(matrix),
+        sample: sampleResults(config, matrix, info) ?? undefined,
+        submitLabel: config.data_source?.type === 'api' ? 'Run live' : undefined,
+      });
     } catch (err) {
       previewRoot.replaceChildren(h('p', { class: 'status error', role: 'alert' }, `The preview could not start: ${err instanceof Error ? err.message : 'unknown error'}`));
     }

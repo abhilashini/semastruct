@@ -13,6 +13,9 @@
     "create-app": "node scripts/create-app.js",
     "samples": "node scripts/make-samples.js",
     "e2e:admin": "node scripts/e2e/admin-workout.mjs",
-    "e2e:layout": "node scripts/e2e/admin-layout.mjs"
+    "e2e:layout": "node scripts/e2e/admin-layout.mjs",
+    "e2e:library": "node scripts/e2e/admin-library.mjs",
+    "e2e:guided": "node scripts/e2e/admin-guided.mjs",
+    "e2e": "npm run e2e:layout && npm run e2e:library && npm run e2e:guided && npm run e2e:admin"
   }
 }

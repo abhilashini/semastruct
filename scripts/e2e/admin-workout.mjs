@@ -99,19 +99,21 @@ try {
   console.log('2. preview');
   check('the preview shows the real app', await ev('[document.querySelector("#preview h1").textContent, document.querySelectorAll("#preview .field").length]'), [APP.title, 4]);
   check('quota note is shown before anything is searched', (await ev('document.getElementById("preview-note").textContent')).includes('100 of the 10,000'), true);
-  check('nothing was searched yet', await ev('document.querySelectorAll("#preview .card").length'), 0);
+  check('before any search, the preview shows labelled sample results', await ev('[!!document.querySelector("#preview .sample-note"), document.querySelectorAll("#preview .card").length > 0, document.querySelector("#preview button.primary").textContent]'), [true, true, 'Run live']);
   if (SEARCH) {
     await ev(`(() => { const r = (n, i) => document.querySelectorAll('#preview input[name="' + n + '"]')[i].click(); r('q-energy', 0); r('q-goal', 3); document.querySelector('#preview form').requestSubmit(); })()`);
+    await waitFor('!document.querySelector("#preview .sample-note")', 20000);
     await waitFor('document.querySelectorAll("#preview .card").length > 0 || document.querySelector("#preview .status.error")', 20000);
-    check('a real search from the preview returns video cards', (await ev('document.querySelectorAll("#preview .card").length')) > 0, true);
+    check('a real search from the preview replaces the sample with live video cards', await ev('[!document.querySelector("#preview .sample-note"), document.querySelectorAll("#preview .card").length > 0]'), [true, true]);
   } else console.log('    (preview search skipped: pass --search to spend YouTube quota)');
 
   console.log('3. save, run');
   await toolbar('Save'); await sleep(300);
   check('saved in the browser', (await status()).startsWith('Saved in this browser'), true);
   check('library lists it', await ev('[...document.querySelectorAll("#library .app-row strong")].map(s => s.textContent).includes(' + JSON.stringify(APP.title) + ')'), true);
-  const href = await ev('document.querySelector("#toolbar a").getAttribute("href")');
-  check('Run points at the runner', href, `run.html?app=${APP.id}`);
+  check('the toolbar has no Run link', await ev('!document.querySelector("#toolbar a")'), true);
+  const href = await ev('document.querySelector("#library .app-row.current a")?.getAttribute("href")');
+  check('the app\'s tile has a Run link to the runner', href, `run.html?app=${APP.id}`);
   await go(`${base}/admin/${href}`);
   await waitFor('document.querySelector("form")');
   check('the runner opens the saved app with its banner', await ev('[document.querySelector("h1").textContent, document.getElementById("banner").textContent.startsWith("Saved in this browser only")]'), [APP.title, true]);

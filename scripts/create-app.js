@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseBundle } from '../admin/bundle.js';
-import { providerParams } from '../api/_providers/index.js';
+import { providerSchema } from '../api/_providers/index.js';
 import '../core/builtins.js';
 import { GenerateError, generateApp } from './lib/generate.js';
 import { isMain } from './lib/is-main.js';
@@ -36,7 +36,7 @@ export function run(args, { appsDir = join(ROOT, 'apps'), out = console.log, err
     err(`Cannot read ${files[0]}.`);
     return 1;
   }
-  const providers = providerParams();
+  const providers = providerSchema();
   const parsed = parseBundle(text, { providers });
   if (!parsed.ok) {
     err(`${files[0]} is not a valid app file:`);

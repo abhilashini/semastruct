@@ -1,0 +1,99 @@
+// Checks the library tiles in a real browser: click to open, Run on the tile only, a menu for Duplicate and
+// Delete, and keyboard use. Writes nothing to your repo (runs against a temp copy).
+//   npm run e2e:library
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const work = mkdtempSync(join(tmpdir(), 'semastruct-lib-'));
+execFileSync('rsync', ['-a', '--exclude', '.git', '--exclude', 'node_modules', '--exclude', '.env*', `${ROOT}/`, `${work}/`]);
+const port = await freePort();
+const server = startServer({ cwd: work, port });
+const { check, failures } = checker();
+let b;
+try {
+  b = await openBrowser({ width: 1400, height: 900 });
+  const { ev, go, waitFor, send } = b;
+  const tiles = () => ev('[...document.querySelectorAll("#library .app-row")].map(r => r.querySelector("strong").textContent)');
+  const tile = (title) => `[...document.querySelectorAll('#library .app-row')].find(r => r.querySelector('strong').textContent === ${JSON.stringify(title)})`;
+  const status = () => ev('document.getElementById("status").textContent');
+  const field = (label) => ev(`(() => { const l = [...document.querySelectorAll('[data-section=basics] label')].find(l => l.textContent === ${JSON.stringify(label)}); return document.getElementById(l.htmlFor).value; })()`);
+  const typeTitle = (v) => ev(`(() => { const l = [...document.querySelectorAll('[data-section=basics] label')].find(l => l.textContent === 'Title'); const i = document.getElementById(l.htmlFor); i.value = ${JSON.stringify(v)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  const toolbar = (label) => ev(`[...document.querySelectorAll('#toolbar button')].find(b => b.textContent === ${JSON.stringify(label)}).click()`);
+  await go(`http://localhost:${port}/admin/`);
+  await waitFor('document.querySelector("#preview form")');
+
+  console.log('built-in apps');
+  check('every built-in app is a tile', (await tiles()).sort(), ['Micro Adventure Planner', 'Workout picker', 'Workout picker (Admin UI version)']);
+  check('there are no "Open" or "Open copy" buttons any more', await ev('[...document.querySelectorAll("#library button")].some(b => /^Open/.test(b.textContent))'), false);
+  check('a built-in tile has a Run link and no menu', await ev(`(() => { const r = ${tile('Workout picker')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab')]; })()`), ['../apps/workout/', false]);
+  await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`);
+  await waitFor('document.querySelector("[data-section=basics] input").value === "Workout picker"');
+  check('clicking the tile opens an editable copy', [await field('Title'), (await status()).includes('editable copy') || (await status()).includes('copy')], ['Workout picker', true]);
+
+  console.log('saving, then the tile of a saved app');
+  await typeTitle('Library test'); 
+  await ev(`(() => { const l = [...document.querySelectorAll('[data-section=basics] label')].find(l => l.textContent === 'Id'); const i = document.getElementById(l.htmlFor); i.value = 'library-test'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await sleep(300);
+  await toolbar('Save'); await sleep(300);
+  check('the toolbar has no Run link, before or after saving', await ev('!document.querySelector("#toolbar a")'), true);
+  check('the saved app has a tile with Run and a menu', await ev(`(() => { const r = ${tile('Library test')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab'), r.classList.contains('current')]; })()`), ['run.html?app=library-test', true, true]);
+  check('Duplicate and Delete are not visible until the menu opens', await ev(`(() => { const r = ${tile('Library test')}; const m = r.querySelector('.tile-menu'); return [m.hidden, getComputedStyle(m).display]; })()`), [true, 'none']);
+
+  console.log('the menu');
+  await ev(`${tile('Library test')}.querySelector('.kebab').click()`);
+  check('the menu opens, with the two actions', await ev(`(() => { const r = ${tile('Library test')}; return [!r.querySelector('.tile-menu').hidden, r.querySelector('.kebab').getAttribute('aria-expanded'), [...r.querySelectorAll('[role=menuitem]')].map(i => i.textContent)]; })()`), [true, 'true', ['Duplicate', 'Delete']]);
+  await ev('document.getElementById("editor").click()');
+  check('clicking elsewhere closes it', await ev(`${tile('Library test')}.querySelector('.tile-menu').hidden`), true);
+  await ev(`${tile('Library test')}.querySelector('.kebab').click()`);
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  check('Escape closes it', await ev(`${tile('Library test')}.querySelector('.tile-menu').hidden`), true);
+  await ev(`${tile('Library test')}.querySelector('.kebab').click()`);
+  await ev(`${tile('Workout picker')}.querySelector('a').focus()`);
+  await ev('[...document.querySelectorAll("#library .app-row")][0].querySelector(".kebab")?.click()');
+  check('opening one menu closes another', await ev('[...document.querySelectorAll(".tile-menu")].filter(m => !m.hidden).length <= 1'), true);
+  await ev('document.getElementById("editor").click()');
+
+  console.log('duplicate');
+  await ev(`${tile('Library test')}.querySelector('.kebab').click()`);
+  await ev(`[...${tile('Library test')}.querySelectorAll('[role=menuitem]')].find(i => i.textContent === 'Duplicate').click()`);
+  await sleep(300);
+  check('a copy appears as its own tile', (await tiles()).includes('Library test (copy)'), true);
+  check('the menu closed itself after the action', await ev('[...document.querySelectorAll(".tile-menu")].every(m => m.hidden)'), true);
+
+  console.log('delete asks twice');
+  await ev(`${tile('Library test (copy)')}.querySelector('.kebab').click()`);
+  const del = `[...${tile('Library test (copy)')}.querySelectorAll('[role=menuitem]')].find(i => i.classList.contains('danger'))`;
+  await ev(`${del}.click()`);
+  check('the first click only asks', [await ev(`${del}.textContent`), (await tiles()).includes('Library test (copy)')], ['Really delete?', true]);
+  await ev(`${del}.click()`); await sleep(300);
+  check('the second click deletes it', (await tiles()).includes('Library test (copy)'), false);
+  check('and the original is still there', (await tiles()).includes('Library test'), true);
+
+  console.log('opening, the unsaved-changes guard, and the keyboard');
+  await typeTitle('Edited but not saved');
+  await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(300);
+  check('opening another app with unsaved changes asks first', [(await status()).startsWith('You have unsaved changes'), await field('Title')], [true, 'Edited but not saved']);
+  await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(300);
+  check('a second click goes ahead', await field('Title'), 'Workout picker');
+  const enter = async () => {
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await sleep(400);
+  };
+  await ev(`${tile('Library test')}.querySelector('.app-main').focus()`);
+  await enter();
+  check('Enter on a focused tile works like a click (here it asks about the unsaved copy first)', [(await status()).startsWith('You have unsaved changes'), await field('Title')], [true, 'Workout picker']);
+  await ev(`${tile('Library test')}.querySelector('.app-main').focus()`);
+  await enter();
+  check('Enter again opens it', await field('Title'), 'Library test');
+  check('every tile control has a name for screen readers', await ev('[...document.querySelectorAll("#library .app-row button, #library .app-row a")].every(e => (e.getAttribute("aria-label") || e.textContent).trim().length > 0)'), true);
+  check('the tile opens by its name', await ev('[...document.querySelectorAll("#library .app-main")].every(e => /^Open /.test(e.getAttribute("aria-label")))'), true);
+
+  console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');
+  process.exitCode = failures() ? 1 : 0;
+} catch (e) { console.log('FAILED', e.message, '\n', b?.errors.join('\n') ?? ''); process.exitCode = 1; } finally { b?.close(); server.kill(); }
