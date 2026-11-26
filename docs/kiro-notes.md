@@ -16,8 +16,15 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 ## Steering
 - A `fileMatch` steering file (the config schema) loaded when the agent touched `apps/**/config.json`.
 - Short steering files (under 40 lines) were enough to keep the guardrails in view.
+- A steering file for how we work (`iteration.md`: slices, done means, what is next) was in the agent's context from the next turn on.
 
 ## Testing
 - Unit tests were green while the real dev server rejected a valid app. Every test file imported the built-ins itself, which hid a missing import in the code under test.
 - Fix: two tests that start a fresh process with nothing pre-loaded. They fail without the fix and pass with it.
 - A running `npm run dev` kept old modules in memory after I added code. `node --watch` fixes that.
+
+## Iterating (checkpoint after the first PoC)
+- Tests and the e2e script were all green while a human still could not tell how answers became API params. Dogfooding found what the checks could not.
+- A full requirements-design-tasks pass up front would have frozen the form I just learned was wrong. Smaller specs per iteration keep the cost of changing course low.
+- Each iteration: one short spec, build something I can use, build a real app with it, write down what confused me, then decide the next one.
+- The matrix format was decided in steering first, then to be built later. The decision is visible and reviewable before any code exists.

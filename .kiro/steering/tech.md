@@ -8,6 +8,7 @@
 ## Run and test
 - `npm run dev` serves on http://localhost:3000. `npm test` runs `node:test`. Tests live in `test/`.
 - `npm run validate` checks every `apps/*/config.json`. Hooks in `.kiro/hooks/` run it on save and block `.env` access.
+- `npm run e2e:admin` drives the admin in headless Chrome (temp copy by default; `--search` spends real quota).
 - Write a test with each feature. Keep tests fast and offline; use saved sample responses, not live APIs.
 
 ## Env vars
@@ -19,3 +20,4 @@
 - YouTube Data API v3, OpenWeather 5-day forecast, Nominatim (geocoding), Overpass (places).
 - Nominatim and Overpass need no key but need a User-Agent and low request rates. Cache results in the proxy.
 - Save sample responses in `test/fixtures/`.
+- Each provider is a kit: its params, required flags, allowed values, sample, and quota live in its own file.
