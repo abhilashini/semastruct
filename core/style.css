@@ -1,11 +1,27 @@
-:root {
-  --bg: #f6f7fb; --card: #fff; --text: #1b1f2a; --muted: #636b7d; --line: #e2e5ee;
-  --accent: #5b4bdb; --accent-text: #fff; --error: #b3261e; --radius: 14px;
-  color-scheme: light dark;
+:root { --radius: 14px; --a-light: #5b4bdb; --a-dark: #8b7dff; }
+/* Light is the default. "auto" follows the visitor's system setting; "dark" and "light" force it. */
+:root, [data-mode="light"], [data-mode="auto"] {
+  --bg: #f6f7fb; --card: #fff; --text: #1b1f2a; --muted: #636b7d; --line: #e2e5ee; --error: #b3261e;
+  --accent: var(--a-light); --accent-text: #fff; color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #12141b; --card: #1b1e29; --text: #eceef5; --muted: #9aa2b6; --line: #2b3042; --accent: #8b7dff; --accent-text: #12141b; --error: #ff8a80; }
+  :root:not([data-mode]), [data-mode="auto"] {
+    --bg: #12141b; --card: #1b1e29; --text: #eceef5; --muted: #9aa2b6; --line: #2b3042; --error: #ff8a80;
+    --accent: var(--a-dark); --accent-text: #12141b; color-scheme: dark;
+  }
 }
+[data-mode="dark"] {
+  --bg: #12141b; --card: #1b1e29; --text: #eceef5; --muted: #9aa2b6; --line: #2b3042; --error: #ff8a80;
+  --accent: var(--a-dark); --accent-text: #12141b; color-scheme: dark;
+}
+/* Accent presets. Add one by adding a block here and registering its name (core/themes.js). */
+[data-accent="violet"] { --a-light: #5b4bdb; --a-dark: #8b7dff; }
+[data-accent="teal"] { --a-light: #0f766e; --a-dark: #2dd4bf; }
+[data-accent="blue"] { --a-light: #1d4ed8; --a-dark: #60a5fa; }
+[data-accent="green"] { --a-light: #15803d; --a-dark: #4ade80; }
+[data-accent="orange"] { --a-light: #c2410c; --a-dark: #fb923c; }
+[data-accent="rose"] { --a-light: #be123c; --a-dark: #fb7185; }
+[data-mode] { background: var(--bg); color: var(--text); }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }

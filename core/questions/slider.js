@@ -3,6 +3,17 @@ import { h } from '../dom.js';
 import { shell } from './shared.js';
 
 export default {
+  editor: {
+    name: 'Slider',
+    options: false,
+    fields: [
+      { key: 'min', label: 'Min', kind: 'number' },
+      { key: 'max', label: 'Max', kind: 'number' },
+      { key: 'step', label: 'Step', kind: 'number' },
+      { key: 'default', label: 'Default', kind: 'number' },
+    ],
+    blank: () => ({ type: 'slider', label: 'New slider', min: 0, max: 10, step: 1, default: 5 }),
+  },
   /** @param {any} q @param {(m: string) => void} bad */
   validate(q, bad) {
     if (!Number.isFinite(q.min) || !Number.isFinite(q.max) || q.min >= q.max) return bad('min and max must be numbers with min < max');

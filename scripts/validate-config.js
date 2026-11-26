@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { providerParams } from '../api/_providers/index.js';
 import '../core/builtins.js';
+import { validateMatrix } from '../core/matrix.js';
 import { register } from '../core/registry.js';
 import { validateConfig } from '../core/validate.js';
 
@@ -51,7 +52,7 @@ export async function validateApps(appsDir, only = []) {
     if (typeof file === 'string' && !problems.some((p) => p.startsWith('$.data_source.file'))) {
       try {
         const matrix = JSON.parse(readFileSync(join(dir, file), 'utf8'));
-        if (!Array.isArray(matrix.parts)) problems.push(`${file}: needs a "parts" list`);
+        for (const message of validateMatrix(matrix)) problems.push(`${file}: ${message}`);
       } catch (err) {
         problems.push(`${file}: cannot be read as JSON (${/** @type {Error} */ (err).message.split('\n')[0]})`);
       }

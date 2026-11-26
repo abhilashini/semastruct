@@ -3,6 +3,12 @@ import { h } from '../dom.js';
 import { answerOf, checkOptions, shell } from './shared.js';
 
 export default {
+  editor: {
+    name: 'Multiple choice',
+    options: true,
+    fields: [],
+    blank: () => ({ type: 'multi', label: 'New question', options: [{ label: 'Option 1' }, { label: 'Option 2' }] }),
+  },
   /** @param {any} q @param {(m: string) => void} bad */
   validate(q, bad) {
     checkOptions(q, bad);

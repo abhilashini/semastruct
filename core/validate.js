@@ -2,6 +2,7 @@
 // Config validator. Runs in the browser, in Node, and from the save hook.
 // Question types, layouts, and operators come from the registry; providers are passed in.
 import './operators.js';
+import './themes.js';
 import { get, has, names } from './registry.js';
 import { tokens } from './template.js';
 
@@ -31,10 +32,22 @@ export function validateConfig(config, { providers = {} } = {}) {
   };
 
   if (!isObj(config)) return [{ path: '$', message: 'Config must be an object' }];
-  onlyKeys(config, ['id', 'title', 'description', 'questions', 'data_source', 'transform', 'results'], '$');
+  onlyKeys(config, ['id', 'title', 'description', 'theme', 'questions', 'data_source', 'transform', 'results'], '$');
 
   if (typeof config.id !== 'string' || !APP_ID.test(config.id)) bad('$.id', 'Use lowercase letters, digits, and dashes');
   if (typeof config.title !== 'string' || !config.title.trim()) bad('$.title', 'Title is required');
+
+  // theme: named presets only
+  if (config.theme !== undefined) {
+    if (!isObj(config.theme)) bad('$.theme', 'theme must be an object');
+    else {
+      onlyKeys(config.theme, ['accent', 'mode'], '$.theme');
+      for (const key of ['accent', 'mode']) {
+        const value = config.theme[key];
+        if (value !== undefined && !has(key, value)) bad(`$.theme.${key}`, `Unknown ${key} "${value}" (known: ${names(key).join(', ')})`);
+      }
+    }
+  }
 
   // questions
   const ids = new Set();

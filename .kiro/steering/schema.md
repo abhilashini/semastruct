@@ -8,8 +8,9 @@ fileMatchPattern: "apps/**/config.json"
 Source of truth: `core/validate.js`. Check with `npm run validate`. A hook runs it on save.
 
 ## Top level
-- Keys: `id`, `title`, `description`, `questions`, `data_source`, `transform`, `results`. Others are rejected.
-- `id` is lowercase letters, digits, and dashes. `transform` is optional.
+- Keys: `id`, `title`, `description`, `theme`, `questions`, `data_source`, `transform`, `results`. Others are rejected.
+- `id` is lowercase letters, digits, and dashes. `theme` and `transform` are optional.
+- `theme`: `accent` (`violet`, `teal`, `blue`, `green`, `orange`, `rose`) and `mode` (`auto`, `light`, `dark`). Presets only.
 - Placeholders `{{question_id}}` must name a question.
 
 ## Questions

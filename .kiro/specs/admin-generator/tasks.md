@@ -8,14 +8,14 @@
 ## Tasks
 
 ### Core changes
-- [ ] 1. `mount()` and `runApp()` accept an inline `matrix`. Test with a matrix and no file. Req 5.3.
-- [ ] 2. `core/themes.js` presets, `theme` in the validator and `schema.md`, `data-accent` and `data-mode` in `mount()` and `style.css`. Req 8.1 to 8.3, 8.5.
+- [x] 1. `mount()` and `runApp()` accept an inline `matrix`. Test with a matrix and no file. Req 5.3.
+- [x] 2. `core/themes.js` presets, `theme` in the validator and `schema.md`, `data-accent` and `data-mode` in `mount()` and `style.css`. Req 8.1 to 8.3, 8.5.
 
 ### Logic (DOM-free)
-- [ ] 3. `admin/model.js`: blank config, add, move, and remove questions, set provider and theme. Pure, immutable. Req 1.
-- [ ] 4. `editor` descriptors on the four built-in question types. Req 1.2, 7.4.
-- [ ] 5. `admin/bundle.js`: make and parse bundles, 200 KB limit, validation. Round-trip test on repo configs. Req 4.1, 7.1, 7.3.
-- [ ] 6. `admin/store.js`: library and draft over injected storage, with full-storage handling. Req 2.5, 3.
+- [x] 3. `admin/model.js`: blank config, add, move, and remove questions, set provider and theme. Pure, immutable. Req 1.
+- [x] 4. `editor` descriptors on the four built-in question types. Req 1.2, 7.4.
+- [x] 5. `admin/bundle.js`: make and parse bundles, 200 KB limit, validation. Round-trip test on repo configs. Req 4.1, 7.1, 7.3.
+- [x] 6. `admin/store.js`: library and draft over injected storage, with full-storage handling. Req 2.5, 3.
 
 ### Generator
 - [ ] 7. `scripts/lib/generate.js` and `scripts/lib/manifest.js`, plus `apps/index.json`. Tests for properties 3 to 5. Req 4.2 to 4.4.

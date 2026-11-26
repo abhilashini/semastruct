@@ -3,6 +3,16 @@ import { h } from '../dom.js';
 import { shell } from './shared.js';
 
 export default {
+  editor: {
+    name: 'Short text',
+    options: false,
+    fields: [
+      { key: 'placeholder', label: 'Placeholder', kind: 'text' },
+      { key: 'maxLength', label: 'Max length', kind: 'number' },
+      { key: 'default', label: 'Default', kind: 'text' },
+    ],
+    blank: () => ({ type: 'text', label: 'New question' }),
+  },
   /** @param {any} q @param {(m: string) => void} bad */
   validate(q, bad) {
     if (q.maxLength !== undefined && !(Number.isInteger(q.maxLength) && q.maxLength > 0)) bad('maxLength must be a positive integer');

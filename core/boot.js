@@ -4,6 +4,7 @@ import './builtins.js';
 import { h } from './dom.js';
 import { get, register } from './registry.js';
 import { runApp } from './run.js';
+import { applyTheme } from './themes.js';
 import { validateConfig } from './validate.js';
 
 /** @param {string} url */
@@ -32,7 +33,7 @@ export async function boot(root, { config: configPath, extend }) {
     if (extend) (await extend()).default?.({ register });
     const issues = validateConfig(config, { providers });
     if (issues.length) return showProblem(root, 'This app has a configuration problem.', issues.map((i) => `${i.path}: ${i.message}`));
-    mount(root, config, { configUrl });
+    mount(root, config, { configUrl, themeTarget: document.documentElement });
   } catch (err) {
     showProblem(root, err instanceof Error ? err.message : 'Something went wrong.');
   }
@@ -41,9 +42,12 @@ export async function boot(root, { config: configPath, extend }) {
 /**
  * @param {HTMLElement} root
  * @param {any} config a validated config
- * @param {{configUrl?: string}} [opts]
+ * @param {{configUrl?: string, matrix?: any, themeTarget?: HTMLElement}} [opts]
+ *   `matrix` replaces the matrix file. `themeTarget` is where the theme attributes go
+ *   (the whole page for a standalone app; the root itself for a preview).
  */
-export function mount(root, config, { configUrl = location.href } = {}) {
+export function mount(root, config, { configUrl = location.href, matrix, themeTarget = root } = {}) {
+  applyTheme(themeTarget, config.theme);
   const controls = config.questions.map((/** @type {any} */ q) => ({ q, ui: get('question', q.type).render(q) }));
   const layout = get('layout', config.results.layout);
   const results = h('section', { class: 'results', 'aria-live': 'polite' });
@@ -70,7 +74,7 @@ export function mount(root, config, { configUrl = location.href } = {}) {
     results.setAttribute('aria-busy', 'true');
     results.replaceChildren(h('p', { class: 'status' }, 'Searching…'));
     try {
-      const items = await runApp(config, answers, { configUrl });
+      const items = await runApp(config, answers, { configUrl, matrix });
       if (mine !== latest) return;
       results.replaceChildren(items.length ? layout.render(items, config.results.fields) : h('p', { class: 'status' }, 'No results. Try different answers.'));
     } catch (err) {
