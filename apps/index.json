@@ -1,6 +1,11 @@
 {
   "apps": [
     {
+      "id": "adventure",
+      "title": "Micro Adventure Planner",
+      "description": "Find places nearby that match your vibe and time you can spare for the activity."
+    },
+    {
       "id": "workout",
       "title": "Workout picker",
       "description": "Tell us how you feel and get workout videos that fit."
