@@ -10,6 +10,7 @@ import { loadRepoApp, loadRepoApps } from './repo.js';
 import { createState } from './state.js';
 import { createStore } from './store.js';
 import { renderBasics } from './ui/basics.js';
+import { createCallPanel } from './ui/call-panel.js';
 import { createJsonPanel } from './ui/json-panel.js';
 import { renderLibrary } from './ui/library.js';
 import { renderLook, signature as lookSig } from './ui/look.js';
@@ -98,6 +99,8 @@ function showTab(name) {
 for (const b of document.querySelectorAll('.tabs [data-tab]')) b.addEventListener('click', () => showTab(/** @type {HTMLElement} */ (b).dataset.tab ?? 'build'));
 
 // ---------- rendering ----------
+createCallPanel({ state, info, root: el('call-panel') });
+
 const sections = createSections(el('editor'), state, { providers: names, info }, [
   { id: 'basics', render: renderBasics, signature: () => '' },
   { id: 'questions', render: renderQuestions, signature: questionsSig },

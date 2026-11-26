@@ -116,7 +116,7 @@ details.json-panel[open] > summary { margin-bottom: 12px; }
 textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; line-height: 1.45; }
 
 .param-field.target > input { outline: 2px solid var(--accent); outline-offset: 1px; }
-.param-field.target > label::after { content: '  \2190  answers go here'; color: var(--accent); font-weight: 400; font-size: .8rem; }
+.param-field.target .param-head label::after { content: '  \2190  answers go here'; color: var(--accent); font-weight: 400; font-size: .8rem; }
 
 /* Phones: title and Home on one line, the buttons on their own compact row, so the form gets the screen. */
 @media (max-width: 600px) {
@@ -129,3 +129,30 @@ textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 }
 
 .sample-note { margin: 0 0 10px; padding-left: 10px; border-left: 3px solid var(--accent); color: var(--muted); font-size: .85rem; }
+
+/* ---- params, the drawer, and the live call ---- */
+.param-block { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.param-block h3 { margin: 0; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.param-group { display: grid; gap: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; }
+.group-title { margin: 0; font-size: .85rem; font-weight: 600; }
+.param-field.required { border-left: 3px solid var(--accent); padding-left: 10px; }
+.param-head { display: flex; align-items: center; gap: 8px; }
+.badge { font-size: .7rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.badge.req { border-color: var(--accent); color: var(--accent); }
+.flag { margin: 0; font-size: .85rem; color: var(--error); }
+.flag[hidden] { display: none; }
+details.drawer { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+details.drawer > summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+details.drawer[open] > summary { margin-bottom: 12px; }
+details.drawer[open] { display: grid; gap: 12px; }
+.call { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.call-label { margin: 0; font-weight: 600; font-size: .9rem; }
+.call-line { margin: 0; word-break: break-all; font-size: .85rem; }
+.method { font-weight: 700; color: var(--accent); }
+.call-params { margin: 0; display: grid; gap: 2px; }
+.call-row { display: grid; grid-template-columns: minmax(70px, auto) 1fr; gap: 8px; font-size: .82rem; }
+.call-row dt { color: var(--muted); }
+.call-row dd { margin: 0; word-break: break-word; }
+.call-row.secret code { color: var(--accent); }
+.call-left { margin: 0; font-size: .8rem; color: var(--muted); }
+.call-left.bad { color: var(--error); }

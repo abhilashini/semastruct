@@ -25,6 +25,11 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 - A running `npm run dev` kept old modules in memory after I added code. `node --watch` fixes that.
 - The property-based tests use a small seeded generator, not a library. A failure prints the seed and case to replay. I broke the code on purpose twice to check they can fail.
 
+## Browser checks
+- Screenshots caught what passing checks could not: a stray "null" in the page, a hint that said "Pick one" twice, and two identical placeholders.
+- Each of those became a check. I put the bug back once to confirm the new check fails without the fix.
+- An image I looked at was stale because I read it in the same step that wrote it. Now the script finishes before the image is read.
+
 ## Iterating (checkpoint after the first PoC)
 - Tests and the e2e script were all green while a human still could not tell how answers became API params. Dogfooding found what the checks could not.
 - A full requirements-design-tasks pass up front would have frozen the form I just learned was wrong. Smaller specs per iteration keep the cost of changing course low.

@@ -16,13 +16,13 @@
 - [x] 4. Serve kits from `/api/provider-info`. The validator rejects an unbound required param. Req 2.4, 3.3.
 
 ### See the call
-- [ ] 5. Param list (required first, optional drawer) and the live call panel with sample answers. Req 3.1, 3.2, 3.4.
+- [x] 5. Param list (required first, optional drawer) and the live call panel with sample answers. Req 3.1, 3.2, 3.4.
 - [ ] 6. Steps (Source, Connect, Results, Look, Publish) around the existing sections. Req 1.4.
 
 ### Connect
 - [x] 7. `admin/bindings.js`: read bindings from templates and write them back. Property-based round-trip test. Req 4.5.
 - [ ] 8. Connect view: choose how each param is filled, create a question from a param, searchable "maps to" dropdowns and typed inputs. Req 4.1 to 4.4.
-- [ ] 9. Replace fixed example text with hints from the provider and the questions. Req 3.5.
+- [x] 9. Replace fixed example text with hints from the provider and the questions. Req 3.5.
 
 ### Results
 - [x] 10. Sample results in the preview with "Run live". One saved sample per provider. Req 5.1, 5.5.

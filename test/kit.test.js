@@ -160,7 +160,7 @@ test('renderCall fills params, defaults, key, and the previous call; it leaves o
   const r = renderCall(call, { a: '1' }, { defaults: { b: 'dflt' }, key: 'KEY', prev: { id: 7 } });
   assert.deepEqual(r.query, { a: '1', b: 'dflt', k: 'KEY', lit: 'fixed', p: '7' });
   assert.deepEqual(renderCall(call, {}).omitted, ['a', 'b']);
-  assert.equal(renderCall(call, { a: 1 }, { defaults: { b: 2 } }).query.p, '‹from the previous call›');
+  assert.equal(renderCall(call, { a: 1 }, { defaults: { b: 2 } }).query.p, '‹id from the previous call›');
 });
 
 test('renderCall splits key=value, and leaves the entry out when there is no "="', () => {

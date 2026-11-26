@@ -33,7 +33,7 @@ export function renderCall(call, values = {}, { defaults = {}, key = '‹key›'
     let missing = false;
     const text = String(template).replace(PLACEHOLDER, (_, name, filter) => {
       if (name === 'key') return key;
-      if (name.startsWith('prev.')) return String(prev[name.slice(5)] ?? '‹from the previous call›');
+      if (name.startsWith('prev.')) return String(prev[name.slice(5)] ?? `‹${name.slice(5)} from the previous call›`);
       let value = values[name] ?? defaults[name];
       if (value === undefined || value === null || value === '') {
         omitted.add(name);

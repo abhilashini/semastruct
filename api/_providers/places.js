@@ -28,7 +28,7 @@ export default defineProvider({
     { name: 'city', type: 'text', required: true, help: 'The city or town to search around.' },
     {
       name: 'tag', type: 'enum', required: true, allowCustom: true, pattern: '^[a-z_]{1,30}=[a-z_]{1,30}$',
-      help: 'What to look for, as an OpenStreetMap tag (key=value). Pick one, or type your own, such as amenity=pub.',
+      help: 'What to look for, as an OpenStreetMap tag (key=value), such as amenity=pub.',
       values: [
         { value: 'leisure=park', label: 'Park' }, { value: 'leisure=garden', label: 'Garden' },
         { value: 'amenity=cafe', label: 'Cafe' }, { value: 'amenity=restaurant', label: 'Restaurant' },

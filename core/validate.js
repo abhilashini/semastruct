@@ -30,7 +30,7 @@ export function providerNames(providers) {
 }
 
 /** A param has a value when it is set and not blank. A template like {{q}} counts: it will be filled at run time. */
-const isBound = (/** @type {any} */ v) => v !== undefined && v !== null && String(v).trim() !== '';
+export const isBound = (/** @type {any} */ v) => v !== undefined && v !== null && String(v).trim() !== '';
 
 /**
  * @param {any} config

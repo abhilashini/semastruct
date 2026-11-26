@@ -86,6 +86,80 @@ try {
   check('the matrix example uses the default answers', [await q('#preview .sample-note'), await q('#preview .highlight .big')], ['Example result using the default answers.', 'Try the leisure=park option near <city>.']);
   check('the button for a matrix app is still "Show results" (it is not a live API)', await q('#preview button.primary'), 'Show results');
 
+
+  console.log('the data source: required first, a drawer for the rest, and the live call');
+  await ev(`(() => { const t = [...document.querySelectorAll('#toolbar button')].find(b => b.textContent === 'New'); t.click(); t.click(); })()`);
+  await sleep(300);
+  await openTile('Micro Adventure Planner');
+  await waitFor('document.querySelector("[data-section=basics] input").value === "Micro Adventure Planner"');
+  await settle();
+  const names = (sel) => ev(`[...document.querySelectorAll(${JSON.stringify(sel)})].map(l => l.textContent)`);
+  const noStrays = () => ev(`(() => { const t = (document.getElementById('call-panel').textContent + ' ' + document.getElementById('editor').textContent); return /\\bnull\\b|\\bundefined\\b|\\bNaN\\b|\\[object/.test(t); })()`);
+  const block = (title) => `[...document.querySelectorAll('[data-section=source] .param-block')].find(b => b.querySelector('h3')?.textContent === ${JSON.stringify(title)})`;
+  check('Places: "Required" is the first block, with city and tag', [await ev('document.querySelector("[data-section=source] .param-block h3").textContent'), await ev(`[...${block('Required')}.querySelectorAll('label')].map(l => l.textContent)`)], ['Required', ['city', 'tag']]);
+  check('the required fields carry a "required" badge and an accent edge', await ev(`[...document.querySelectorAll('[data-section=source] .param-field.required')].map(f => f.querySelector('.badge').textContent)`), ['required', 'required']);
+  check('radius_m is in a drawer called "Optional settings (1)"', [await q('[data-section=source] details.drawer summary'), await names('[data-section=source] details.drawer .param-field label')], ['Optional settings (1)', ['radius_m']]);
+  check('the drawer opens by itself when an optional setting is in use', await ev('document.querySelector("[data-section=source] details.drawer").open'), true);
+  check('the tag box offers the provider\'s values for type-ahead', await ev('document.querySelectorAll("#param-tag-values option").length >= 10 && document.getElementById("param-tag").getAttribute("list") === "param-tag-values"'), true);
+  check('empty boxes suggest a real value: one of your answers for text, a real tag for the list', await ev('[document.getElementById("param-city").placeholder, document.getElementById("param-tag").placeholder]'), ['{{city}}', 'leisure=park']);
+
+  console.log('  the call panel');
+  check('it shows both calls, with their methods and real endpoints', await ev(`[...document.querySelectorAll('#call-panel .call-line')].map(l => l.textContent)`), ['GET https://nominatim.openstreetmap.org/search', 'POST https://overpass-api.de/api/interpreter']);
+  check('the first call shows the answers going in as <city>', await ev(`[...document.querySelectorAll('#call-panel .call')][0].textContent.includes('<city>')`), true);
+  check('the second shows the query built from the first option of each question', await ev(`[...document.querySelectorAll('#call-panel .call')][1].textContent.includes('nwr["leisure"="park"]') && [...document.querySelectorAll('#call-panel .call')][1].textContent.includes('around:1500')`), true);
+  check('it says which value comes from the first call', await ev(`[...document.querySelectorAll('#call-panel .call')][1].textContent.includes('‹lat from the previous call›')`), true);
+  check('it says no key is needed', await q('#call-panel .validity'), 'No key needed');
+  check('it makes no fake text out of nothing: no null, undefined, or NaN anywhere', await noStrays(), false);
+
+  console.log('  it follows what you type');
+  await setParam('city', 'Pune'); await settle();
+  check('a fixed city shows up in the call', await ev(`[...document.querySelectorAll('#call-panel .call')][0].textContent.includes('Pune')`), true);
+  await setParam('city', ''); await settle();
+  check('clearing a required box says so, in the box and in the call', [await q('#param-city + p + p.flag, [data-section=source] .param-field.required .flag:not([hidden])') !== null, (await q('#call-panel .call-left.bad')) ?? '', await q('#call-panel p.flag')], [true, 'Not sent, and required: city.', 'Required, not connected: city.']);
+  check('still no stray words', await noStrays(), false);
+  await setParam('city', '{{city}}'); await settle();
+  check('connecting it clears both', [await ev('document.querySelectorAll("[data-section=source] .param-field .flag:not([hidden])").length'), await ev('document.querySelector("#call-panel p.flag")?.textContent ?? null')], [0, null]);
+
+  console.log('  an either-or provider, and a provider with a key');
+  await ev(`(() => { const l = [...document.querySelectorAll('[data-section=source] label')].find(l => l.textContent === 'Provider'); const s = document.getElementById(l.htmlFor); s.value = 'openweather'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await settle();
+  check('the either-or groups are shown as two options', await names('[data-section=source] .group-title'), ['Option 1: q', 'Option 2: lat + lon']);
+  check('nothing connected: both the editor and the call say what is needed', [await q('[data-section=source] .param-block .flag:not([hidden])'), await q('#call-panel p.flag')], ['openweather needs "q", or "lat" and "lon".', 'openweather needs "q", or "lat" and "lon".']);
+  check('units, which is optional and has a default, sits in the drawer', await names('[data-section=source] details.drawer .param-field label'), ['units']);
+  check('the call shows the default unit and the key as a placeholder, never a value', await ev(`(() => { const t = document.querySelector('#call-panel .call').textContent; return [t.includes('metric'), /key: (set|NOT SET) on the server/.test(t), /[0-9a-f]{32}|AIza/.test(t)]; })()`), [true, true, false]);
+  await setParam('q', 'Pune'); await settle();
+  check('a city satisfies it, and the call lists the params it will send', [await ev('document.querySelector("#call-panel p.flag") === null'), await names('#call-panel .call-row dt')], [true, ['q', 'units', 'appid']]);
+  check('lat and lon are listed as not sent, quietly', await q('#call-panel .call-left:not(.bad)'), 'Not sent (nothing connected): lat, lon.');
+  check('still no stray words', await noStrays(), false);
+
+  await ev(`(() => { const l = [...document.querySelectorAll('[data-section=source] label')].find(l => l.textContent === 'Provider'); const s = document.getElementById(l.htmlFor); s.value = 'places'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await settle();
+  check('back on Places with nothing connected: the drawer stays closed, still counting its one setting', [await ev('document.querySelector("[data-section=source] details.drawer").open'), await q('[data-section=source] details.drawer summary')], [false, 'Optional settings (1)']);
+  check('both required boxes are flagged until they are connected', await ev('document.querySelectorAll("[data-section=source] .param-field.required .flag:not([hidden])").length'), 2);
+  check('and the call says city and tag are required and not sent', await q('#call-panel .call-left.bad'), 'Not sent, and required: city.');
+
+  console.log('  hints come from the provider and your questions');
+  await ev(`(() => { const t = [...document.querySelectorAll('#toolbar button')].find(b => b.textContent === 'New'); t.click(); t.click(); })()`);
+  await sleep(300);
+  await openTile('Micro Adventure Planner'); await waitFor('document.querySelector("[data-section=basics] input").value === "Micro Adventure Planner"'); await settle();
+  // The words of the editor and the call, leaving out the provider dropdown (it lists every provider by name),
+  // the library, and the JSON box (it holds the whole config).
+  const words = () => ev(`(() => { const c = document.createElement('div'); c.append(document.getElementById('editor').cloneNode(true), document.getElementById('call-panel').cloneNode(true)); c.querySelectorAll('select, textarea, datalist, #json-panel').forEach(e => e.remove()); return c.textContent; })()`);
+  const stray = ((await words()).match(/recipe|diet|cuisine|workout|youtube/gi) ?? []);
+  check(`no example from another app in the editor or the call${stray.length ? ' (found: ' + [...new Set(stray)].join(', ') + ')' : ''}`, stray, []);
+  check('the template hint uses this app\'s own questions', (await q('[data-section=source] .stack > p.hint:not(.key)')).includes('"{{city}} {{vibe}}"'), true);
+  check('the result slots suggest this provider\'s fields', await ev(`[...document.querySelectorAll('[data-section=results] input')].map(i => i.placeholder)`), ['name', 'kind', '', 'https://www.openstreetmap.org/{{osm}}', '']);
+  await ev('document.querySelector("[data-section=transform] button.mini").click()'); await settle();
+  check('the refine hint and boxes use a number field of this provider, and one of the answers', [(await q('[data-section=transform] .hint')).includes('"distance_m"'), await ev('document.querySelector("[data-section=transform] input").placeholder')], [true, 'distance_m']);
+
+  console.log('  a matrix app has no API call to show');
+  await ev(`(() => { const l = [...document.querySelectorAll('[data-section=source] label')].find(l => l.textContent === 'Where do results come from?'); const s = document.getElementById(l.htmlFor); s.value = 'local_matrix'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await settle();
+  check('the call panel hides itself', await ev('document.getElementById("call-panel").hidden'), true);
+  await ev(`(() => { const l = [...document.querySelectorAll('[data-section=source] label')].find(l => l.textContent === 'Where do results come from?'); const s = document.getElementById(l.htmlFor); s.value = 'api'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await settle();
+  check('and comes back for an API app', await ev('document.getElementById("call-panel").hidden'), false);
+
   console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');
   process.exitCode = failures() ? 1 : 0;
 } catch (e) { console.log('FAILED', e.message, '\n', b?.errors.join('\n') ?? ''); process.exitCode = 1; } finally { b?.close(); server.kill(); }
