@@ -11,20 +11,10 @@
     <main>
       <h1>semastruct</h1>
       <p class="lead">One small core. Many apps. Each one is a questionnaire, a data source, and a layout.</p>
-      <ul class="apps">
-        <li><a href="apps/workout/"><strong>Workout picker</strong><br /><span class="muted">Answers become a YouTube search.</span></a></li>
-      </ul>
+      <ul class="apps" id="apps"><li class="muted">Loading apps…</li></ul>
+      <p><a href="admin/">Open the admin</a> to build a new app.</p>
       <p class="muted" id="status"></p>
     </main>
-    <script type="module">
-      // Setup check: which provider keys does the server see (true/false only)?
-      try {
-        const { keys } = await (await fetch('/api/health')).json();
-        const missing = Object.keys(keys).filter((k) => !keys[k]);
-        document.getElementById('status').textContent = missing.length ? `Missing keys: ${missing.join(', ')}` : '';
-      } catch {
-        document.getElementById('status').textContent = 'API unreachable';
-      }
-    </script>
+    <script type="module" src="core/home.js"></script>
   </body>
 </html>

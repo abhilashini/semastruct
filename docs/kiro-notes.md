@@ -16,3 +16,8 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 ## Steering
 - A `fileMatch` steering file (the config schema) loaded when the agent touched `apps/**/config.json`.
 - Short steering files (under 40 lines) were enough to keep the guardrails in view.
+
+## Testing
+- Unit tests were green while the real dev server rejected a valid app. Every test file imported the built-ins itself, which hid a missing import in the code under test.
+- Fix: two tests that start a fresh process with nothing pre-loaded. They fail without the fix and pass with it.
+- A running `npm run dev` kept old modules in memory after I added code. `node --watch` fixes that.

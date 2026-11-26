@@ -4,6 +4,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { handleDev } from './scripts/lib/dev-endpoint.js';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
 const PUBLIC_DIRS = ['core', 'apps', 'admin'];
@@ -56,9 +57,14 @@ async function serveStatic(pathname, res) {
   }
 }
 
-export function createServer() {
+/**
+ * @param {{appsDir?: string, dev?: boolean}} [options] `dev` turns on the local-only /__dev endpoints.
+ *   It is off whenever VERCEL is set. `appsDir` is where Generate writes (tests point it at a temp folder).
+ */
+export function createServer({ appsDir = join(ROOT, 'apps'), dev = !process.env.VERCEL } = {}) {
   return http.createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
+    if (pathname.startsWith('/__dev/')) return dev ? handleDev(req, res, { appsDir }) : send(res, 404, 'Not found');
     if (pathname.startsWith('/api/')) return serveApi(pathname.slice(5), req, res);
     return serveStatic(pathname, res);
   });

@@ -19,8 +19,8 @@
 
 ### Generator
 - [x] 7. `scripts/lib/generate.js` and `scripts/lib/manifest.js`, plus `apps/index.json`. Tests for properties 3 to 5. Req 4.2 to 4.4.
-- [ ] 8. `scripts/create-app.js` and `npm run create-app`. Home page lists apps from the manifest. Req 4.2 to 4.4.
-- [ ] 9. `server.js` dev endpoints (`/__dev/ping`, `/__dev/generate`) with loopback, origin, and header checks. Req 4.5.
+- [x] 8. `scripts/create-app.js` and `npm run create-app`. Home page lists apps from the manifest. Req 4.2 to 4.4.
+- [x] 9. `server.js` dev endpoints (`/__dev/ping`, `/__dev/generate`) with loopback, origin, and header checks. Req 4.5.
 
 ### Admin UI
 - [x] 10. `admin/index.html` shell: library (open, duplicate, delete), autosaved draft, import and export. Req 2.5, 3, 4.1.

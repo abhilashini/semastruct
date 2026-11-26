@@ -35,7 +35,7 @@ function pickStorage() {
 const providers = await (await fetch('/api/providers')).json();
 /** Provider details for hints and notes. The admin still works without them. */
 const info = await fetch('/api/provider-info').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-const repo = await loadRepoApps(fetch.bind(window));
+let repo = await loadRepoApps(fetch.bind(window));
 const store = createStore(pickStorage());
 
 // Start from the autosaved working copy when there is one.
@@ -49,6 +49,13 @@ function say(message, kind = '') {
   const box = el('status');
   box.textContent = message;
   box.className = `status ${kind}`.trim();
+}
+
+/** A status message followed by a link, for "Created apps/x/. Open it". @param {string} message @param {string} href @param {string} label */
+function sayLink(message, href, label) {
+  const box = el('status');
+  box.replaceChildren(`${message} `, h('a', { href, target: '_blank', rel: 'noopener' }, label));
+  box.className = 'status ok';
 }
 
 const preview = createPreview({ state, providers, previewRoot: el('preview'), validityEl: el('validity'), issuesEl: el('issues'), noteEl: el('preview-note'), info });
@@ -197,6 +204,43 @@ function exportApp() {
   say(`Exported ${config.id}.app.json.`, 'ok');
 }
 
+/**
+ * Local only: ask the dev server to write apps/<id>/. The first answer "already exists" arms an overwrite;
+ * pressing Generate again sends force.
+ */
+let overwriteGenerate = /** @type {string | null} */ (null);
+async function generate() {
+  const { config, matrix } = state.get();
+  const made = makeBundle(config, matrix, { providers });
+  if (!made.ok) {
+    showIssues(made.issues);
+    return say('Not generated. Fix the problems below.', 'error');
+  }
+  let res;
+  try {
+    res = await fetch('/__dev/generate', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-semastruct-dev': '1' },
+      body: JSON.stringify({ bundle: made.text, force: overwriteGenerate === config.id }),
+    });
+  } catch {
+    return say('Could not reach the dev server. Is npm run dev still running?', 'error');
+  }
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 409) {
+    overwriteGenerate = config.id;
+    return say(`apps/${config.id}/ already exists. Press Generate again to overwrite its generated files (your own extend.js is kept).`, 'warn');
+  }
+  if (!res.ok) {
+    if (body.issues?.length) showIssues(body.issues);
+    return say(body.error ?? 'Generate failed.', 'error');
+  }
+  overwriteGenerate = null;
+  repo = await loadRepoApps(fetch.bind(window));
+  refreshLibrary();
+  sayLink(`Created apps/${body.id}/ (${body.files.length} files). It is also listed on the home page.`, body.url, 'Open the app');
+}
+
 /** @param {File} file */
 async function importFile(file) {
   if (file.size > MAX_BYTES) {
@@ -229,11 +273,15 @@ function updateRunLink() {
   if (saved) runLink.href = `run.html?app=${encodeURIComponent(id)}`;
 }
 
+// Generate only exists when the local dev server answers. On the hosted site the probe 404s and no button is drawn.
+const canGenerate = await fetch('/__dev/ping').then((r) => r.ok).catch(() => false);
+
 el('toolbar').append(
   h('button', { type: 'button', class: 'primary', onclick: save }, 'Save'),
   h('button', { type: 'button', class: 'secondary', onclick: newApp }, 'New'),
   h('button', { type: 'button', class: 'secondary', onclick: () => fileInput.click() }, 'Import'),
   h('button', { type: 'button', class: 'secondary', onclick: exportApp }, 'Export'),
+  ...(canGenerate ? [h('button', { type: 'button', class: 'secondary', onclick: generate, title: 'Write apps/<id>/ on this machine' }, 'Generate')] : []),
   runLink,
   fileInput,
 );
@@ -242,6 +290,7 @@ el('toolbar').append(
 state.subscribe((s) => {
   discardArmed = false;
   overwriteArmed = null;
+  overwriteGenerate = null;
   const result = store.setDraft(s);
   const warning = el('storage-warning');
   warning.hidden = result.ok;

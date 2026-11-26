@@ -4,20 +4,7 @@
 
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 
-/**
- * @param {typeof fetch} fetchFn
- * @returns {Promise<{id: string, title: string, description?: string}[]>}
- */
-export async function loadRepoApps(fetchFn) {
-  try {
-    const res = await fetchFn('/apps/index.json');
-    if (!res.ok) return [];
-    const data = await res.json();
-    return (Array.isArray(data.apps) ? data.apps : []).filter((/** @type {any} */ a) => a && ID.test(String(a.id)) && typeof a.title === 'string');
-  } catch {
-    return [];
-  }
-}
+export { loadApps as loadRepoApps } from '../core/manifest.js';
 
 /**
  * @param {typeof fetch} fetchFn

@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env.local server.js",
     "test": "node --env-file-if-exists=.env.local --test",
-    "validate": "node scripts/validate-config.js"
+    "validate": "node scripts/validate-config.js",
+    "create-app": "node scripts/create-app.js"
   }
 }
