@@ -36,3 +36,4 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 - Each iteration: one short spec, build something I can use, build a real app with it, write down what confused me, then decide the next one.
 - The matrix format was decided in steering first, then to be built later. The decision is visible and reviewable before any code exists.
 - The e2e screenshot of the new stepper showed what the checks missed: a hidden "your own path" box was still visible (CSS `display` beat `hidden`), and Refine sat above the fields it refines.
+- A screenshot of the new "maps to" list showed it clipped by its column and flagging every half-typed word as an error. No assertion would have caught either; both were fixed after looking.

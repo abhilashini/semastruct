@@ -21,7 +21,7 @@
 
 ### Connect
 - [x] 7. `admin/bindings.js`: read bindings from templates and write them back. Property-based round-trip test. Req 4.5.
-- [ ] 8. Connect view: choose how each param is filled, create a question from a param, searchable "maps to" dropdowns and typed inputs. Req 4.1 to 4.4.
+- [x] 8. Connect view: choose how each param is filled, create a question from a param, searchable "maps to" dropdowns and typed inputs. Req 4.1 to 4.4.
 - [x] 9. Replace fixed example text with hints from the provider and the questions. Req 3.5.
 
 ### Results

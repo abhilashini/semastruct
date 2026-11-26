@@ -3,7 +3,9 @@
 // and answer chips that fill them. A param the provider requires is flagged until it is connected.
 import { h } from '../../core/dom.js';
 import { isBound } from '../../core/validate.js';
-import { setIn, toValue } from '../model.js';
+import { bindingOf, questionsOf } from '../bindings.js';
+import { questionFromParam } from '../maps.js';
+import { addQuestion, setIn, toValue, uniqueId } from '../model.js';
 import { groupParams, paramHint, paramPlaceholder, templateExample } from '../hints.js';
 import { insertPlaceholder, runsTogether } from '../sample.js';
 
@@ -36,9 +38,19 @@ export function renderConnect(state, { providers, info = {} }) {
     targetName.textContent = input.closest('.field')?.querySelector('label')?.textContent ?? '';
   };
 
+  /** Add a question pre-filled from the param, and point the param at it. @param {any} p */
+  function makeQuestion(p) {
+    state.update((s) => {
+      const id = uniqueId(s.config, p.name);
+      const made = addQuestion(s.config, { id, ...questionFromParam(p) });
+      return { ...s, config: setIn(made, ['data_source', 'params', p.name], `{{${id}}}`) };
+    }, 'structure');
+  }
   // One box per param. A param the kit marks required is flagged until it is connected or given a value.
   /** @type {{param: any, flag: HTMLElement}[]} */
   const flagged = [];
+  /** @type {{param: any, text: HTMLElement, make: HTMLElement}[]} */
+  const fills = [];
   /** @param {any} p @param {string} [badge] */
   function paramField(p, badge) {
     const id = `param-${p.name}`;
@@ -57,9 +69,13 @@ export function renderConnect(state, { providers, info = {} }) {
       hint.classList.toggle('bad', runsTogether(input.value));
     });
     if (p.required) flagged.push({ param: p, flag });
+    const text = h('span', { class: 'fill-text' });
+    const make = h('button', { type: 'button', class: 'mini', onclick: () => makeQuestion(p) }, 'Create a question for this');
+    fills.push({ param: p, text, make });
     return h('div', { class: `field param-field${p.required ? ' required' : ''}` },
       h('div', { class: 'param-head' }, h('label', { for: id }, p.name), badge ? h('span', { class: `badge ${p.required ? 'req' : ''}` }, badge) : null),
       input,
+      h('div', { class: 'param-fill' }, text, make),
       p.type === 'enum' ? h('datalist', { id: listId }, p.values.map((/** @type {any} */ v) => h('option', { value: v.value }, v.label))) : null,
       hint, flag);
   }
@@ -106,7 +122,18 @@ export function renderConnect(state, { providers, info = {} }) {
   );
 
   // Keep the "required" flags in step with what is typed.
+  /** What fills a param, in words. @param {ReturnType<typeof bindingOf>} b */
+  const describe = (b) => {
+    if (b.kind === 'question') return `Filled by the answer to "${b.question}".`;
+    if (b.kind === 'text') return `Built from ${questionsOf(b).map((n) => `"${n}"`).join(' and ')} and your words.`;
+    return b.kind === 'fixed' ? 'A fixed value.' : 'Not connected yet.';
+  };
   const refresh = () => {
+    for (const { param, text, make } of fills) {
+      const b = bindingOf(param.name, state.get().config.data_source?.params?.[param.name]);
+      text.textContent = describe(b);
+      /** @type {any} */ (make).hidden = b.kind === 'question';
+    }
     for (const { param, flag } of flagged) /** @type {any} */ (flag).hidden = bound(param.name);
     const missing = grouped.groups.length > 0 && !grouped.groups.some((g) => g.every((p) => bound(p.name)));
     groupFlag.textContent = missing ? `${ds.provider} needs ${groupText}.` : '';

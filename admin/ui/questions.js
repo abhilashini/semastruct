@@ -2,19 +2,28 @@
 // The Questions section: add, remove, reorder, and edit questions. Fields come from each type's `editor`.
 import { h } from '../../core/dom.js';
 import { get, names } from '../../core/registry.js';
+import { paramHint } from '../hints.js';
+import { bindingOf } from '../bindings.js';
+import { checkMapsTo, choicesFor, paramsByQuestion, usedValues } from '../maps.js';
+import { createCombobox } from './combobox.js';
 import { addQuestion, moveQuestion, removeQuestion, renameQuestion, setIn, toValue, updateQuestion } from '../model.js';
 import { checkField, selectField, textField } from './field.js';
 
 /** Rebuild only when questions are added, removed, or moved, or an option list changes length. */
-export const signature = (/** @type {any} */ config) =>
-  (config.questions ?? []).map((/** @type {any} */ q) => `${q.type}:${Array.isArray(q.options) ? q.options.length : '-'}`).join('|');
+export const signature = (/** @type {any} */ config) => {
+  const params = config.data_source?.type === 'api' ? config.data_source.params ?? {} : {};
+  const fed = Object.entries(params).map(([name, v]) => `${name}=${bindingOf(name, v).kind === 'question' ? v : ''}`).join(',');
+  return `${config.data_source?.provider ?? ''}~${fed}~${(config.questions ?? []).map((/** @type {any} */ q) => `${q.type}:${Array.isArray(q.options) ? q.options.length : '-'}`).join('|')}`;
+};
 
 /** @param {string} type */
 const editorOf = (type) => get('question', type)?.editor;
 
-/** @param {ReturnType<typeof import('../state.js').createState>} state */
-export function renderQuestions(state) {
+/** @param {ReturnType<typeof import('../state.js').createState>} state @param {{info?: Record<string, any>}} [ctx] */
+export function renderQuestions(state, ctx = {}) {
   const { config } = state.get();
+  const kit = config.data_source?.type === 'api' ? ctx.info?.[config.data_source.provider] : undefined;
+  const feeds = paramsByQuestion(config, kit);
   /** @type {(fn: (c: any) => any, kind?: 'text' | 'structure') => void} */
   const change = (fn, kind = 'text') => state.update((s) => ({ ...s, config: fn(s.config) }), kind);
 
@@ -69,13 +78,32 @@ export function renderQuestions(state) {
     const options = q.options ?? [];
     const edit = (/** @type {(list: any[]) => any[]} */ fn, kind = 'text') =>
       change((c) => updateQuestion(c, i, { options: fn(structuredClone(c.questions[i].options ?? [])) }), /** @type {any} */ (kind));
-    const rows = options.map((/** @type {any} */ o, /** @type {number} */ j) =>
-      h('div', { class: 'opt-row' },
-        textField({ label: `Option ${j + 1} label`, value: o.label ?? '', onInput: (v) => edit((l) => { l[j].label = v; return l; }) }),
-        textField({ label: 'Maps to', value: o.maps_to ?? '', placeholder: 'same as label', onInput: (v) => edit((l) => { if (v === '') delete l[j].maps_to; else l[j].maps_to = toValue(v); return l; }) }),
-        h('button', { type: 'button', class: 'mini danger', disabled: options.length <= 1, 'aria-label': `Remove option ${j + 1} of question ${i + 1}`, onclick: () => edit((l) => l.filter((/** @type {any} */ _, /** @type {number} */ k) => k !== j), 'structure') }, 'Remove')),
-    );
-    return h('div', { class: 'options' }, h('p', { class: 'hint' }, 'Options. "Maps to" is the value used in the query; it defaults to the label.'), rows,
+    const param = feeds[q.id];
+    /** Edits one option's maps_to; an empty value means "same as the label". @param {number} j @param {string} v */
+    const setMaps = (j, v) => edit((l) => { if (v === '') delete l[j].maps_to; else l[j].maps_to = toValue(v); return l; });
+    const live = () => state.get().config.questions[i]?.options ?? [];
+    const rows = options.map((/** @type {any} */ o, /** @type {number} */ j) => {
+      const label = textField({ label: `Option ${j + 1} label`, value: o.label ?? '', onInput: (v) => edit((l) => { l[j].label = v; return l; }) });
+      let maps;
+      if (param?.type === 'enum' && param.values?.length) {
+        maps = createCombobox({
+          label: 'Maps to', value: String(o.maps_to ?? ''), choices: choicesFor(param, String(o.maps_to ?? '')), allowCustom: Boolean(param.allowCustom),
+          check: (v) => checkMapsTo(param, v), placeholder: 'search the values…', disabled: () => usedValues(live(), j), onCommit: (v) => setMaps(j, v),
+        }).el;
+      } else if (param) {
+        const problem = h('p', { class: 'flag', role: 'status', hidden: !checkMapsTo(param, o.maps_to ?? '') }, checkMapsTo(param, o.maps_to ?? ''));
+        maps = textField({
+          label: 'Maps to', value: o.maps_to ?? '', placeholder: 'same as label', hint: paramHint(param) || undefined,
+          onInput: (v) => { setMaps(j, v); problem.textContent = checkMapsTo(param, v); /** @type {any} */ (problem).hidden = !problem.textContent; },
+        });
+        maps.append(problem);
+      } else {
+        maps = textField({ label: 'Maps to', value: o.maps_to ?? '', placeholder: 'same as label', onInput: (v) => setMaps(j, v) });
+      }
+      return h('div', { class: 'opt-row' }, label, maps,
+        h('button', { type: 'button', class: 'mini danger', disabled: options.length <= 1, 'aria-label': `Remove option ${j + 1} of question ${i + 1}`, onclick: () => edit((l) => l.filter((/** @type {any} */ _, /** @type {number} */ k) => k !== j), 'structure') }, 'Remove'));
+    });
+    return h('div', { class: 'options' }, h('p', { class: 'hint' }, param ? `Options. "Maps to" is the ${param.name} value sent to the API${param.type === 'enum' ? '. Type to search the list' : ''}.` : 'Options. "Maps to" is the value used in the query; it defaults to the label.'), rows,
       h('button', { type: 'button', class: 'mini', onclick: () => edit((l) => [...l, { label: `Option ${l.length + 1}` }], 'structure') }, 'Add option'));
   }
 
