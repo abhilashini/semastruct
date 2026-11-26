@@ -1,0 +1,79 @@
+// @ts-check
+// The steps around the editor: a nav with problem counts, Back/Next, a Publish checklist, and "Show all".
+// It only hides and shows the section slots; it never changes the config.
+import { h } from '../../core/dom.js';
+import { checkApp } from '../bundle.js';
+import { neighbour, problemsByStep, STEP_OF_SECTION, STEPS, stepOfPath } from '../steps.js';
+const KEY = 'semastruct.steps';
+/**
+ * @param {{editor: HTMLElement, state: ReturnType<typeof import('../state.js').createState>, providers: any, storage: Pick<Storage, 'getItem' | 'setItem'>, jsonEl: HTMLElement}} o
+ */
+export function createStepper({ editor, state, providers, storage, jsonEl }) {
+  let showAll = storage.getItem(KEY) === 'all';
+  let current = STEPS[0].id;
+  for (const slot of editor.querySelectorAll('.section-slot')) {
+    const step = STEP_OF_SECTION[/** @type {HTMLElement} */ (slot).dataset.section ?? ''];
+    if (step) /** @type {HTMLElement} */ (slot).dataset.step = step;
+  }
+  jsonEl.dataset.step = 'publish';
+  const checklist = h('section', { class: 'panel checklist', 'data-step': 'publish', 'data-section': 'publish' });
+  jsonEl.before(checklist);
+  const nav = h('nav', { class: 'stepper', 'aria-label': 'Steps' });
+  const toggle = h('button', { type: 'button', class: 'mini', onclick: () => setAll(!showAll) });
+  const back = h('button', { type: 'button', class: 'secondary', onclick: () => go(neighbour(current, -1)) }, 'Back');
+  const next = h('button', { type: 'button', class: 'primary', onclick: () => go(neighbour(current, 1)) }, 'Next');
+  const footer = h('div', { class: 'step-footer' }, back, next);
+  const lead = h('p', { class: 'hint step-hint' });
+  editor.prepend(h('div', { class: 'stepbar' }, nav, lead));
+  editor.append(footer);
+  /** @param {boolean} on */
+  function setAll(on) {
+    showAll = on;
+    storage.setItem(KEY, on ? 'all' : 'steps');
+    draw();
+  }
+  /** @param {string | null} id */
+  function go(id) {
+    if (!id) return;
+    current = id;
+    draw();
+    editor.scrollTo?.({ top: 0 });
+  }
+  function draw() {
+    const { config, matrix } = state.get();
+    const issues = checkApp(config, matrix, { providers });
+    const counts = problemsByStep(issues);
+    for (const el of editor.querySelectorAll('[data-step]')) /** @type {HTMLElement} */ (el).hidden = !showAll && /** @type {HTMLElement} */ (el).dataset.step !== current;
+    nav.replaceChildren(
+      ...STEPS.map((s, i) =>
+        h('button', { type: 'button', class: 'step', 'aria-current': s.id === current && !showAll ? 'step' : null, 'data-step-id': s.id, onclick: () => go(s.id) },
+          h('span', { class: 'step-n' }, String(i + 1)), s.label, counts[s.id] ? h('span', { class: 'badge bad', title: `${counts[s.id]} to fix` }, String(counts[s.id])) : null)),
+      toggle,
+    );
+    toggle.textContent = showAll ? 'Show one step' : 'Show all';
+    toggle.setAttribute('aria-pressed', String(showAll));
+    lead.textContent = showAll ? '' : (STEPS.find((s) => s.id === current)?.hint ?? '');
+    footer.hidden = showAll;
+    back.disabled = !neighbour(current, -1);
+    next.hidden = !neighbour(current, 1);
+    drawChecklist(issues, counts);
+  }
+  /** @param {{path: string, message: string}[]} issues @param {Record<string, number>} counts */
+  function drawChecklist(issues, counts) {
+    const rows = STEPS.filter((s) => s.id !== 'publish').map((s) =>
+      h('li', { class: counts[s.id] ? 'bad' : 'ok' },
+        h('strong', {}, s.label), counts[s.id] ? ` needs ${counts[s.id]} fix${counts[s.id] === 1 ? '' : 'es'}: ` : ' is ready. ',
+        ...issues.filter((i) => stepOfPath(i.path) === s.id).map((i) => h('span', { class: 'issue' }, `${i.message} `)),
+        counts[s.id] ? h('button', { type: 'button', class: 'mini', onclick: () => go(s.id) }, `Go to ${s.label}`) : null));
+    const total = issues.length;
+    checklist.replaceChildren(h('h2', {}, 'Check and publish'),
+      h('p', { class: total ? 'error-text' : 'hint' }, total ? `${total} thing${total === 1 ? '' : 's'} to fix before this app can be saved.` : 'Everything checks out. Use Save, Export or Generate in the top bar.'),
+      h('ul', { class: 'checklist-rows' }, rows));
+  }
+  state.subscribe((_s, kind) => {
+    if (kind === 'load') current = STEPS[0].id;
+    draw();
+  });
+  draw();
+  return { go, setAll, get current() { return current; } };
+}

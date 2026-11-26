@@ -35,3 +35,4 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 - A full requirements-design-tasks pass up front would have frozen the form I just learned was wrong. Smaller specs per iteration keep the cost of changing course low.
 - Each iteration: one short spec, build something I can use, build a real app with it, write down what confused me, then decide the next one.
 - The matrix format was decided in steering first, then to be built later. The decision is visible and reviewable before any code exists.
+- The e2e screenshot of the new stepper showed what the checks missed: a hidden "your own path" box was still visible (CSS `display` beat `hidden`), and Refine sat above the fields it refines.

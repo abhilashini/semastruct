@@ -85,10 +85,10 @@ try {
   }
 
   // data source: build the query by clicking answer chips in order, then typing the rest
-  await ev(`(() => { const i = document.querySelector('[data-section=source] .param-field input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); })()`);
-  for (const q of ['energy', 'goal', 'equipment', 'minutes']) await press('[data-section=source]', `Insert answer ${q}`);
-  await ev(`(() => { const i = document.querySelector('[data-section=source] .param-field input'); i.value += ' minute workout'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-  await setf('[data-section=source]', 'maxResults', '9');
+  await ev(`(() => { const i = document.querySelector('[data-section=connect] .param-field input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); })()`);
+  for (const q of ['energy', 'goal', 'equipment', 'minutes']) await press('[data-section=connect]', `Insert answer ${q}`);
+  await ev(`(() => { const i = document.querySelector('[data-section=connect] .param-field input'); i.value += ' minute workout'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await setf('[data-section=connect]', 'maxResults', '9');
   await settle();
 
   const repoWorkout = JSON.parse(readFileSync(join(work, 'apps/workout/config.json'), 'utf8'));

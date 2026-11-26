@@ -17,7 +17,7 @@
 
 ### See the call
 - [x] 5. Param list (required first, optional drawer) and the live call panel with sample answers. Req 3.1, 3.2, 3.4.
-- [ ] 6. Steps (Source, Connect, Results, Look, Publish) around the existing sections. Req 1.4.
+- [x] 6. Steps (Source, Connect, Results, Look, Publish) around the existing sections. Req 1.4.
 
 ### Connect
 - [x] 7. `admin/bindings.js`: read bindings from templates and write them back. Property-based round-trip test. Req 4.5.
@@ -26,7 +26,7 @@
 
 ### Results
 - [x] 10. Sample results in the preview with "Run live". One saved sample per provider. Req 5.1, 5.5.
-- [ ] 11. Field picker and "Refine results" in plain words. The transform JSON box moves under advanced. Req 5.2 to 5.4.
+- [x] 11. Field picker and "Refine results" in plain words. The transform JSON box moves under advanced. Req 5.2 to 5.4.
 
 ### Prove it
 - [ ] 12. Rebuild the adventure app from scratch in the new editor, diff it with `apps/adventure`, and update the e2e script.

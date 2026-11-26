@@ -43,7 +43,7 @@ export function checker() {
   };
 }
 
-export async function openBrowser({ width = 1300, height = 900 } = {}) {
+export async function openBrowser({ width = 1300, height = 900 , steps = false } = {}) {
   const debugPort = await freePort();
   const chrome = spawn(process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     ['--headless=new', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'semastruct-chrome-'))}`, '--no-first-run', '--disable-gpu', 'about:blank'], { stdio: 'ignore' });
@@ -75,6 +75,8 @@ export async function openBrowser({ width = 1300, height = 900 } = {}) {
     throw new Error(`timed out waiting for: ${expr}`);
   };
   await send('Page.enable'); await send('Runtime.enable');
+  // The old long-form flow is the default for the scripts; pass steps: true to see the stepper.
+  if (!steps) await send('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage.setItem('semastruct.steps', 'all'); } catch {}" });
   await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // headless pages are unfocused by default, so focus events would not fire
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   return {

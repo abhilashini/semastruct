@@ -10,6 +10,7 @@ import { loadRepoApp, loadRepoApps } from './repo.js';
 import { createState } from './state.js';
 import { createStore } from './store.js';
 import { renderBasics } from './ui/basics.js';
+import { renderConnect, signature as connectSig } from './ui/connect.js';
 import { createCallPanel } from './ui/call-panel.js';
 import { createJsonPanel } from './ui/json-panel.js';
 import { renderLibrary } from './ui/library.js';
@@ -18,6 +19,7 @@ import { createPreview } from './ui/preview.js';
 import { renderQuestions, signature as questionsSig } from './ui/questions.js';
 import { renderResults, signature as resultsSig } from './ui/results.js';
 import { createSections } from './ui/sections.js';
+import { createStepper } from './ui/stepper.js';
 import { renderSource, signature as sourceSig } from './ui/source.js';
 import { renderTransform, signature as transformSig } from './ui/transform.js';
 
@@ -105,8 +107,9 @@ const sections = createSections(el('editor'), state, { providers: names, info },
   { id: 'basics', render: renderBasics, signature: () => '' },
   { id: 'questions', render: renderQuestions, signature: questionsSig },
   { id: 'source', render: renderSource, signature: sourceSig },
-  { id: 'transform', render: renderTransform, signature: transformSig },
+  { id: 'connect', render: renderConnect, signature: connectSig },
   { id: 'results', render: renderResults, signature: resultsSig },
+  { id: 'transform', render: renderTransform, signature: transformSig },
   { id: 'look', render: renderLook, signature: lookSig },
 ]);
 
@@ -303,6 +306,7 @@ state.subscribe((s) => {
 sections.rebuildAll();
 const jsonPanel = createJsonPanel(state);
 el('editor').append(jsonPanel.el);
+createStepper({ editor: el('editor'), state, providers, storage: pickStorage(), jsonEl: jsonPanel.el });
 preview.run();
 refreshLibrary();
 

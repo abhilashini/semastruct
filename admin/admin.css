@@ -156,3 +156,18 @@ details.drawer[open] { display: grid; gap: 12px; }
 .call-row.secret code { color: var(--accent); }
 .call-left { margin: 0; font-size: .8rem; color: var(--muted); }
 .call-left.bad { color: var(--error); }
+[data-step][hidden] { display: none; }
+.stepbar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; display: grid; gap: 4px; }
+.stepper { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.stepper .step { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
+.stepper .step[aria-current="step"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.step-n { opacity: .6; font-size: .8rem; }
+.stepper .badge.bad { background: var(--error); color: #fff; border-radius: 999px; padding: 0 7px; font-size: .75rem; }
+.stepper .mini { margin-left: auto; }
+.step-footer { display: flex; justify-content: space-between; gap: 8px; padding: 12px 0; }
+.step-footer[hidden] { display: none; }
+.checklist-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.checklist-rows .bad strong { color: var(--error); }
+.checklist-rows .ok strong { color: var(--accent); }
+.checklist-rows .issue { color: var(--muted); font-size: .85rem; }
+.field[hidden] { display: none; }

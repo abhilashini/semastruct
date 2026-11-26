@@ -1,0 +1,72 @@
+// Checks the stepper and the plain-words result and refine controls. Makes no real searches, writes nothing.
+//   npm run e2e:steps
+import { fileURLToPath } from 'node:url';
+import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const port = await freePort();
+const server = startServer({ cwd: ROOT, port });
+const { check, failures } = checker();
+let b;
+try {
+  b = await openBrowser({ width: 1440, height: 900, steps: true });
+  const { ev, go, waitFor } = b;
+  const q = (sel) => ev(`document.querySelector(${JSON.stringify(sel)})?.textContent ?? null`);
+  const shown = () => ev(`[...document.querySelectorAll('#editor [data-step]')].filter(e => !e.hidden).map(e => e.dataset.section)`);
+  const click = (sel) => ev(`document.querySelector(${JSON.stringify(sel)}).click()`);
+  const config = () => ev(`JSON.parse([...document.querySelectorAll('#json-panel textarea')].find(a => a.id && document.querySelector('label[for=' + a.id + ']').textContent === 'Whole config (JSON)').value)`);
+  const choose = (label, value) => ev(`(() => { const l = [...document.querySelectorAll(${JSON.stringify(label === 'Title' ? '[data-section=results] label' : '#editor label')})].find(l => l.textContent === ${JSON.stringify(label)}); const s = document.getElementById(l.htmlFor); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await go(`http://localhost:${port}/admin/`);
+  await waitFor('document.querySelector("#preview form")');
+  console.log('the steps');
+  check('five steps, in order', await ev(`[...document.querySelectorAll('.stepper .step')].map(b => b.dataset.stepId)`), ['source', 'connect', 'results', 'look', 'publish']);
+  check('it starts on Source: basics and source only', await shown(), ['basics', 'source']);
+  await click('.step-footer .primary');
+  check('Next goes to Connect: questions and connect', await shown(), ['questions', 'connect']);
+  check('Back is enabled there', await ev('!document.querySelector(".step-footer .secondary").disabled'), true);
+  await click('[data-step-id=results]');
+  check('Results shows the result fields and the refine rules', await shown(), ['results', 'transform']);
+  await click('[data-step-id=publish]');
+  check('Publish shows the checklist and the JSON editor', [await shown(), await ev('document.querySelector("#json-panel").hidden')], [['publish', null], false]);
+  check('there is no Next on the last step', await ev('document.querySelector(".step-footer .primary").hidden'), true);
+  console.log('problems are counted, and found from the checklist');
+  await click('[data-step-id=connect]');
+  await choose('Provider', 'places');
+  await sleep(300);
+  check('Connect shows a badge, Source does not', [Number(await q('[data-step-id=connect] .badge')) > 0, await q('[data-step-id=source] .badge')], [true, null]);
+  await click('[data-step-id=publish]');
+  check('the checklist says Connect needs fixes and offers a button to go there', [(await q('.checklist-rows li.bad strong')), (await q('.checklist-rows li.bad button'))], ['Connect', 'Go to Connect']);
+  await click('.checklist-rows li.bad button');
+  check('the button goes to Connect', await shown(), ['questions', 'connect']);
+  console.log('show all, and remembering it');
+  await click('.stepper .mini');
+  check('Show all shows every section and hides Back/Next', [(await shown()).length, await ev('document.querySelector(".step-footer").hidden')], [9, true]);
+  await go(`http://localhost:${port}/admin/`);
+  await waitFor('document.querySelector("#preview form") || document.querySelector("#preview")');
+  check('the choice is remembered after a reload', (await shown()).length, 9);
+  await click('.stepper .mini');
+  console.log('what each result shows (plain choices from the provider)');
+  await click('[data-step-id=results]');
+  const slotValue = await ev('document.getElementById("slot-title").value');
+  check('the title slot is a pick, offering the provider\'s fields', await ev('[...document.getElementById("slot-title").options].some(o => o.value === "name")'), true);
+  await choose('Title', '__custom');
+  check('"Something else" shows a box for a path', await ev('!document.querySelector("#editor [data-section=results] .field[hidden]") || [...document.querySelectorAll("#editor [data-section=results] .field")].some(f => !f.hidden && f.textContent.startsWith("Title (your own"))'), true);
+  await choose('Title', 'name');
+  check('picking a field writes its path into the config', (await config()).results.fields.title, 'name');
+  console.log('refine results, in plain words');
+  await click('[data-section=transform] button.mini');
+  await sleep(200);
+  check('a rule reads as a sentence, with the provider\'s fields', [await q('[data-section=transform] .rule .hint'), await ev('[...document.querySelector("[data-section=transform] .rule select").options].map(o => o.textContent).includes("Distance in metres")')], ['Keep a result only when…', true]);
+  await choose('Rule 1: this field', 'distance_m');
+  await choose('Rule 1: it', '<');
+  check('the operator reads in words', await ev('[...document.querySelectorAll("[data-section=transform] select")].map(s => s.options[s.selectedIndex].textContent)'), ['Distance in metres', 'is less than']);
+  check('the config holds the plain transform', (await config()).transform.filter[0], { path: 'distance_m', op: '<', value: '' });
+  check('the section is not called "transform" in the editor', (await q('[data-section=transform] h2')).startsWith('Refine results'), true);
+} catch (err) {
+  console.error('FAILED', err instanceof Error ? err.message : err);
+  process.exitCode = 1;
+} finally {
+  b?.close();
+  server.kill();
+}
+console.log(failures() ? `${failures()} FAILED` : 'ALL CHECKS PASSED', '| page errors:', b?.errors.length ? b.errors.join(' ') : 'none');
+process.exitCode ||= failures() ? 1 : 0;

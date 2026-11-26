@@ -19,7 +19,7 @@ export function createJsonPanel(state) {
   }
 
   const config = box('Whole config (JSON)', 'The same app as the form shows, as plain JSON. Valid JSON is applied right away.');
-  const transform = box('Transform (JSON)', 'Just the transform. Clear the box to remove it. Operators: < > == in.');
+  const transform = box('Refine results (JSON)', 'Just the refine rules (called transform in the config). Clear the box to remove it. Operators: < > == in.');
 
   /** @param {{area: HTMLTextAreaElement, error: HTMLElement}} b @param {string} message */
   const fail = (b, message) => {
