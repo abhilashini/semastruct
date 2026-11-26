@@ -1,0 +1,17 @@
+// @ts-check
+// Small labelled inputs shared by the builder sections.
+import { h } from '../../core/dom.js';
+
+let counter = 0;
+
+/**
+ * @param {{label: string, value?: any, hint?: string, onInput: (value: string) => void, multiline?: boolean, type?: string, placeholder?: string, rows?: number}} o
+ */
+export function textField({ label, value = '', hint, onInput, multiline = false, type = 'text', placeholder, rows = 3 }) {
+  const id = `f${++counter}`;
+  const control = multiline
+    ? h('textarea', { id, rows, placeholder }, String(value))
+    : h('input', { id, type, value: String(value), placeholder, autocomplete: 'off' });
+  control.addEventListener('input', () => onInput(/** @type {HTMLInputElement} */ (control).value));
+  return h('div', { class: 'field' }, h('label', { for: id }, label), control, hint ? h('p', { class: 'hint' }, hint) : null);
+}

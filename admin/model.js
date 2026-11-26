@@ -113,3 +113,16 @@ export function setProvider(/** @type {any} */ config, /** @type {string} */ pro
 export function useMatrix(/** @type {any} */ config, file = 'matrix.json') {
   return { ...config, data_source: { type: 'local_matrix', file } };
 }
+
+/**
+ * A copy with a free id and a "(copy)" title.
+ * @param {any} config
+ * @param {Iterable<string>} takenIds ids already used in the library or the repo
+ */
+export function duplicateConfig(config, takenIds) {
+  const taken = new Set(takenIds);
+  const base = `${config.id}-copy`;
+  let id = base;
+  for (let i = 2; taken.has(id); i++) id = `${base}-${i}`;
+  return { ...structuredClone(config), id, title: `${config.title} (copy)` };
+}

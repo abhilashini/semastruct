@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>semastruct admin</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../core/style.css" />
+    <link rel="stylesheet" href="./admin.css" />
+  </head>
+  <body>
+    <main class="admin">
+      <header class="admin-head">
+        <div>
+          <h1>semastruct admin</h1>
+          <p class="lead">Build an app, save it in this browser, then run it or export it.</p>
+        </div>
+        <a href="../">Home</a>
+      </header>
+      <div id="storage-warning" class="status error" role="alert" hidden></div>
+      <div id="toolbar" class="toolbar"></div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <ul id="issues" class="issues" hidden></ul>
+      <div class="admin-grid">
+        <aside id="library" aria-label="Library"></aside>
+        <div id="editor"></div>
+      </div>
+    </main>
+    <noscript>The admin needs JavaScript.</noscript>
+    <script type="module" src="./admin.js"></script>
+  </body>
+</html>

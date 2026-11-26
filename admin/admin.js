@@ -1,0 +1,246 @@
+// @ts-check
+// Admin page glue: wires the state, the store, and the UI sections together.
+import '../core/builtins.js';
+import { h } from '../core/dom.js';
+import { MAX_BYTES, makeBundle, parseBundle } from './bundle.js';
+import { download } from './download.js';
+import { blankConfig, duplicateConfig } from './model.js';
+import { loadRepoApp, loadRepoApps } from './repo.js';
+import { createState } from './state.js';
+import { createStore } from './store.js';
+import { renderBasics } from './ui/basics.js';
+import { renderLibrary } from './ui/library.js';
+
+const el = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
+
+/** localStorage can throw when blocked; fall back to memory so the admin still works. */
+function pickStorage() {
+  try {
+    localStorage.getItem('semastruct.probe');
+    return localStorage;
+  } catch {
+    const memory = new Map();
+    return { getItem: (/** @type {string} */ k) => memory.get(k) ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => memory.set(k, v), removeItem: (/** @type {string} */ k) => memory.delete(k) };
+  }
+}
+
+const providers = await (await fetch('/api/providers')).json();
+const repo = await loadRepoApps(fetch.bind(window));
+const store = createStore(pickStorage());
+
+// Start from the autosaved working copy when there is one.
+const draft = store.getDraft();
+const restored = Boolean(draft && typeof draft.config === 'object' && draft.config);
+const state = createState(restored ? { config: draft?.config, matrix: draft?.matrix, from: draft?.from ?? null } : { config: blankConfig(), from: null });
+
+// ---------- messages ----------
+/** @param {string} message @param {'ok' | 'warn' | 'error' | ''} [kind] */
+function say(message, kind = '') {
+  const box = el('status');
+  box.textContent = message;
+  box.className = `status ${kind}`.trim();
+}
+
+/** @param {{path: string, message: string}[]} issues */
+function showIssues(issues) {
+  const box = el('issues');
+  box.replaceChildren(...issues.map((i) => h('li', {}, h('code', {}, i.path), ` ${i.message}`)));
+  box.hidden = issues.length === 0;
+}
+
+// ---------- unsaved-change guard ----------
+let discardArmed = false;
+let overwriteArmed = /** @type {string | null} */ (null);
+
+function isDirty() {
+  const { config, matrix, from } = state.get();
+  const saved = from ? store.get(from) : undefined;
+  const baseline = saved ? { config: saved.config, matrix: saved.matrix } : { config: blankConfig(), matrix: undefined };
+  return JSON.stringify({ config, matrix }) !== JSON.stringify(baseline);
+}
+
+/** True when it is safe to replace the working copy. Otherwise asks the user to repeat the action. */
+function discardOk() {
+  if (!isDirty() || discardArmed) {
+    discardArmed = false;
+    return true;
+  }
+  discardArmed = true;
+  say('You have unsaved changes. Repeat the action to discard them, or press Save first.', 'warn');
+  setTimeout(() => (discardArmed = false), 5000);
+  return false;
+}
+
+// ---------- rendering ----------
+function buildEditor() {
+  el('editor').replaceChildren(renderBasics(state));
+}
+
+function refreshLibrary() {
+  el('library').replaceChildren(
+    renderLibrary({
+      saved: store.list(),
+      repo,
+      currentId: state.get().from,
+      onOpen: openSaved,
+      onOpenRepo: openRepo,
+      onDuplicate: duplicate,
+      onDelete: remove,
+    }),
+  );
+}
+
+/** @param {{config: any, matrix?: any, from: string | null}} next */
+function load(next) {
+  state.set(next, 'load');
+  showIssues([]);
+  buildEditor();
+  refreshLibrary();
+  updateRunLink();
+}
+
+// ---------- actions ----------
+function newApp() {
+  if (!discardOk()) return;
+  load({ config: blankConfig(), from: null });
+  say('Started a new app.', 'ok');
+}
+
+/** @param {string} id */
+function openSaved(id) {
+  const record = store.get(id);
+  if (!record || !discardOk()) return;
+  load({ config: structuredClone(record.config), matrix: record.matrix === undefined ? undefined : structuredClone(record.matrix), from: id });
+  say(`Opened "${record.config.title}".`, 'ok');
+}
+
+/** @param {string} id */
+async function openRepo(id) {
+  if (!discardOk()) return;
+  try {
+    const { config, matrix } = await loadRepoApp(fetch.bind(window), id);
+    load({ config, matrix, from: null });
+    say(`Opened a copy of "${config.title}". Saving keeps a copy in this browser and never changes the apps folder.`, 'ok');
+  } catch (err) {
+    say(err instanceof Error ? err.message : 'Could not open that app.', 'error');
+  }
+}
+
+/** @param {string} id */
+function duplicate(id) {
+  const record = store.get(id);
+  if (!record) return;
+  const taken = [...store.list().map((a) => a.id), ...repo.map((a) => a.id)];
+  const copy = duplicateConfig(record.config, taken);
+  const result = store.save(copy, record.matrix, { providers });
+  if (!result.ok) {
+    if ('issues' in result) showIssues(result.issues);
+    say('error' in result ? result.error : 'Could not duplicate that app.', 'error');
+    return;
+  }
+  refreshLibrary();
+  say(`Saved a copy as "${copy.id}".`, 'ok');
+}
+
+/** @param {string} id */
+function remove(id) {
+  const result = store.remove(id);
+  if (!result.ok) return say(result.error, 'error');
+  if (state.get().from === id) state.set({ ...state.get(), from: null }, 'text');
+  refreshLibrary();
+  updateRunLink();
+  say(`Deleted "${id}".`, 'ok');
+}
+
+function save() {
+  const { config, matrix, from } = state.get();
+  const taken = typeof config?.id === 'string' && store.get(config.id) !== undefined;
+  if (taken && from !== config.id && overwriteArmed !== config.id) {
+    overwriteArmed = config.id;
+    say(`An app named "${config.id}" is already saved. Press Save again to replace it.`, 'warn');
+    return;
+  }
+  const result = store.save(config, matrix, { providers });
+  if (!result.ok) {
+    if ('issues' in result) {
+      showIssues(result.issues);
+      say('Not saved. Fix the problems below.', 'error');
+    } else say(result.error, 'error');
+    return;
+  }
+  state.set({ ...state.get(), from: config.id }, 'text');
+  overwriteArmed = null;
+  showIssues([]);
+  refreshLibrary();
+  updateRunLink();
+  say('Saved in this browser. Use Run to try it as a standalone app.', 'ok');
+}
+
+function exportApp() {
+  const { config, matrix } = state.get();
+  const made = makeBundle(config, matrix, { providers });
+  if (!made.ok) {
+    showIssues(made.issues);
+    return say('Not exported. Fix the problems below.', 'error');
+  }
+  showIssues([]);
+  download(`${config.id}.app.json`, made.text);
+  say(`Exported ${config.id}.app.json.`, 'ok');
+}
+
+/** @param {File} file */
+async function importFile(file) {
+  if (file.size > MAX_BYTES) {
+    showIssues([{ path: '$', message: 'The file is larger than 200 KB' }]);
+    return say('Import refused.', 'error');
+  }
+  const parsed = parseBundle(await file.text(), { providers });
+  if (!parsed.ok) {
+    showIssues(parsed.issues);
+    return say('Import refused. The file has problems.', 'error');
+  }
+  if (!discardOk()) return;
+  load({ config: parsed.config, matrix: parsed.matrix, from: null });
+  say(`Imported "${parsed.config.title}". Press Save to keep it in this browser.`, 'ok');
+}
+
+// ---------- toolbar ----------
+const fileInput = /** @type {HTMLInputElement} */ (h('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': 'Import an app file' }));
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files?.[0];
+  fileInput.value = '';
+  if (file) importFile(file);
+});
+const runLink = /** @type {HTMLAnchorElement} */ (h('a', { class: 'secondary', target: '_blank', rel: 'noopener', hidden: true }, 'Run'));
+
+function updateRunLink() {
+  const id = state.get().config?.id;
+  const saved = typeof id === 'string' && store.get(id) !== undefined;
+  runLink.hidden = !saved;
+  if (saved) runLink.href = `run.html?app=${encodeURIComponent(id)}`;
+}
+
+el('toolbar').append(
+  h('button', { type: 'button', class: 'primary', onclick: save }, 'Save'),
+  h('button', { type: 'button', class: 'secondary', onclick: newApp }, 'New'),
+  h('button', { type: 'button', class: 'secondary', onclick: () => fileInput.click() }, 'Import'),
+  h('button', { type: 'button', class: 'secondary', onclick: exportApp }, 'Export'),
+  runLink,
+  fileInput,
+);
+
+// ---------- autosave and start ----------
+state.subscribe((s) => {
+  discardArmed = false;
+  overwriteArmed = null;
+  const result = store.setDraft(s);
+  const warning = el('storage-warning');
+  warning.hidden = result.ok;
+  warning.textContent = result.ok ? '' : result.error;
+  updateRunLink();
+});
+
+buildEditor();
+refreshLibrary();
+updateRunLink();
+if (restored) say('Restored your last working copy.', 'ok');

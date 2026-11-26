@@ -23,7 +23,7 @@
 - [ ] 9. `server.js` dev endpoints (`/__dev/ping`, `/__dev/generate`) with loopback, origin, and header checks. Req 4.5.
 
 ### Admin UI
-- [ ] 10. `admin/index.html` shell: library (open, duplicate, delete), autosaved draft, import and export. Req 2.5, 3, 4.1.
+- [x] 10. `admin/index.html` shell: library (open, duplicate, delete), autosaved draft, import and export. Req 2.5, 3, 4.1.
 - [ ] 11. Builder sections: questions, data source, transform, results. Provider list from `/api/providers`. Req 1.
 - [ ] 12. Look section: layout tiles, accent swatches, mode switch. Req 1.5, 8.4.
 - [ ] 13. Live validation list and debounced preview with `mount()`. Req 2.

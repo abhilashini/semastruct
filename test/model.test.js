@@ -85,3 +85,15 @@ test('setIn sets nested values, removes empty ones, and refuses prototype keys',
   assert.throws(() => setIn(c, ['constructor'], 1), /Refusing/);
   assert.equal({}.x, undefined);
 });
+
+test('duplicateConfig picks a free id and marks the title', async () => {
+  const { duplicateConfig } = await import('../admin/model.js');
+  const c = { ...blankConfig(), id: 'workout', title: 'Workout picker' };
+  const copy = duplicateConfig(c, ['workout']);
+  assert.equal(copy.id, 'workout-copy');
+  assert.equal(copy.title, 'Workout picker (copy)');
+  assert.equal(duplicateConfig(c, ['workout', 'workout-copy', 'workout-copy-2']).id, 'workout-copy-3');
+  assert.deepEqual(issues(copy), []);
+  copy.questions[0].label = 'changed';
+  assert.notEqual(c.questions[0].label, 'changed'); // a deep copy, not a shared reference
+});
