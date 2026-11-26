@@ -29,7 +29,7 @@
 - [x] 11. Field picker and "Refine results" in plain words. The transform JSON box moves under advanced. Req 5.2 to 5.4.
 
 ### Prove it
-- [ ] 12. Rebuild the adventure app from scratch in the new editor, diff it with `apps/adventure`, and update the e2e script.
+- [x] 12. Rebuild the adventure app from scratch in the new editor, diff it with `apps/adventure`, and update the e2e script.
 
 ## Task Dependency Graph
 

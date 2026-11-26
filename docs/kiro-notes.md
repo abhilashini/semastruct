@@ -37,3 +37,4 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 - The matrix format was decided in steering first, then to be built later. The decision is visible and reviewable before any code exists.
 - The e2e screenshot of the new stepper showed what the checks missed: a hidden "your own path" box was still visible (CSS `display` beat `hidden`), and Refine sat above the fields it refines.
 - A screenshot of the new "maps to" list showed it clipped by its column and flagging every half-typed word as an error. No assertion would have caught either; both were fixed after looking.
+- Acceptance: the adventure app was rebuilt from a blank app through the stepper (questions made from the provider params, search-and-pick mappings, plain refine) and matched apps/adventure exactly, on the first full run after small script fixes.
