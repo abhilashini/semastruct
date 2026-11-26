@@ -8,7 +8,7 @@
 ## Glossary
 - **Provider kit**: what a provider tells the admin about its API: params, required flags, allowed values, a sample response, and quota.
 - **Param binding**: how one API param is filled. A fixed value, one question, or text built from several questions. Derived from the templates already in the config.
-- **Live call**: the request the app would send, shown with sample answers. Keys never appear.
+- **Live call**: the API request(s) the app would send, shown with sample answers. Keys never appear.
 - **Sample response**: a saved, normalized response from a provider, used for result previews. It is never fetched live.
 - **Refine results**: filter, sort, and limit in plain words. This is the `transform`.
 
@@ -28,15 +28,15 @@
 #### Acceptance Criteria
 1. Each provider SHALL declare its params with a type, a required flag, and help text, plus allowed values, a range, or a default where they apply.
 2. A provider MAY declare that one of several param groups is required, such as a city, or a latitude with a longitude.
-3. A provider SHALL ship a sample response and the result fields worth showing, with labels.
-4. `/api/provider-info` SHALL serve the kit and SHALL NOT contain keys or hosts.
+3. A provider SHALL ship a sample response, the result fields worth showing (with labels), and the API calls it makes (method, endpoint, query), written once in the kit.
+4. `/api/provider-info` SHALL serve the kit and SHALL NOT contain keys or secrets. Public endpoints MAY appear, so the author can see the call.
 5. The list of allowed params SHALL be derived from the kit, so there is one source of truth.
 
 ### Requirement 3: See the call
 **User Story:** As an app author, I want to see the API call my app will make, so that nothing is a black box.
 #### Acceptance Criteria
 1. The editor SHALL list the provider's params with required ones first and highlighted. Optional ones SHALL sit in a drawer.
-2. A live call panel SHALL show the request with sample answers filled in, and SHALL update as the author edits.
+2. A live call panel SHALL show the API call as the provider will make it (method, endpoint, query), with sample answers filled in and the key shown as set or not set. It SHALL update as the author edits.
 3. A required param with nothing bound SHALL be flagged in the editor and SHALL fail validation.
 4. The panel SHALL show the key as set or not set, never its value.
 5. Hints and examples SHALL come from the chosen provider and the current questions, not from fixed text.
@@ -46,7 +46,7 @@
 #### Acceptance Criteria
 1. For each param the author SHALL choose how it is filled: a fixed value, one question, or text built from several questions.
 2. The author SHALL be able to create a question straight from a param, pre-filled from the kit.
-3. For a param with allowed values, an option's "maps to" SHALL be a dropdown of those values, and a value already used by another option SHALL be disabled.
+3. For a param with allowed values, an option's "maps to" SHALL be a searchable dropdown: typing filters long lists by label or value, arrow keys and Enter select, and a value already used by another option SHALL be disabled. A param that allows custom values SHALL accept typed text checked against its pattern.
 4. For other params, "maps to" SHALL be a typed input checked against the param's type and range.
 5. The connections SHALL be derived from the config's templates. The config format SHALL NOT change.
 

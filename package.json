@@ -11,6 +11,8 @@
     "test": "node --env-file-if-exists=.env.local --test",
     "validate": "node scripts/validate-config.js",
     "create-app": "node scripts/create-app.js",
-    "e2e:admin": "node scripts/e2e/admin-workout.mjs"
+    "samples": "node scripts/make-samples.js",
+    "e2e:admin": "node scripts/e2e/admin-workout.mjs",
+    "e2e:layout": "node scripts/e2e/admin-layout.mjs"
   }
 }

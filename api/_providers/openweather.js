@@ -1,5 +1,7 @@
 // @ts-check
 import { ProviderError, getJson, needKey } from '../_lib/provider.js';
+import { defineProvider } from '../_lib/kit.js';
+import sample from './samples/openweather.json' with { type: 'json' };
 
 /** Format a forecast timestamp in the city's own timezone, e.g. "Wed 26 Nov, 11:00 pm". */
 function localTime(dt, offsetSeconds) {
@@ -16,13 +18,41 @@ function localTime(dt, offsetSeconds) {
 
 const KEY_ENV = 'OW_DATA_KW';
 
-export default {
+export default defineProvider({
   id: 'openweather',
   label: 'OpenWeather 5-day forecast',
   keyEnv: KEY_ENV,
-  allowedParams: ['q', 'lat', 'lon', 'units'],
-  help: { q: 'A city name, such as Bangalore.', lat: 'Latitude. Used when no city is given.', lon: 'Longitude. Used with lat.', units: 'metric (default) or imperial.' },
   quota: 'Each search counts against your OpenWeather free plan (60 calls per minute).',
+  // Either a city, or a latitude with a longitude.
+  oneOf: [['q'], ['lat', 'lon']],
+  params: [
+    { name: 'q', type: 'text', required: false, help: 'A city name, such as Bangalore.' },
+    { name: 'lat', type: 'number', required: false, min: -90, max: 90, help: 'Latitude. Used when no city is given.' },
+    { name: 'lon', type: 'number', required: false, min: -180, max: 180, help: 'Longitude. Used with lat.' },
+    {
+      name: 'units', type: 'enum', required: false, default: 'metric', help: 'metric (default) or imperial.',
+      values: [{ value: 'metric', label: 'Metric (°C, m/s)' }, { value: 'imperial', label: 'Imperial (°F, mph)' }],
+    },
+  ],
+  calls: [
+    {
+      label: 'Get the 5-day forecast', method: 'GET', url: 'https://api.openweathermap.org/data/2.5/forecast',
+      query: { q: '{{q}}', lat: '{{lat}}', lon: '{{lon}}', units: '{{units}}', appid: '{{key}}' },
+      note: 'A forecast slot every 3 hours. Send a city, or both lat and lon.',
+    },
+  ],
+  resultFields: [
+    { label: 'Time (city local)', kind: 'text', path: 'local_time' },
+    { label: 'Sky', kind: 'text', path: 'weather[0].main' },
+    { label: 'Sky detail', kind: 'text', path: 'weather[0].description' },
+    { label: 'Cloud cover %', kind: 'number', path: 'clouds.all' },
+    { label: 'Temperature', kind: 'number', path: 'main.temp' },
+    { label: 'Chance of rain (0 to 1)', kind: 'number', path: 'pop' },
+    { label: 'Wind speed', kind: 'number', path: 'wind.speed' },
+    { label: 'Day or night (d or n)', kind: 'text', path: 'sys.pod' },
+    { label: 'Weather icon', kind: 'image', template: 'https://openweathermap.org/img/wn/{{weather[0].icon}}@2x.png' },
+  ],
+  sample,
   /** @param {Record<string, string>} params @param {{env: any, fetch: typeof fetch}} ctx */
   async run(params, { env, fetch }) {
     const query = new URLSearchParams({ appid: needKey(env, KEY_ENV) });
@@ -41,4 +71,4 @@ export default {
     const items = (body.list ?? []).map((/** @type {any} */ slot) => ({ ...slot, local_time: localTime(slot.dt, offset) }));
     return { items, meta: { city: body.city?.name, country: body.city?.country, timezone: offset } };
   },
-};
+});

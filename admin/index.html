@@ -8,18 +8,22 @@
     <link rel="stylesheet" href="../core/style.css" />
     <link rel="stylesheet" href="./admin.css" />
   </head>
-  <body>
-    <main class="admin">
-      <header class="admin-head">
-        <div>
-          <h1>semastruct admin</h1>
-          <p class="lead">Build an app, save it in this browser, then run it or export it.</p>
-        </div>
-        <a href="../">Home</a>
-      </header>
+  <body class="admin-body" data-tab="build">
+    <header class="shell-top">
+      <div class="shell-row">
+        <h1 class="brand">semastruct <span>admin</span></h1>
+        <div id="toolbar" class="toolbar"></div>
+        <a class="home-link" href="../">Home</a>
+      </div>
       <div id="storage-warning" class="status error" role="alert" hidden></div>
-      <div id="toolbar" class="toolbar"></div>
       <div id="status" class="status" role="status" aria-live="polite"></div>
+      <nav class="tabs" aria-label="Show">
+        <button type="button" data-tab="build" aria-pressed="true">Build</button>
+        <button type="button" data-tab="preview" aria-pressed="false">Preview</button>
+        <button type="button" data-tab="library" aria-pressed="false">Library</button>
+      </nav>
+    </header>
+    <main class="admin">
       <div class="admin-grid">
         <aside id="library" aria-label="Library"></aside>
         <div id="editor"></div>

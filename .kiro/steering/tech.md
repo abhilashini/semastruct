@@ -8,7 +8,7 @@
 ## Run and test
 - `npm run dev` serves on http://localhost:3000. `npm test` runs `node:test`. Tests live in `test/`.
 - `npm run validate` checks every `apps/*/config.json`. Hooks in `.kiro/hooks/` run it on save and block `.env` access.
-- `npm run e2e:admin` drives the admin in headless Chrome (temp copy by default; `--search` spends real quota).
+- `npm run e2e:admin` drives the admin in headless Chrome (temp copy by default; `--search` spends real quota). `npm run e2e:layout` checks the admin shell. `npm run samples` rebuilds provider samples from saved responses.
 - Write a test with each feature. Keep tests fast and offline; use saved sample responses, not live APIs.
 
 ## Env vars

@@ -5,7 +5,7 @@
 //   npm run e2e:admin -- --search              also do two real YouTube searches (200 quota units)
 //   npm run e2e:admin -- --into-repo --search  write apps/workout-admin/ into THIS repo and list it
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +17,15 @@ const SEARCH = process.argv.includes('--search');
 const APP = { id: 'workout-admin', title: 'Workout picker (Admin UI version)' };
 
 const work = INTO_REPO ? ROOT : mkdtempSync(join(tmpdir(), 'semastruct-e2e-'));
-if (!INTO_REPO) execFileSync('rsync', ['-a', '--exclude', '.git', '--exclude', 'node_modules', '--exclude', '.env*', `${ROOT}/`, `${work}/`]);
+if (!INTO_REPO) {
+  execFileSync('rsync', ['-a', '--exclude', '.git', '--exclude', 'node_modules', '--exclude', '.env*', `${ROOT}/`, `${work}/`]);
+  // The repo may already hold the app this script creates (from an earlier --into-repo run). Start clean, so
+  // Generate is a first-time Generate.
+  rmSync(join(work, 'apps', APP.id), { recursive: true, force: true });
+  const file = join(work, 'apps/index.json');
+  const manifest = JSON.parse(readFileSync(file, 'utf8'));
+  writeFileSync(file, JSON.stringify({ apps: manifest.apps.filter((a) => a.id !== APP.id) }, null, 2));
+}
 if (INTO_REPO && existsSync(join(work, 'apps', APP.id))) {
   console.log(`apps/${APP.id}/ already exists in this repo. Delete it (and its apps/index.json entry) to re-run with --into-repo.`);
   process.exit(1);
@@ -141,7 +149,8 @@ try {
   const norm = (html, title) => html.replace(`<title>${title}</title>`, '<title>X</title>');
   check('index.html is identical apart from the <title>', norm(readFileSync(join(dir, 'index.html'), 'utf8'), APP.title), norm(readFileSync(join(work, 'apps/workout/index.html'), 'utf8'), repoWorkout.title));
   const manifest = JSON.parse(readFileSync(join(work, 'apps/index.json'), 'utf8')).apps;
-  check('manifest lists both apps', manifest.map((a) => a.id).sort(), ['workout', APP.id]);
+  const listed = manifest.map((a) => a.id);
+  check('the manifest lists the original and the new app', [listed.includes('workout'), listed.includes(APP.id), listed.filter((id) => id === APP.id).length], [true, true, 1]);
   check('npm run validate passes on the result', spawnSync('node', ['scripts/validate-config.js'], { cwd: work, encoding: 'utf8' }).status, 0);
 
   console.log('8. the generated app and the home page');
@@ -155,8 +164,10 @@ try {
     if (process.env.E2E_SHOT) await b.screenshot(process.env.E2E_SHOT);
   }
   await go(`${base}/`); await waitFor('document.querySelectorAll("#apps li").length > 1');
-  check('the home page lists both apps', await ev('[...document.querySelectorAll("#apps a strong")].map(s => s.textContent).sort()'), [APP.title, repoWorkout.title].sort());
-  check('...and each link opens its folder', await ev('[...document.querySelectorAll("#apps a")].map(a => new URL(a.href).pathname).sort()'), ['/apps/workout-admin/', '/apps/workout/']);
+  const titles = await ev('[...document.querySelectorAll("#apps a strong")].map(s => s.textContent)');
+  const paths = await ev('[...document.querySelectorAll("#apps a")].map(a => new URL(a.href).pathname)');
+  check('the home page lists the original and the new app', [titles.includes(APP.title), titles.includes(repoWorkout.title)], [true, true]);
+  check('...and their links open their folders', [paths.includes(`/apps/${APP.id}/`), paths.includes('/apps/workout/')], [true, true]);
 
   console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');
   if (INTO_REPO && !failures()) console.log(`\nCreated apps/${APP.id}/ and listed it in apps/index.json. Run npm run dev and open ${'http://localhost:3000/'}`);

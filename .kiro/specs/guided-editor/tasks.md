@@ -8,11 +8,11 @@
 ## Tasks
 
 ### Steady layout
-- [ ] 1. Fixed toolbar. Library, editor, and preview scroll on their own. Narrow screens use tabs. Req 1.1, 1.2.
+- [x] 1. Fixed toolbar. Library, editor, and preview scroll on their own. Narrow screens use tabs. Req 1.1, 1.2.
 - [ ] 2. Clicking a tile opens it. Duplicate and Delete move to a tile menu. Run lives on the tile only. Req 1.3, 1.5.
 
 ### Provider kits
-- [ ] 3. Kit shape and tests. Convert youtube, openweather, and places: required flags, values, either-or groups, samples, result fields. Derive allowed params from the kit. Req 2.
+- [x] 3. Kit shape and tests. Convert youtube, openweather, and places: required flags, values, either-or groups, calls, samples, result fields. Derive allowed params from the kit. A test checks each kit's described calls against the real requests. Req 2.
 - [ ] 4. Serve kits from `/api/provider-info`. The validator rejects an unbound required param. Req 2.4, 3.3.
 
 ### See the call
@@ -21,7 +21,7 @@
 
 ### Connect
 - [ ] 7. `admin/bindings.js`: read bindings from templates and write them back. Property-based round-trip test. Req 4.5.
-- [ ] 8. Connect view: choose how each param is filled, create a question from a param, "maps to" dropdowns and typed inputs. Req 4.1 to 4.4.
+- [ ] 8. Connect view: choose how each param is filled, create a question from a param, searchable "maps to" dropdowns and typed inputs. Req 4.1 to 4.4.
 - [ ] 9. Replace fixed example text with hints from the provider and the questions. Req 3.5.
 
 ### Results

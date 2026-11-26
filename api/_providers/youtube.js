@@ -1,15 +1,33 @@
 // @ts-check
 import { ProviderError, decodeEntities, getJson, intParam, needKey } from '../_lib/provider.js';
+import { defineProvider } from '../_lib/kit.js';
+import sample from './samples/youtube.json' with { type: 'json' };
 
 const KEY_ENV = 'YT_DATA_KW';
 
-export default {
+export default defineProvider({
   id: 'youtube',
   label: 'YouTube',
   keyEnv: KEY_ENV,
-  allowedParams: ['q', 'maxResults'],
-  help: { q: 'The search text sent to YouTube.', maxResults: 'How many videos to return, 1 to 12 (default 6).' },
   quota: 'Each search costs 100 of the 10,000 free YouTube quota units per day.',
+  params: [
+    { name: 'q', type: 'text', required: true, help: 'The search text sent to YouTube.' },
+    { name: 'maxResults', type: 'number', required: false, min: 1, max: 12, default: 6, help: 'How many videos to return, 1 to 12 (default 6).' },
+  ],
+  calls: [
+    {
+      label: 'Search videos', method: 'GET', url: 'https://www.googleapis.com/youtube/v3/search',
+      query: { part: 'snippet', type: 'video', safeSearch: 'moderate', q: '{{q}}', maxResults: '{{maxResults}}', key: '{{key}}' },
+    },
+  ],
+  resultFields: [
+    { label: 'Video title', kind: 'text', path: 'snippet.title' },
+    { label: 'Channel', kind: 'text', path: 'snippet.channelTitle' },
+    { label: 'Thumbnail', kind: 'image', path: 'snippet.thumbnails.medium.url' },
+    { label: 'Description', kind: 'text', path: 'snippet.description' },
+    { label: 'Watch link', kind: 'link', template: 'https://www.youtube.com/watch?v={{id.videoId}}' },
+  ],
+  sample,
   /** @param {Record<string, string>} params @param {{env: any, fetch: typeof fetch}} ctx */
   async run(params, { env, fetch }) {
     const q = (params.q ?? '').trim();
@@ -35,4 +53,4 @@ export default {
     }));
     return { items, meta: {} };
   },
-};
+});

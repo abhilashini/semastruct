@@ -12,6 +12,7 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 ## Specs
 - The tasks file has a strict format (heading, dependency graph as JSON waves). The editor flags it as you type.
 - The spec checker is bundled in the IDE, so it was easy to see exactly which rules apply.
+- A correctness property in the design became a real test: a provider kit describes the API calls it makes, and a test fails if that description differs from the request actually sent.
 
 ## Steering
 - A `fileMatch` steering file (the config schema) loaded when the agent touched `apps/**/config.json`.

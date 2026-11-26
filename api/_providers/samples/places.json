@@ -1,0 +1,65 @@
+{
+  "items": [
+    {
+      "name": "Bird and Rabbit park",
+      "osm": "node/663941136",
+      "lat": 12.9770068,
+      "lon": 77.5969363,
+      "kind": "leisure=park",
+      "distance_m": 743
+    },
+    {
+      "name": "Cubbon Park",
+      "osm": "way/22895320",
+      "lat": 12.9741742,
+      "lon": 77.5934146,
+      "kind": "leisure=park",
+      "distance_m": 464
+    },
+    {
+      "name": "Silver Jubilee Park",
+      "osm": "way/23494412",
+      "lat": 12.9638755,
+      "lon": 77.5805412,
+      "kind": "leisure=park",
+      "distance_m": 1770
+    },
+    {
+      "name": "Freedom Park",
+      "osm": "way/36884560",
+      "lat": 12.9774067,
+      "lon": 77.5819036,
+      "kind": "leisure=park",
+      "distance_m": 889
+    },
+    {
+      "name": "Silver Jubilee Park",
+      "osm": "way/36897682",
+      "lat": 12.9636973,
+      "lon": 77.582866,
+      "kind": "leisure=park",
+      "distance_m": 1653
+    },
+    {
+      "name": "Bashyam Park",
+      "osm": "way/38536363",
+      "lat": 12.9921466,
+      "lon": 77.5721822,
+      "kind": "leisure=park",
+      "distance_m": 2584
+    },
+    {
+      "name": "Traffic Park",
+      "osm": "way/38772822",
+      "lat": 12.9734667,
+      "lon": 77.6009237,
+      "kind": "leisure=park",
+      "distance_m": 1232
+    }
+  ],
+  "meta": {
+    "place": "Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, India",
+    "lat": 12.9767936,
+    "lon": 77.590082
+  }
+}

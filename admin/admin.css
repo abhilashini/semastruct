@@ -1,16 +1,31 @@
-main.admin { max-width: 1100px; }
-.admin-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 8px; }
+/* ---- App shell: the top bar stays put; the library, the editor, and the preview each scroll on their own. ---- */
+body.admin-body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.shell-top { flex: none; display: grid; gap: 6px; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+.shell-row { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; }
+.brand { margin: 0; font-size: 1.05rem; letter-spacing: -0.01em; white-space: nowrap; }
+.brand span { color: var(--muted); font-weight: 400; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; margin: 0; }
 .toolbar a.secondary { padding: 10px 18px; border-radius: 10px; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; }
-.admin-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; margin-top: 16px; }
-/* Narrow screens: library, then the preview, then the editor. Wide screens: three columns. */
-#library { order: 1; } .preview-pane { order: 2; } #editor { order: 3; }
-@media (min-width: 1200px) {
-  main.admin { max-width: 1500px; }
-  .admin-grid { grid-template-columns: 280px minmax(0, 1fr) minmax(340px, 0.85fr); }
-  #library { order: 0; } #editor { order: 0; } .preview-pane { order: 0; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+.home-link { margin-left: auto; font-size: .9rem; }
+.shell-top .status { max-height: 5.5em; overflow: auto; margin: 0; }
+.tabs { display: none; gap: 6px; }
+.tabs button { flex: 1; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+.tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+main.admin { flex: 1; min-height: 0; max-width: none; margin: 0; padding: 14px 20px 0; display: flex; }
+.admin-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 20px; }
+.admin-grid > * { min-height: 0; min-width: 0; overflow-y: auto; scrollbar-gutter: stable; padding-bottom: 24px; }
+/* Narrow screens: one column at a time, chosen by the tabs. */
+@media (max-width: 1199px) {
+  .tabs { display: flex; }
+  body[data-tab="build"] #library, body[data-tab="build"] .preview-pane,
+  body[data-tab="preview"] #library, body[data-tab="preview"] #editor,
+  body[data-tab="library"] #editor, body[data-tab="library"] .preview-pane { display: none; }
+  main.admin { padding: 12px 12px 0; }
+  .shell-top { padding: 8px 12px; }
 }
-
+@media (min-width: 1200px) {
+  .admin-grid { grid-template-columns: 280px minmax(0, 1fr) minmax(340px, 0.85fr); }
+}
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; display: grid; gap: 12px; }
 .panel h2 { margin: 0; font-size: 1rem; }
 .app-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -93,3 +108,13 @@ textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 
 .param-field.target > input { outline: 2px solid var(--accent); outline-offset: 1px; }
 .param-field.target > label::after { content: '  \2190  answers go here'; color: var(--accent); font-weight: 400; font-size: .8rem; }
+
+/* Phones: title and Home on one line, the buttons on their own compact row, so the form gets the screen. */
+@media (max-width: 600px) {
+  .shell-row { gap: 6px 12px; }
+  .home-link { order: 2; }
+  .toolbar { order: 3; flex: 1 1 100%; gap: 6px; }
+  .toolbar button, .toolbar a.secondary { padding: 6px 10px; font-size: .85rem; border-radius: 8px; }
+  .tabs button { padding: 6px 8px; font-size: .9rem; }
+  .shell-top .status { max-height: 2.9em; font-size: .85rem; } /* two lines; a longer message scrolls inside */
+}

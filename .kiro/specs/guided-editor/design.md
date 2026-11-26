@@ -8,7 +8,7 @@
 ## Architecture
 ```mermaid
 flowchart LR
-  Kit["Provider kit<br/>params, values, sample"] -->|/api/provider-info| Editor[Guided editor]
+  Kit["Provider kit<br/>params, values, calls, sample"] -->|/api/provider-info| Editor[Guided editor]
   Editor -->|templates only| Config[config.json]
   Config --> Core[Core runtime]
   Core -->|/api/proxy| Provider --> API[(API)]
@@ -23,14 +23,15 @@ flowchart LR
 ## Components and Interfaces
 
 ### Provider kit (server)
-- A kit extends today's provider module: `params[]`, `oneOf[]`, `sample`, `resultFields[]`, `quota`, `keyEnv`.
+- A kit extends today's provider module: `params[]`, `oneOf[]`, `calls[]`, `sample`, `resultFields[]`, `quota`, `keyEnv`.
 - `allowedParams` and `help` are derived from `params`, so nothing is written twice.
-- `/api/provider-info` returns the kit without the key value or the host.
+- `/api/provider-info` returns the kit. It never holds a key value. Public endpoints are shown on purpose.
 
 ### Editor (admin)
 - `admin/bindings.js`: reads a config's templates into bindings and writes bindings back. Pure.
 - `admin/ui/call.js`: the param list (required first, optional drawer) and the live call panel.
 - `admin/ui/connect.js`: per param, choose fixed, one question, or text from several. Creates questions from params.
+- `admin/ui/combobox.js` with `admin/search.js`: type-ahead for long value lists. Ranks exact, then prefix, then word-start, then contains.
 
 ### Layout shell
 - A fixed toolbar and three columns that scroll on their own. Tabs below a width breakpoint.
@@ -44,7 +45,8 @@ flowchart LR
   "values": [{ "value": "leisure=park", "label": "Park" }, { "value": "amenity=cafe", "label": "Cafe" }] }
 { "param": "tag", "from": "question", "question": "vibe" }
 ```
-- Param types: `text`, `number` (with `min`, `max`), `enum`. A param may have a `default`.
+- Param types: `text`, `number` (with `min`, `max`), `enum`. A param may have a `default`. An enum may allow custom values, checked by a `pattern`.
+- `calls[]` holds `{label, method, url, query, form?, note?}`. Values are `{{param}}`, `{{key}}`, or `{{prev.x}}` from an earlier call, with an optional `|key` or `|value` to split `a=b`. `renderCall` in `admin/call.js` fills them. An entry whose param is unbound and has no default is left out.
 - Binding kinds: `fixed`, `question`, `text` (several questions in one template). Bindings are never saved. They are derived.
 - `oneOf` lists groups of params. At least one whole group must be bound.
 
@@ -63,8 +65,12 @@ A config that validates has every required param bound, or one whole `oneOf` gro
 **Validates: Requirements 3.3**
 
 ### Property 4: No secrets in kit output
-`/api/provider-info` never contains a key value or a host, whatever the environment holds.
+`/api/provider-info` never contains a key value, whatever the environment holds.
 **Validates: Requirements 2.4**
+
+### Property 5: Described calls match real calls
+Rendering a kit's `calls` with some params gives exactly the requests the provider sends, with the key redacted.
+**Validates: Requirements 2.3, 3.2**
 
 ## Error Handling
 - No kit for a provider: the editor falls back to today's plain param list.
@@ -72,6 +78,7 @@ A config that validates has every required param bound, or one whole `oneOf` gro
 - An invalid app shows the problems list, and the live call panel says which param is unbound.
 
 ## Testing Strategy
-- Property 1 is a property-based test over generated configs. Properties 2 to 4 are plain tests over the real kits.
+- Property 1 is a property-based test over generated configs. Properties 2 to 5 are plain tests over the real kits.
+- The type-ahead search is a pure function. Tests cover ranking, limits, accents, and an exact match never being dropped.
 - Each kit has a shape test, and its sample matches what the provider returns.
 - The e2e script rebuilds the adventure app in the new editor and diffs it with `apps/adventure`.

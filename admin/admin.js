@@ -85,6 +85,14 @@ function discardOk() {
   return false;
 }
 
+// ---------- narrow screens: tabs choose which column shows ----------
+/** @param {string} name */
+function showTab(name) {
+  document.body.dataset.tab = name;
+  for (const b of document.querySelectorAll('.tabs [data-tab]')) b.setAttribute('aria-pressed', String(/** @type {HTMLElement} */ (b).dataset.tab === name));
+}
+for (const b of document.querySelectorAll('.tabs [data-tab]')) b.addEventListener('click', () => showTab(/** @type {HTMLElement} */ (b).dataset.tab ?? 'build'));
+
 // ---------- rendering ----------
 const sections = createSections(el('editor'), state, { providers, info }, [
   { id: 'basics', render: renderBasics, signature: () => '' },
@@ -113,6 +121,7 @@ function refreshLibrary() {
 function load(next) {
   state.set(next, 'load');
   jsonPanel.reset();
+  showTab('build'); // on a narrow screen, opening an app from the library goes to the editor
   refreshLibrary();
   updateRunLink();
 }

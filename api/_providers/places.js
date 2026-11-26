@@ -4,6 +4,8 @@
 // Neither needs a key. Both ask for a real User-Agent and low request rates.
 import { createCache } from '../_lib/guard.js';
 import { USER_AGENT, ProviderError, getJson, intParam } from '../_lib/provider.js';
+import { defineProvider } from '../_lib/kit.js';
+import sample from './samples/places.json' with { type: 'json' };
 
 const TAG = /^[a-z_]{1,30}=[a-z_]{1,30}$/;
 const OVERPASS = 'https://overpass-api.de/api/interpreter';
@@ -17,13 +19,44 @@ function distance(lat1, lon1, lat2, lon2) {
   return Math.round(2 * 6371000 * Math.asin(Math.sqrt(a)));
 }
 
-export default {
+export default defineProvider({
   id: 'places',
   label: 'Places (OpenStreetMap)',
   keyEnv: null,
-  allowedParams: ['city', 'tag', 'radius_m'],
-  help: { city: 'The city or town to search around.', tag: 'An OpenStreetMap tag as key=value, such as amenity=cafe.', radius_m: 'Search radius in metres, 200 to 20000 (default 2000).' },
   quota: 'Uses free OpenStreetMap servers and needs no key. Please keep test searches light.',
+  params: [
+    { name: 'city', type: 'text', required: true, help: 'The city or town to search around.' },
+    {
+      name: 'tag', type: 'enum', required: true, allowCustom: true, pattern: '^[a-z_]{1,30}=[a-z_]{1,30}$',
+      help: 'What to look for, as an OpenStreetMap tag (key=value). Pick one, or type your own, such as amenity=pub.',
+      values: [
+        { value: 'leisure=park', label: 'Park' }, { value: 'leisure=garden', label: 'Garden' },
+        { value: 'amenity=cafe', label: 'Cafe' }, { value: 'amenity=restaurant', label: 'Restaurant' },
+        { value: 'amenity=ice_cream', label: 'Ice cream' }, { value: 'amenity=library', label: 'Library' },
+        { value: 'amenity=place_of_worship', label: 'Place of worship' }, { value: 'tourism=museum', label: 'Museum' },
+        { value: 'tourism=gallery', label: 'Art gallery' }, { value: 'tourism=viewpoint', label: 'Viewpoint' },
+        { value: 'tourism=attraction', label: 'Attraction' }, { value: 'historic=monument', label: 'Monument' },
+      ],
+    },
+    { name: 'radius_m', type: 'number', required: false, min: 200, max: 20000, default: 2000, help: 'Search radius in metres, 200 to 20000 (default 2000).' },
+  ],
+  calls: [
+    { label: '1. Find the city', method: 'GET', url: 'https://nominatim.openstreetmap.org/search', query: { q: '{{city}}', format: 'jsonv2', limit: '1' } },
+    {
+      label: '2. Find places nearby', method: 'POST', url: 'https://overpass-api.de/api/interpreter',
+      form: { data: '[out:json][timeout:20];nwr["{{tag|key}}"="{{tag|value}}"]["name"](around:{{radius_m}},{{prev.lat}},{{prev.lon}});out center 40;' },
+      note: 'If this server is busy, a Nominatim search in a box around the city is used instead.',
+    },
+  ],
+  resultFields: [
+    { label: 'Name', kind: 'text', path: 'name' },
+    { label: 'Distance in metres', kind: 'number', path: 'distance_m' },
+    { label: 'Type (the tag searched)', kind: 'text', path: 'kind' },
+    { label: 'Map link', kind: 'link', template: 'https://www.openstreetmap.org/{{osm}}' },
+    { label: 'Latitude', kind: 'number', path: 'lat' },
+    { label: 'Longitude', kind: 'number', path: 'lon' },
+  ],
+  sample,
   /** @param {Record<string, string>} params @param {{env: any, fetch: typeof fetch}} ctx */
   async run(params, { fetch }) {
     const city = (params.city ?? '').trim();
@@ -90,4 +123,4 @@ export default {
       .filter((f) => f.distance_m <= radius);
     return { items, meta: { place: place.name, lat: place.lat, lon: place.lon } };
   },
-};
+});
