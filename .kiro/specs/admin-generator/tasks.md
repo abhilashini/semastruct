@@ -31,7 +31,7 @@
 
 ### Runner and proof
 - [x] 15. `admin/run.html` runner for saved apps. Req 5.
-- [ ] 16. Headless Chrome run: rebuild the workout app in the admin, preview, save, run, export, generate, then diff against the repo config. Req 1 to 8.
+- [x] 16. Headless Chrome run: rebuild the workout app in the admin, preview, save, run, export, generate, then diff against the repo config. Req 1 to 8.
 
 ## Task Dependency Graph
 

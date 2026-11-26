@@ -4,6 +4,11 @@
       "id": "workout",
       "title": "Workout picker",
       "description": "Tell us how you feel and get workout videos that fit."
+    },
+    {
+      "id": "workout-admin",
+      "title": "Workout picker (Admin UI version)",
+      "description": "Tell us how you feel and get workout videos that fit."
     }
   ]
 }
