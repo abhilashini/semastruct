@@ -14,12 +14,18 @@ function localTime(dt, offsetSeconds) {
   });
 }
 
+const KEY_ENV = 'OW_DATA_KW';
+
 export default {
   id: 'openweather',
+  label: 'OpenWeather 5-day forecast',
+  keyEnv: KEY_ENV,
   allowedParams: ['q', 'lat', 'lon', 'units'],
+  help: { q: 'A city name, such as Bangalore.', lat: 'Latitude. Used when no city is given.', lon: 'Longitude. Used with lat.', units: 'metric (default) or imperial.' },
+  quota: 'Each search counts against your OpenWeather free plan (60 calls per minute).',
   /** @param {Record<string, string>} params @param {{env: any, fetch: typeof fetch}} ctx */
   async run(params, { env, fetch }) {
-    const query = new URLSearchParams({ appid: needKey(env, 'OW_DATA_KW') });
+    const query = new URLSearchParams({ appid: needKey(env, KEY_ENV) });
     const lat = Number(params.lat);
     const lon = Number(params.lon);
     if (params.q?.trim()) query.set('q', params.q.trim().slice(0, 100));

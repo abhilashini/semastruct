@@ -32,6 +32,8 @@ function pickStorage() {
 }
 
 const providers = await (await fetch('/api/providers')).json();
+/** Provider details for hints and notes. The admin still works without them. */
+const info = await fetch('/api/provider-info').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const repo = await loadRepoApps(fetch.bind(window));
 const store = createStore(pickStorage());
 
@@ -48,7 +50,7 @@ function say(message, kind = '') {
   box.className = `status ${kind}`.trim();
 }
 
-const preview = createPreview({ state, providers, previewRoot: el('preview'), validityEl: el('validity'), issuesEl: el('issues') });
+const preview = createPreview({ state, providers, previewRoot: el('preview'), validityEl: el('validity'), issuesEl: el('issues'), noteEl: el('preview-note'), info });
 /** @param {{path: string, message: string}[]} issues */
 const showIssues = (issues) => preview.showIssues(issues);
 
@@ -76,7 +78,7 @@ function discardOk() {
 }
 
 // ---------- rendering ----------
-const sections = createSections(el('editor'), state, { providers }, [
+const sections = createSections(el('editor'), state, { providers, info }, [
   { id: 'basics', render: renderBasics, signature: () => '' },
   { id: 'questions', render: renderQuestions, signature: questionsSig },
   { id: 'source', render: renderSource, signature: sourceSig },

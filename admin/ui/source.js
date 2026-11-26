@@ -1,15 +1,20 @@
 // @ts-check
 // The Data source section: an API provider with templated params, or a local matrix.
 import { h } from '../../core/dom.js';
+import { buildParams } from '../../core/run.js';
 import { setIn, setProvider, toValue, useMatrix } from '../model.js';
+import { insertPlaceholder, runsTogether, sampleAnswers } from '../sample.js';
 import { selectField, textField } from './field.js';
 
 /** Rebuild when the source type or provider changes, or when the list of question ids changes. */
 export const signature = (/** @type {any} */ config) =>
   [config.data_source?.type, config.data_source?.provider, (config.questions ?? []).map((/** @type {any} */ q) => q.id).join(',')].join('|');
 
-/** @param {ReturnType<typeof import('../state.js').createState>} state @param {{providers: Record<string, string[]>}} ctx */
-export function renderSource(state, { providers }) {
+/** @type {(() => void) | undefined} */
+let stopExample;
+
+/** @param {ReturnType<typeof import('../state.js').createState>} state @param {{providers: Record<string, string[]>, info?: Record<string, any>}} ctx */
+export function renderSource(state, { providers, info = {} }) {
   const { config } = state.get();
   const ds = config.data_source ?? {};
   const providerIds = Object.keys(providers);
@@ -27,21 +32,42 @@ export function renderSource(state, { providers }) {
   return h('section', { class: 'panel' }, h('h2', {}, 'Data source'), mode, ds.type === 'local_matrix' ? matrixPart() : apiPart());
 
   function apiPart() {
+    const about = info[ds.provider];
     const provider = selectField({
       label: 'Provider',
       value: ds.provider,
-      options: providerIds.map((id) => ({ value: id, label: id })),
-      hint: 'Providers hold their own keys and hosts. The config only names one.',
+      options: providerIds.map((id) => ({ value: id, label: info[id]?.label ?? id })),
+      hint: 'A provider is a server-side adapter. It owns the API host and the key; a config only names it.',
       onChange: (value) => state.update((s) => ({ ...s, config: setProvider(s.config, value, providers[value]) }), 'structure'),
     });
 
-    /** @type {HTMLInputElement | HTMLTextAreaElement | null} */
+    // Where does the key come from, and is it set? (never the value)
+    const key = about?.key;
+    const keyLine = h('p', { class: `hint key ${key ? (key.configured ? 'ok' : 'bad') : ''}` },
+      !about ? 'Key status unavailable.'
+      : !key ? 'No API key needed.'
+      : key.configured ? `Key ${key.env} is set on the server.`
+      : `Key ${key.env} is not set. Add it to .env.local (and to the Vercel project's environment variables), then reload. /api/health shows the same status.`);
+    const howTo = h('details', { class: 'howto' }, h('summary', {}, 'Adding another provider'),
+      h('ol', {},
+        h('li', {}, 'Create api/_providers/<name>.js with its host, allowed params, and the name of its key variable.'),
+        h('li', {}, 'List it in api/_providers/index.js.'),
+        h('li', {}, 'Add the key name to .env.example, and the value to .env.local and to Vercel. Keys never go through this admin.')));
+
+    /** @type {HTMLInputElement | null} */
     let lastInput = null;
     const params = (providers[ds.provider] ?? []).map((/** @type {string} */ name) => {
+      const help = about?.params?.[name] ?? '';
       const field = textField({
         label: name,
         value: ds.params?.[name] ?? '',
-        onInput: (v) => state.update((s) => ({ ...s, config: setIn(s.config, ['data_source', 'params', name], toValue(v)) }), 'text'),
+        hint: help,
+        onInput: (v) => {
+          state.update((s) => ({ ...s, config: setIn(s.config, ['data_source', 'params', name], toValue(v)) }), 'text');
+          const hint = /** @type {HTMLElement} */ (field.querySelector('.hint'));
+          hint.textContent = runsTogether(v) ? `${help} Put a space between answers, or they run together.`.trim() : help;
+          hint.classList.toggle('bad', runsTogether(v));
+        },
       });
       const input = /** @type {HTMLInputElement} */ (field.querySelector('input'));
       input.addEventListener('focus', () => (lastInput = input));
@@ -52,20 +78,37 @@ export function renderSource(state, { providers }) {
       h('button', {
         type: 'button', class: 'chip', 'aria-label': `Insert answer ${q.id}`,
         onclick: () => {
-          const target = lastInput ?? /** @type {HTMLInputElement | null} */ (document.querySelector('[data-section="source"] input'));
+          const target = lastInput ?? /** @type {HTMLInputElement | null} */ (document.querySelector('[data-section="source"] .param-field input'));
           if (!target) return;
           const at = target.selectionStart ?? target.value.length;
-          target.value = `${target.value.slice(0, at)}{{${q.id}}}${target.value.slice(target.selectionEnd ?? at)}`;
+          const done = insertPlaceholder(target.value, at, target.selectionEnd ?? at, q.id);
+          target.value = done.text;
           target.dispatchEvent(new Event('input', { bubbles: true }));
           target.focus();
+          target.setSelectionRange(done.cursor, done.cursor);
         },
       }, `{{${q.id}}}`),
     );
+    for (const f of params) f.classList.add('param-field');
 
-    return h('div', { class: 'stack' }, provider,
-      h('p', { class: 'hint' }, 'Each param is a template. Click an answer to insert it where the cursor is.'),
+    // What a request would look like with the default answers, kept current as you edit.
+    const example = h('code', { class: 'example' });
+    const refresh = () => {
+      const s = state.get();
+      const filled = s.config.data_source?.type === 'api' ? buildParams(s.config.data_source.params ?? {}, sampleAnswers(s.config)) : {};
+      // Show params in the provider's own order, not the order they happened to be typed.
+      const order = providers[s.config.data_source?.provider] ?? [];
+      example.textContent = order.filter((k) => k in filled).map((k) => `${k}=${filled[k]}`).join('  ·  ') || '(no params yet)';
+    };
+    stopExample?.();
+    stopExample = state.subscribe(refresh);
+    refresh();
+
+    return h('div', { class: 'stack' }, provider, keyLine, howTo,
+      h('p', { class: 'hint' }, 'Each param is a template. {{name}} is replaced by the visitor\'s answer, exactly where you put it, so the text is built left to right. Add your own words around the answers, for example "{{diet}} {{cuisine}} recipe", and keep spaces between them.'),
       h('div', { class: 'chips' }, chips.length ? chips : h('span', { class: 'muted' }, 'Add a question to insert its answer.')),
-      params);
+      params,
+      h('div', { class: 'example-box' }, h('span', { class: 'hint' }, 'Example request with default answers:'), example));
   }
 
   function matrixPart() {

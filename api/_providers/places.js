@@ -19,7 +19,11 @@ function distance(lat1, lon1, lat2, lon2) {
 
 export default {
   id: 'places',
+  label: 'Places (OpenStreetMap)',
+  keyEnv: null,
   allowedParams: ['city', 'tag', 'radius_m'],
+  help: { city: 'The city or town to search around.', tag: 'An OpenStreetMap tag as key=value, such as amenity=cafe.', radius_m: 'Search radius in metres, 200 to 20000 (default 2000).' },
+  quota: 'Uses free OpenStreetMap servers and needs no key. Please keep test searches light.',
   /** @param {Record<string, string>} params @param {{env: any, fetch: typeof fetch}} ctx */
   async run(params, { fetch }) {
     const city = (params.city ?? '').trim();
