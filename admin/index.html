@@ -20,10 +20,16 @@
       <div id="storage-warning" class="status error" role="alert" hidden></div>
       <div id="toolbar" class="toolbar"></div>
       <div id="status" class="status" role="status" aria-live="polite"></div>
-      <ul id="issues" class="issues" hidden></ul>
       <div class="admin-grid">
         <aside id="library" aria-label="Library"></aside>
         <div id="editor"></div>
+        <aside class="preview-pane" aria-label="Preview">
+          <section class="panel">
+            <div class="preview-head"><h2>Preview</h2><span id="validity" class="validity" role="status"></span></div>
+            <ul id="issues" class="issues" hidden></ul>
+            <div id="preview" class="preview"></div>
+          </section>
+        </aside>
       </div>
     </main>
     <noscript>The admin needs JavaScript.</noscript>

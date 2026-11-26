@@ -1,0 +1,60 @@
+// @ts-check
+// Live validation and the preview. After each edit (debounced) the app is validated; a valid app
+// is mounted with the real core, an invalid one shows its problems instead.
+import { h } from '../../core/dom.js';
+import { mount } from '../../core/boot.js';
+import { checkApp } from '../bundle.js';
+import { appKey, describeIssues } from '../live.js';
+
+/**
+ * @param {{
+ *   state: ReturnType<typeof import('../state.js').createState>,
+ *   providers: Record<string, string[]>,
+ *   previewRoot: HTMLElement, validityEl: HTMLElement, issuesEl: HTMLElement, delay?: number,
+ * }} o
+ */
+export function createPreview({ state, providers, previewRoot, validityEl, issuesEl, delay = 250 }) {
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  let mountedKey = '';
+
+  /** @param {{path: string, message: string}[]} issues */
+  function showIssues(issues) {
+    const view = describeIssues(issues);
+    validityEl.textContent = view.valid ? '✔ Valid' : view.label;
+    validityEl.className = `validity ${view.valid ? 'ok' : 'bad'}`;
+    issuesEl.replaceChildren(
+      ...view.shown.map((i) => h('li', {}, h('code', {}, i.path), ` ${i.message}`)),
+      ...(view.more ? [h('li', {}, `…and ${view.more} more`)] : []),
+    );
+    issuesEl.hidden = view.valid;
+  }
+
+  function run() {
+    const { config, matrix } = state.get();
+    const issues = checkApp(config, matrix, { providers });
+    showIssues(issues);
+    if (issues.length) {
+      mountedKey = '';
+      previewRoot.removeAttribute('data-accent');
+      previewRoot.removeAttribute('data-mode');
+      previewRoot.replaceChildren(h('p', { class: 'status' }, 'Fix the problems above to see the preview.'));
+      return;
+    }
+    const key = appKey(config, matrix);
+    if (key === mountedKey) return; // nothing that matters changed, so keep the visitor's answers
+    mountedKey = key;
+    try {
+      mount(previewRoot, structuredClone(config), { configUrl: location.href, matrix: matrix === undefined ? undefined : structuredClone(matrix) });
+    } catch (err) {
+      previewRoot.replaceChildren(h('p', { class: 'status error', role: 'alert' }, `The preview could not start: ${err instanceof Error ? err.message : 'unknown error'}`));
+    }
+  }
+
+  state.subscribe(() => {
+    clearTimeout(timer);
+    timer = setTimeout(run, delay);
+  });
+
+  return { run, showIssues };
+}

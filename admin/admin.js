@@ -10,6 +10,8 @@ import { createState } from './state.js';
 import { createStore } from './store.js';
 import { renderBasics } from './ui/basics.js';
 import { renderLibrary } from './ui/library.js';
+import { renderLook, signature as lookSig } from './ui/look.js';
+import { createPreview } from './ui/preview.js';
 import { renderQuestions, signature as questionsSig } from './ui/questions.js';
 import { renderResults, signature as resultsSig } from './ui/results.js';
 import { createSections } from './ui/sections.js';
@@ -46,12 +48,9 @@ function say(message, kind = '') {
   box.className = `status ${kind}`.trim();
 }
 
+const preview = createPreview({ state, providers, previewRoot: el('preview'), validityEl: el('validity'), issuesEl: el('issues') });
 /** @param {{path: string, message: string}[]} issues */
-function showIssues(issues) {
-  const box = el('issues');
-  box.replaceChildren(...issues.map((i) => h('li', {}, h('code', {}, i.path), ` ${i.message}`)));
-  box.hidden = issues.length === 0;
-}
+const showIssues = (issues) => preview.showIssues(issues);
 
 // ---------- unsaved-change guard ----------
 let discardArmed = false;
@@ -83,6 +82,7 @@ const sections = createSections(el('editor'), state, { providers }, [
   { id: 'source', render: renderSource, signature: sourceSig },
   { id: 'transform', render: renderTransform, signature: transformSig },
   { id: 'results', render: renderResults, signature: resultsSig },
+  { id: 'look', render: renderLook, signature: lookSig },
 ]);
 
 function refreshLibrary() {
@@ -102,7 +102,6 @@ function refreshLibrary() {
 /** @param {{config: any, matrix?: any, from: string | null}} next */
 function load(next) {
   state.set(next, 'load');
-  showIssues([]);
   refreshLibrary();
   updateRunLink();
 }
@@ -178,7 +177,6 @@ function save() {
   }
   state.set({ ...state.get(), from: config.id }, 'text');
   overwriteArmed = null;
-  showIssues([]);
   refreshLibrary();
   updateRunLink();
   say('Saved in this browser. Use Run to try it as a standalone app.', 'ok');
@@ -191,7 +189,6 @@ function exportApp() {
     showIssues(made.issues);
     return say('Not exported. Fix the problems below.', 'error');
   }
-  showIssues([]);
   download(`${config.id}.app.json`, made.text);
   say(`Exported ${config.id}.app.json.`, 'ok');
 }
@@ -249,6 +246,7 @@ state.subscribe((s) => {
 });
 
 sections.rebuildAll();
+preview.run();
 refreshLibrary();
 updateRunLink();
 if (restored) say('Restored your last working copy.', 'ok');

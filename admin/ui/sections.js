@@ -27,7 +27,11 @@ export function createSections(container, state, ctx, defs) {
   function build(def) {
     const entry = /** @type {{slot: HTMLElement, sig: string}} */ (slots.get(def.id));
     entry.sig = def.signature(state.get().config);
+    // Remember which keyed control had focus (tiles, swatches) so a rebuild does not drop the keyboard.
+    const active = document.activeElement;
+    const key = active instanceof HTMLElement && entry.slot.contains(active) ? active.dataset.key : undefined;
     entry.slot.replaceChildren(def.render(state, ctx));
+    if (key) /** @type {HTMLElement | null} */ (entry.slot.querySelector(`[data-key="${CSS.escape(key)}"]`))?.focus();
   }
 
   state.subscribe((s, kind) => {
