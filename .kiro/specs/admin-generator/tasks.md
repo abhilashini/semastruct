@@ -18,7 +18,7 @@
 - [x] 6. `admin/store.js`: library and draft over injected storage, with full-storage handling. Req 2.5, 3.
 
 ### Generator
-- [ ] 7. `scripts/lib/generate.js` and `scripts/lib/manifest.js`, plus `apps/index.json`. Tests for properties 3 to 5. Req 4.2 to 4.4.
+- [x] 7. `scripts/lib/generate.js` and `scripts/lib/manifest.js`, plus `apps/index.json`. Tests for properties 3 to 5. Req 4.2 to 4.4.
 - [ ] 8. `scripts/create-app.js` and `npm run create-app`. Home page lists apps from the manifest. Req 4.2 to 4.4.
 - [ ] 9. `server.js` dev endpoints (`/__dev/ping`, `/__dev/generate`) with loopback, origin, and header checks. Req 4.5.
 
@@ -30,7 +30,7 @@
 - [ ] 14. JSON editors for config, transform, and matrix, kept in sync with the form. Req 6.
 
 ### Runner and proof
-- [ ] 15. `admin/run.html` runner for saved apps. Req 5.
+- [x] 15. `admin/run.html` runner for saved apps. Req 5.
 - [ ] 16. Headless Chrome run: rebuild the workout app in the admin, preview, save, run, export, generate, then diff against the repo config. Req 1 to 8.
 
 ## Task Dependency Graph

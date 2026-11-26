@@ -1,0 +1,9 @@
+{
+  "apps": [
+    {
+      "id": "workout",
+      "title": "Workout picker",
+      "description": "Tell us how you feel and get workout videos that fit."
+    }
+  ]
+}
