@@ -82,7 +82,7 @@
 [data-voice="terminal"] .choice input:checked + span::before { content: "[x] "; color: var(--accent); }
 [data-voice="terminal"] input[type="text"] { border-width: 0 0 1px; background: transparent; caret-color: var(--accent); }
 [data-voice="terminal"] button.primary { background: transparent; color: var(--accent); border: 1px solid var(--accent); text-transform: lowercase; }
-[data-voice="terminal"] button.primary::before { content: "run "; }
+[data-voice="terminal"] button.primary::before { content: "$ "; }
 [data-voice="terminal"] .row::before, [data-voice="terminal"] .moment h3::before { content: "$ "; color: var(--accent); }
 @keyframes blink { to { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { [data-voice="terminal"] h1::after { animation: none; } }

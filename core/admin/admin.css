@@ -224,3 +224,28 @@ details.more > summary { cursor: pointer; color: var(--accent); }
 .fine { font-size: .8rem; color: var(--muted); }
 .param-group { border-left: 3px solid var(--line); padding-left: 12px; display: grid; gap: 12px; }
 .group-title { margin: 0; font-weight: 600; font-size: .9rem; }
+/* ---- Results step: click a spot, then a value ---- */
+.cardmock { display: grid; gap: 10px; }
+.slot-wrap { display: grid; gap: 4px; }
+.slotbox { border: 2px dashed var(--accent); border-radius: 12px; padding: 10px 14px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; align-items: center; background: var(--bg); }
+.slotbox.on { border-style: solid; background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.slotbox.armed { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 28%, var(--card)); }
+.slotbox:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.slotbox b { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: block; }
+.vals { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.val { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 10px; padding: 6px 12px; text-align: left; font-size: .9rem; }
+.val small { display: block; color: var(--muted); font-size: .72rem; }
+.val:hover:not(:disabled) { border-color: var(--accent); }
+.val:disabled { opacity: .35; cursor: not-allowed; }
+/* ---- Look step ---- */
+.presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.preset { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--text); padding: 12px 14px; text-align: left; display: grid; gap: 2px; }
+.preset span { font-size: .8rem; color: var(--muted); }
+.preset[aria-pressed="true"] { border: 2px solid var(--accent); padding: 11px 13px; background: color-mix(in srgb, var(--accent) 20%, var(--card)); }
+.preset[aria-pressed="true"] b::after { content: " ✓ chosen"; color: var(--accent); font-size: .75rem; font-weight: 600; }
+.dim { display: grid; gap: 8px; margin: 10px 0; }
+.dim h3 { margin: 0; font-size: .9rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.opts button { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 10px; padding: 6px 14px; font-size: .9rem; }
+.opts button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
+.opts button[aria-pressed="true"]::before { content: "✓ "; }

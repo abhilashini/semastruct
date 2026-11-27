@@ -1,15 +1,15 @@
 // @ts-check
-// "Refine results": keep some results, put them in order, and show only the first few. Optional.
-// The config calls this `transform`; the editor describes it in plain sentences.
+// The Results step, second half: which results first, how many, and (folded away) which to keep.
+// The config calls this `transform`; the editor describes it in plain words.
 import { h } from '../../dom.js';
 import { names } from '../../registry.js';
 import { directionLabels, distinctSample, fieldChoices, matchChoice, opLabel, refineChoices } from '../fields.js';
 import { refinePlaceholders } from '../hints.js';
 import { addFilter, removeFilter, setLimit, setSort, toValue, updateFilter } from '../model.js';
 import { textField } from './field.js';
-/** Rebuild when rules are added or removed, the sort appears or goes, or the examples change (provider, first question). */
+/** Rebuild when rules are added or removed, or the examples change (source, first question). */
 export const signature = (/** @type {any} */ config) =>
-  `${config.transform?.filter?.length ?? 0}|${config.transform?.sort ? 's' : '-'}|${config.data_source?.provider ?? ''}|${config.questions?.[0]?.id ?? ''}|${config.data_source?.type === 'api' ? (config.transform?.sort?.path ?? '') : ''}`;
+  `${config.transform?.filter?.length ?? 0}|${config.data_source?.provider ?? ''}|${config.questions?.[0]?.id ?? ''}`;
 let counter = 0;
 /** A labelled select. @param {string} label @param {{value: string, label: string}[]} options @param {string} value @param {(v: string) => void} onChange */
 function pick(label, options, value, onChange) {
@@ -25,19 +25,36 @@ export function renderTransform(state, ctx = {}) {
   const kit = config.data_source?.type === 'api' ? ctx.info?.[config.data_source.provider] : undefined;
   const items = kit?.sample?.items ?? [];
   const ex = refinePlaceholders(kit, config);
-  const choices = refineChoices(fieldChoices(config, ctx.info));
+  const all = fieldChoices(config, ctx.info);
+  const choices = refineChoices(all);
   /** @type {(fn: (c: any) => any, kind?: 'text' | 'structure') => void} */
   const change = (fn, kind = 'text') => state.update((s) => ({ ...s, config: fn(s.config) }), kind);
   const ops = names('operator').map((o) => ({ value: o, label: opLabel(o) }));
-  /** The field choices, plus the current path if it is not one of them. @param {string} current */
+  // ---- which first: one choice, "Distance in metres: lowest first"
+  const orders = choices.flatMap((c) => {
+    const d = directionLabels(c.kind);
+    return [{ value: `${c.value}|asc`, label: `${c.label}: ${d.asc}` }, { value: `${c.value}|desc`, label: `${c.label}: ${d.desc}` }];
+  });
+  const current = t.sort ? `${t.sort.path}|${t.sort.dir ?? 'asc'}` : '';
+  const known = orders.some((o) => o.value === current);
+  const first = pick('Which results first?', [
+    { value: '', label: 'As the source gives them' },
+    ...(current && !known ? [{ value: current, label: `${t.sort.path} (your own)` }] : []),
+    ...orders,
+  ], current, (v) => change((c) => setSort(c, v ? { path: v.slice(0, v.lastIndexOf('|')), dir: v.slice(v.lastIndexOf('|') + 1) } : undefined), 'structure'));
+  const limit = textField({
+    label: 'How many should they see?', type: 'number', value: t.limit ?? '', hint: 'Fewer is kinder. Leave empty to show all of them.',
+    onInput: (v) => { const n = Number(v); change((c) => setLimit(c, v.trim() !== '' && Number.isInteger(n) && n > 0 ? n : undefined)); },
+  });
+  // ---- keep only some (folded away)
+  /** @param {string} current */
   const fieldOptions = (current) => [
     ...(current && !matchChoice(current, choices) ? [{ value: current, label: `${current} (your own)` }] : []),
     ...(current ? [] : [{ value: '', label: 'Choose a field…' }]),
     ...choices.map((c) => ({ value: c.value, label: c.label })),
   ];
-  /** A field picker when the provider lists fields, a path box otherwise. @param {string} label @param {string} current @param {(v: string) => void} onSet */
-  const fieldControl = (label, current, onSet) =>
-    choices.length ? pick(label, fieldOptions(current), current, onSet) : textField({ label, value: current, placeholder: ex.path || undefined, onInput: onSet });
+  /** @param {string} label @param {string} current @param {(v: string) => void} onSet */
+  const fieldControl = (label, current, onSet) => choices.length ? pick(label, fieldOptions(current), current, onSet) : textField({ label, value: current, placeholder: ex.path || undefined, onInput: onSet });
   const rules = (t.filter ?? []).map((/** @type {any} */ r, /** @type {number} */ i) => {
     const listId = `rf-values-${i}`;
     const suggestions = distinctSample(r.path ?? '', items);
@@ -50,25 +67,14 @@ export function renderTransform(state, ctx = {}) {
       value.querySelector('input')?.setAttribute('list', listId);
       value.append(h('datalist', { id: listId }, suggestions.map((s) => h('option', { value: s }))));
     }
-    return h('div', { class: 'rule' }, h('p', { class: 'hint' }, `Keep a result only when…`),
+    return h('div', { class: 'rule' }, h('p', { class: 'hint' }, 'Keep a result only when…'),
       fieldControl(`Rule ${i + 1}: this field`, r.path ?? '', (v) => change((c) => updateFilter(c, i, { path: v }))),
       pick(`Rule ${i + 1}: it`, ops, r.op, (v) => change((c) => updateFilter(c, i, { op: v }))),
       value,
       h('button', { type: 'button', class: 'mini danger', 'aria-label': `Remove rule ${i + 1}`, onclick: () => change((c) => removeFilter(c, i), 'structure') }, 'Remove'));
   });
-  const kindOf = (/** @type {string} */ path) => (fieldChoices(config, ctx.info).find((c) => c.value === path)?.kind);
-  const labels = directionLabels(kindOf(t.sort?.path ?? ''));
-  const sort = t.sort
-    ? h('div', { class: 'rule' }, h('p', { class: 'hint' }, 'Then put the results in order by…'),
-        fieldControl('Order by', t.sort.path ?? '', (v) => change((c) => setSort(c, { ...c.transform.sort, path: v }), 'structure')),
-        pick('Order', [{ value: 'asc', label: labels.asc }, { value: 'desc', label: labels.desc }], t.sort.dir ?? 'asc', (v) => change((c) => setSort(c, { ...c.transform.sort, dir: v }))),
-        h('button', { type: 'button', class: 'mini danger', onclick: () => change((c) => setSort(c, undefined), 'structure') }, 'Remove ordering'))
-    : h('button', { type: 'button', class: 'mini', onclick: () => change((c) => setSort(c, { path: '', dir: 'asc' }), 'structure') }, 'Put results in order');
-  const limit = textField({
-    label: 'Show only the first', type: 'number', value: t.limit ?? '', hint: 'Leave empty to show all of them. Counted after keeping and ordering.',
-    onInput: (v) => { const n = Number(v); change((c) => setLimit(c, v.trim() !== '' && Number.isInteger(n) && n > 0 ? n : undefined)); },
-  });
-  return h('section', { class: 'panel' }, h('h2', {}, 'Refine results (optional)'),
-    h('p', { class: 'hint' }, `Keep only some results, put them in order, and cap how many show${ex.path ? `. For example: keep results where "${ex.path}" is less than a number` : ''}. This is the config's "transform".`),
-    rules, h('button', { type: 'button', class: 'mini', onclick: () => change((c) => addFilter(c), 'structure') }, 'Keep only some results'), sort, limit);
+  return h('section', { class: 'panel step-panel' }, h('h2', {}, 'Order and amount'),
+    first, limit,
+    h('details', { class: 'more', open: rules.length > 0 }, h('summary', {}, 'Keep only some results'),
+      h('div', { class: 'stack' }, rules, h('button', { type: 'button', class: 'mini', onclick: () => change((c) => addFilter(c), 'structure') }, 'Add a rule'))));
 }

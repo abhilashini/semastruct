@@ -6,9 +6,9 @@ import { checkApp } from '../bundle.js';
 import { neighbour, problemsByStep, STEP_OF_SECTION, stepsFor, stepOfPath } from '../steps.js';
 const KEY = 'semastruct.steps';
 /**
- * @param {{editor: HTMLElement, state: ReturnType<typeof import('../state.js').createState>, providers: any, storage: Pick<Storage, 'getItem' | 'setItem'>, jsonEl: HTMLElement}} o
+ * @param {{editor: HTMLElement, state: ReturnType<typeof import('../state.js').createState>, providers: any, storage: Pick<Storage, 'getItem' | 'setItem'>, jsonEl: HTMLElement, actions?: {save: () => void, exportApp: () => void, generate?: () => void}}} o
  */
-export function createStepper({ editor, state, providers, storage, jsonEl }) {
+export function createStepper({ editor, state, providers, storage, jsonEl, actions }) {
   let showAll = storage.getItem(KEY) === 'all';
   let current = 'idea';
   for (const slot of editor.querySelectorAll('.section-slot')) {
@@ -16,7 +16,7 @@ export function createStepper({ editor, state, providers, storage, jsonEl }) {
     if (step) /** @type {HTMLElement} */ (slot).dataset.step = step;
   }
   jsonEl.dataset.step = 'publish';
-  const checklist = h('section', { class: 'panel checklist', 'data-step': 'publish', 'data-section': 'publish' });
+  const checklist = h('section', { class: 'panel step-panel checklist', 'data-step': 'publish', 'data-section': 'publish' });
   jsonEl.before(checklist);
   const nav = h('nav', { class: 'stepper', 'aria-label': 'Steps' });
   const toggle = h('button', { type: 'button', class: 'mini', onclick: () => setAll(!showAll) });
@@ -68,9 +68,14 @@ export function createStepper({ editor, state, providers, storage, jsonEl }) {
         ...issues.filter((i) => stepOfPath(i.path) === s.id).map((i) => h('span', { class: 'issue' }, `${i.message} `)),
         counts[s.id] ? h('button', { type: 'button', class: 'mini', onclick: () => go(s.id) }, `Go to ${s.label}`) : null));
     const total = issues.length;
-    checklist.replaceChildren(h('h2', {}, 'Check and publish'),
-      h('p', { class: total ? 'error-text' : 'hint' }, total ? `${total} thing${total === 1 ? '' : 's'} to fix before this app can be saved.` : 'Everything checks out. Use Save, Export or Generate in the top bar.'),
-      h('ul', { class: 'checklist-rows' }, rows));
+    const buttons = actions ? h('div', { class: 'actions' },
+      h('button', { type: 'button', class: 'primary', onclick: actions.save }, 'Save'),
+      h('button', { type: 'button', class: 'secondary', onclick: actions.exportApp }, 'Export'),
+      actions.generate ? h('button', { type: 'button', class: 'secondary', onclick: actions.generate, title: 'Write apps/<id>/ on this machine' }, 'Create the app folder') : null) : null;
+    checklist.replaceChildren(h('h2', {}, 'Ready to share?'),
+      h('p', { class: total ? 'error-text' : 'sub' }, total ? `${total} thing${total === 1 ? '' : 's'} to fix before this app can be saved.` : 'Everything checks out.'),
+      h('ul', { class: 'checklist-rows' }, rows), buttons,
+      h('p', { class: 'hint' }, 'Saving keeps it in this browser. Exporting gives you one file. The recipe below is the whole app as a small file.'));
   }
   state.subscribe((_s, kind) => {
     if (kind === 'load') current = 'idea';

@@ -1,6 +1,7 @@
 // @ts-check
 // The Idea step: what the app is called and promises, and where its answers come from.
 import { h } from '../../dom.js';
+import { resultPlaceholders } from '../hints.js';
 import { paramsByQuestion } from '../maps.js';
 import { removeQuestion, setIn, setProvider, useMatrix } from '../model.js';
 import { textField } from './field.js';
@@ -51,7 +52,10 @@ export function renderIdea(state, { providers, info = {} }) {
       // Questions that were made for the old source's settings mean nothing to the new one, so they go with it.
       let c = s.config;
       for (const id of Object.keys(paramsByQuestion(c, info[c.data_source?.provider]))) c = removeQuestion(c, c.questions.findIndex((/** @type {any} */ q) => q.id === id));
-      return { ...s, config: setProvider(c, value, providers[value]), matrix: undefined };
+      // The old source's result fields point at things the new one does not return, so start from the new source's own.
+      const suggested = Object.fromEntries(Object.entries(resultPlaceholders(info[value])).filter(([, v]) => v));
+      c = setProvider(c, value, providers[value]);
+      return { ...s, config: { ...c, results: { ...c.results, fields: suggested } }, matrix: undefined };
     }, 'structure');
   });
   return h('section', { class: 'panel step-panel' },

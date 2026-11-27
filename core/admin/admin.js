@@ -304,7 +304,7 @@ state.subscribe((s) => {
 sections.rebuildAll();
 const jsonPanel = createJsonPanel(state);
 el('editor').append(jsonPanel.el);
-createStepper({ editor: el('editor'), state, providers, storage: pickStorage(), jsonEl: jsonPanel.el });
+createStepper({ editor: el('editor'), state, providers, storage: pickStorage(), jsonEl: jsonPanel.el, actions: { save, exportApp, generate: canGenerate ? generate : undefined } });
 preview.run();
 refreshLibrary();
 

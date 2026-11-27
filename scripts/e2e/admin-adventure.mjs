@@ -79,15 +79,13 @@ try {
 
   console.log('Results: what each result shows, then refine');
   await step('results');
-  await fill('[data-section=results]', 'Title', 'name');
-  await fill('[data-section=results]', 'Subtitle', '__custom');
-  await fill('[data-section=results]', 'Subtitle (your own path or template)', '{{distance_m}} m away');
-  await fill('[data-section=results]', 'Image', '');
-  await fill('[data-section=results]', 'Link', 'https://www.openstreetmap.org/{{osm}}');
-  await press('[data-section=transform]', 'Put results in order');
+  const give = async (key, value) => { await ev(`document.querySelector('[data-section=results] [data-slot=${key}]').click()`); await ev(`document.querySelector(${J(`[data-section=results] .val[data-value=${J(value)}]`)}).click()`); };
+  await give('title', 'name');
+  await fill('[data-section=results]', 'Small print (your own path or template)', '{{distance_m}} m away');
+  await give('link', 'https://www.openstreetmap.org/{{osm}}');
   await settle();
-  await fill('[data-section=transform]', 'Order by', 'distance_m');
-  await fill('[data-section=transform]', 'Show only the first', '8');
+  await fill('[data-section=transform]', 'Which results first?', 'distance_m|asc');
+  await fill('[data-section=transform]', 'How many should they see?', '8');
   await settle();
 
   console.log('Look');
@@ -100,7 +98,7 @@ try {
   await step('publish');
   const built = await draft();
   check('the form built exactly apps/adventure', built, target);
-  check('the checklist says everything checks out', await ev('document.querySelector(".checklist .hint")?.textContent'), 'Everything checks out. Use Save, Export or Generate in the top bar.');
+  check('the checklist says everything checks out', await ev('document.querySelector(".checklist .sub")?.textContent'), 'Everything checks out.');
   check('live validation says valid', await ev('document.getElementById("validity").textContent'), '✔ Valid');
   check('the preview asks the three questions', await ev('document.querySelectorAll("#preview .field").length'), 3);
   await ev(`[...document.querySelectorAll('#toolbar button')].find(b => b.textContent === 'Save').click()`);

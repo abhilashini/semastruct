@@ -59,7 +59,7 @@ export function createJsonPanel(state) {
   state.subscribe(() => sync());
   sync();
 
-  const el = h('details', { class: 'panel json-panel', id: 'json-panel' }, h('summary', {}, 'Edit as JSON (advanced)'),
+  const el = h('details', { class: 'panel json-panel', id: 'json-panel' }, h('summary', {}, 'See the recipe (advanced)'),
     h('div', { class: 'stack' }, transform.field, transform.error, config.field, config.error));
   return { el, /** Call after a different app is opened: clears errors and redraws both boxes. */ reset: () => sync(true) };
 }
