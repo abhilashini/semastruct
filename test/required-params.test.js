@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import '../core/builtins.js';
 import { providerNames, validateConfig } from '../core/validate.js';
 import { providerSchema, providers } from '../api/_providers/index.js';
-import { blankConfig, setIn } from '../admin/model.js';
+import { blankConfig, setIn } from '../core/admin/model.js';
 
 const schema = providerSchema();
 const issues = (config) => validateConfig(config, { providers: schema });
@@ -98,7 +98,7 @@ test('Property 3: over every combination of params, "valid" means required param
 });
 
 test('switching provider in the model leaves required params to bind, and the validator says which', async () => {
-  const { setProvider } = await import('../admin/model.js');
+  const { setProvider } = await import('../core/admin/model.js');
   const switched = setProvider(blankConfig(), 'places', schema.places.params);
   assert.deepEqual(needs(switched).map((i) => i.path).sort(), ['$.data_source.params.city', '$.data_source.params.tag']);
   const fixed = setIn(setIn(switched, ['data_source', 'params', 'city'], '{{topic}}'), ['data_source', 'params', 'tag'], 'amenity=cafe');

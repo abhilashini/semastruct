@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createState } from '../admin/state.js';
-import { loadRepoApp, loadRepoApps } from '../admin/repo.js';
+import { createState } from '../core/admin/state.js';
+import { loadRepoApp, loadRepoApps } from '../core/admin/repo.js';
 
 test('state notifies subscribers with the change kind and can unsubscribe', () => {
   const state = createState({ config: { a: 1 }, from: null });

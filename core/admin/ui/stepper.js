@@ -1,7 +1,7 @@
 // @ts-check
 // The steps around the editor: a nav with problem counts, Back/Next, a Publish checklist, and "Show all".
 // It only hides and shows the section slots; it never changes the config.
-import { h } from '../../core/dom.js';
+import { h } from '../../dom.js';
 import { checkApp } from '../bundle.js';
 import { neighbour, problemsByStep, STEP_OF_SECTION, STEPS, stepOfPath } from '../steps.js';
 const KEY = 'semastruct.steps';

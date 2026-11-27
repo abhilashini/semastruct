@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseBundle } from '../admin/bundle.js';
+import { parseBundle } from '../core/admin/bundle.js';
 import { providerSchema } from '../api/_providers/index.js';
 import '../core/builtins.js';
 import { GenerateError, generateApp } from './lib/generate.js';

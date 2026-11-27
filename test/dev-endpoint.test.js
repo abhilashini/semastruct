@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import '../core/builtins.js';
 import { providerParams } from '../api/_providers/index.js';
-import { makeBundle } from '../admin/bundle.js';
-import { blankConfig, setIn } from '../admin/model.js';
+import { makeBundle } from '../core/admin/bundle.js';
+import { blankConfig, setIn } from '../core/admin/model.js';
 import { devRequestOk } from '../scripts/lib/dev-endpoint.js';
 import { createServer } from '../server.js';
 

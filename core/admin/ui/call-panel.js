@@ -1,7 +1,7 @@
 // @ts-check
 // The live call: the API request(s) the app will make, with example answers, kept current as you edit.
 // It reads the provider's own description of its calls, so what you see is what is sent (a test checks it).
-import { h } from '../../core/dom.js';
+import { h } from '../../dom.js';
 import { describeCalls } from '../live-call.js';
 
 /**

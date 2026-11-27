@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appKey, describeIssues } from '../admin/live.js';
+import { appKey, describeIssues } from '../core/admin/live.js';
 
 test('describeIssues labels and truncates', () => {
   assert.deepEqual(describeIssues([]), { valid: true, label: 'Valid', shown: [], more: 0 });

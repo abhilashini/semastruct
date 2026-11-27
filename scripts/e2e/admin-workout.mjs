@@ -50,7 +50,7 @@ try {
   const settle = () => sleep(450); // live validation and the preview wait 250 ms after an edit
 
   console.log('1. build the app in the form');
-  await go(`${base}/admin/`);
+  await go(`${base}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
   await setf('[data-section=basics]', 'Title', APP.title);
   await setf('[data-section=basics]', 'Id', APP.id);
@@ -114,12 +114,12 @@ try {
   check('the toolbar has no Run link', await ev('!document.querySelector("#toolbar a")'), true);
   const href = await ev('document.querySelector("#library .app-row.current a")?.getAttribute("href")');
   check('the app\'s tile has a Run link to the runner', href, `run.html?app=${APP.id}`);
-  await go(`${base}/admin/${href}`);
+  await go(`${base}/core/admin/${href}`);
   await waitFor('document.querySelector("form")');
   check('the runner opens the saved app with its banner', await ev('[document.querySelector("h1").textContent, document.getElementById("banner").textContent.startsWith("Saved in this browser only")]'), [APP.title, true]);
 
   console.log('4. export');
-  await go(`${base}/admin/`); await waitFor('document.querySelector("#preview form")');
+  await go(`${base}/core/admin/`); await waitFor('document.querySelector("#preview form")');
   await ev(`window.__bundle = null; const orig = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { fetch(this.href).then(r => r.text()).then(t => { window.__bundle = { name: this.download, text: t }; }); return; } return orig.call(this); };`);
   await toolbar('Export');
   await waitFor('window.__bundle');
@@ -137,7 +137,7 @@ try {
   check('...and writes the same config the admin built', JSON.parse(readFileSync(join(scratch, APP.id, 'config.json'), 'utf8')), built);
 
   console.log(INTO_REPO ? '6. Generate into THIS repo' : '6. Generate (temp copy)');
-  await go(`${base}/admin/`); await waitFor('document.querySelector("#preview form")');
+  await go(`${base}/core/admin/`); await waitFor('document.querySelector("#preview form")');
   check('the draft is still there after a reload', await ev('document.querySelector("[data-section=basics] input").value'), APP.title);
   await toolbar('Generate'); await sleep(900);
   check('Generate reports the folder', (await status()).startsWith(`Created apps/${APP.id}/ (3 files).`), true);

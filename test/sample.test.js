@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { insertPlaceholder, runsTogether, sampleAnswers } from '../admin/sample.js';
+import { insertPlaceholder, runsTogether, sampleAnswers } from '../core/admin/sample.js';
 import { buildParams } from '../core/run.js';
 
 test('sampleAnswers picks defaults or first options and uses maps_to', () => {

@@ -1,7 +1,7 @@
 // @ts-check
 // The export/import file: { semastruct: 1, config, matrix? }. Every path in or out is validated.
-import { validateMatrix } from '../core/matrix.js';
-import { validateConfig } from '../core/validate.js';
+import { validateMatrix } from '../matrix.js';
+import { validateConfig } from '../validate.js';
 
 export const MAX_BYTES = 200 * 1024;
 export const VERSION = 1;

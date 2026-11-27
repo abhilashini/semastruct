@@ -34,7 +34,7 @@ try {
   const step = async (id) => { await ev(`document.querySelector('[data-step-id=${id}]').click()`); await settle(); };
   const draft = () => ev('JSON.parse(localStorage["semastruct.draft"]).config');
   const card = (n) => `[data-section=questions] .qcard:nth-of-type(${n})`;
-  await go(`http://localhost:${port}/admin/`);
+  await go(`http://localhost:${port}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
   await ev('document.querySelector("[data-step-id=source]").click()');
 

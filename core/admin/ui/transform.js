@@ -1,8 +1,8 @@
 // @ts-check
 // "Refine results": keep some results, put them in order, and show only the first few. Optional.
 // The config calls this `transform`; the editor describes it in plain sentences.
-import { h } from '../../core/dom.js';
-import { names } from '../../core/registry.js';
+import { h } from '../../dom.js';
+import { names } from '../../registry.js';
 import { directionLabels, distinctSample, fieldChoices, matchChoice, opLabel, refineChoices } from '../fields.js';
 import { refinePlaceholders } from '../hints.js';
 import { addFilter, removeFilter, setLimit, setSort, toValue, updateFilter } from '../model.js';

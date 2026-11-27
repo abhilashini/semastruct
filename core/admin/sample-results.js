@@ -1,8 +1,8 @@
 // @ts-check
 // What the preview shows before anyone searches: the provider's saved sample (or, for a matrix, the
 // matrix run with default answers), with the app's own transform applied. Never calls an API. DOM-free.
-import { buildMatrix } from '../core/matrix.js';
-import { applyTransform } from '../core/transform.js';
+import { buildMatrix } from '../matrix.js';
+import { applyTransform } from '../transform.js';
 import { sampleAnswers } from './sample.js';
 
 /**

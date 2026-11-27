@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import '../core/builtins.js';
 import { providerParams } from '../api/_providers/index.js';
-import { blankConfig, setIn } from '../admin/model.js';
+import { blankConfig, setIn } from '../core/admin/model.js';
 import { GenerateError, generateApp } from '../scripts/lib/generate.js';
 import { readManifest, upsertApp } from '../scripts/lib/manifest.js';
 import { validateApps } from '../scripts/validate-config.js';

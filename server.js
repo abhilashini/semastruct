@@ -8,7 +8,7 @@ import { handleDev } from './scripts/lib/dev-endpoint.js';
 import { isMain } from './scripts/lib/is-main.js';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
-const PUBLIC_DIRS = ['core', 'apps', 'admin'];
+const PUBLIC_DIRS = ['core', 'apps'];
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -66,6 +66,11 @@ export function createServer({ appsDir = join(ROOT, 'apps'), dev = !process.env.
   return http.createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
     if (pathname.startsWith('/__dev/')) return dev ? handleDev(req, res, { appsDir }) : send(res, 404, 'Not found');
+    if (pathname === '/admin' || pathname === '/admin/') { // the admin moved under core/; keep old bookmarks working
+      res.statusCode = 302;
+      res.setHeader('location', '/core/admin/');
+      return res.end();
+    }
     if (pathname.startsWith('/api/')) return serveApi(pathname.slice(5), req, res);
     return serveStatic(pathname, res);
   });

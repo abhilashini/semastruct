@@ -1,8 +1,8 @@
 // @ts-check
 // The Connect step's API half: one box per API param (required first, either-or groups, optional in a drawer),
 // and answer chips that fill them. A param the provider requires is flagged until it is connected.
-import { h } from '../../core/dom.js';
-import { isBound } from '../../core/validate.js';
+import { h } from '../../dom.js';
+import { isBound } from '../../validate.js';
 import { bindingOf, questionsOf } from '../bindings.js';
 import { questionFromParam } from '../maps.js';
 import { addQuestion, setIn, toValue, uniqueId } from '../model.js';

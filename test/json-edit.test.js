@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import '../core/builtins.js';
 import { providerParams } from '../api/_providers/index.js';
 import { validateConfig } from '../core/validate.js';
-import { applyConfigText, applyTransformText, notDrawable, parseJson, toText } from '../admin/json-edit.js';
-import { blankConfig, setIn, updateQuestion, setProvider, addFilter } from '../admin/model.js';
+import { applyConfigText, applyTransformText, notDrawable, parseJson, toText } from '../core/admin/json-edit.js';
+import { blankConfig, setIn, updateQuestion, setProvider, addFilter } from '../core/admin/model.js';
 
 const workout = JSON.parse(readFileSync(new URL('../apps/workout/config.json', import.meta.url), 'utf8'));
 

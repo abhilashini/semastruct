@@ -22,7 +22,7 @@ try {
 
   // count every call to the proxy, and answer them with a fixed live result so nothing real is searched
   await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__proxy = []; const f = window.fetch; window.fetch = (u, ...r) => { if (String(u).startsWith('/api/proxy')) { window.__proxy.push(String(u)); return Promise.resolve(new Response(JSON.stringify({ items: [{ name: 'Live Result Cafe', distance_m: 42, osm: 'node/1', snippet: { title: 'Live video' } }], meta: {} }), { status: 200 })); } return f(u, ...r); };` });
-  await go(`http://localhost:${port}/admin/`);
+  await go(`http://localhost:${port}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
 
   console.log('the starter app (YouTube)');

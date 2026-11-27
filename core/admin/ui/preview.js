@@ -1,8 +1,8 @@
 // @ts-check
 // Live validation and the preview. After each edit (debounced) the app is validated; a valid app
 // is mounted with the real core, an invalid one shows its problems instead.
-import { h } from '../../core/dom.js';
-import { mount } from '../../core/boot.js';
+import { h } from '../../dom.js';
+import { mount } from '../../boot.js';
 import { checkApp } from '../bundle.js';
 import { appKey, describeIssues } from '../live.js';
 import { sampleResults } from '../sample-results.js';

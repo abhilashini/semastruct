@@ -3,7 +3,7 @@
 // and the dev-only admin endpoint.
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
-import { checkApp } from '../../admin/bundle.js';
+import { checkApp } from '../../core/admin/bundle.js';
 import '../../core/builtins.js'; // validation needs the built-in question types and layouts registered
 import { upsertApp } from './manifest.js';
 

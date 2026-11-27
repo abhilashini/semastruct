@@ -1,10 +1,10 @@
 // @ts-check
 // Admin page glue: wires the state, the store, and the UI sections together.
-import '../core/builtins.js';
-import { h } from '../core/dom.js';
+import '../builtins.js';
+import { h } from '../dom.js';
 import { MAX_BYTES, makeBundle, parseBundle } from './bundle.js';
 import { download } from './download.js';
-import { providerNames } from '../core/validate.js';
+import { providerNames } from '../validate.js';
 import { blankConfig, duplicateConfig } from './model.js';
 import { loadRepoApp, loadRepoApps } from './repo.js';
 import { createState } from './state.js';

@@ -15,7 +15,7 @@ try {
   const resize = async (width, height) => { await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 }); await sleep(250); };
   const rect = (sel) => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); const r = e.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left), bottom: Math.round(r.bottom), right: Math.round(r.right), width: Math.round(r.width), visible: getComputedStyle(e).display !== 'none' && r.width > 0 }; })()`);
   const visible = async (...sels) => Promise.all(sels.map(async (s) => (await rect(s)).visible));
-  await go(`http://localhost:${port}/admin/`);
+  await go(`http://localhost:${port}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
 
   console.log('wide screen (1440 x 800)');

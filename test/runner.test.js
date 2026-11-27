@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../core/builtins.js';
 import { providerParams } from '../api/_providers/index.js';
-import { openSaved } from '../admin/runner.js';
-import { createStore } from '../admin/store.js';
-import { blankConfig, setIn } from '../admin/model.js';
+import { openSaved } from '../core/admin/runner.js';
+import { createStore } from '../core/admin/store.js';
+import { blankConfig, setIn } from '../core/admin/model.js';
 
 const providers = providerParams();
 function storage() {

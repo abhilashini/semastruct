@@ -15,7 +15,7 @@ try {
   const click = (sel) => ev(`document.querySelector(${JSON.stringify(sel)}).click()`);
   const config = () => ev(`JSON.parse([...document.querySelectorAll('#json-panel textarea')].find(a => a.id && document.querySelector('label[for=' + a.id + ']').textContent === 'Whole config (JSON)').value)`);
   const choose = (label, value) => ev(`(() => { const l = [...document.querySelectorAll(${JSON.stringify(label === 'Title' ? '[data-section=results] label' : '#editor label')})].find(l => l.textContent === ${JSON.stringify(label)}); const s = document.getElementById(l.htmlFor); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-  await go(`http://localhost:${port}/admin/`);
+  await go(`http://localhost:${port}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
   console.log('the steps');
   check('five steps, in order', await ev(`[...document.querySelectorAll('.stepper .step')].map(b => b.dataset.stepId)`), ['source', 'connect', 'results', 'look', 'publish']);
@@ -40,7 +40,7 @@ try {
   console.log('show all, and remembering it');
   await click('.stepper .mini');
   check('Show all shows every section and hides Back/Next', [(await shown()).length, await ev('document.querySelector(".step-footer").hidden')], [9, true]);
-  await go(`http://localhost:${port}/admin/`);
+  await go(`http://localhost:${port}/core/admin/`);
   await waitFor('document.querySelector("#preview form") || document.querySelector("#preview")');
   check('the choice is remembered after a reload', (await shown()).length, 9);
   await click('.stepper .mini');

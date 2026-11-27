@@ -4,7 +4,7 @@ import '../core/builtins.js';
 import { get, names } from '../core/registry.js';
 import { validateConfig } from '../core/validate.js';
 import { providerParams } from '../api/_providers/index.js';
-import { addQuestion, blankConfig } from '../admin/model.js';
+import { addQuestion, blankConfig } from '../core/admin/model.js';
 
 test('every built-in question type describes its editor', () => {
   assert.deepEqual(names('question').sort(), ['multi', 'single', 'slider', 'text']);

@@ -2,7 +2,7 @@
 // "Edit as JSON": the whole config, and the transform on its own. Valid JSON is applied as you type.
 // Broken JSON shows its message and changes nothing. A box is only rewritten from the form while you
 // are not typing in it, so the cursor never jumps.
-import { h } from '../../core/dom.js';
+import { h } from '../../dom.js';
 import { applyConfigText, applyTransformText, toText } from '../json-edit.js';
 import { textField } from './field.js';
 

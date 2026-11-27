@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupParams, paramHint, paramPlaceholder, refinePlaceholders, resultPlaceholders, templateExample } from '../admin/hints.js';
-import { describeCalls } from '../admin/live-call.js';
-import { callLine } from '../admin/call.js';
+import { groupParams, paramHint, paramPlaceholder, refinePlaceholders, resultPlaceholders, templateExample } from '../core/admin/hints.js';
+import { describeCalls } from '../core/admin/live-call.js';
+import { callLine } from '../core/admin/call.js';
 import { providerInfo } from '../api/_providers/index.js';
 import { fill, get } from '../core/template.js';
-import { blankConfig } from '../admin/model.js';
+import { blankConfig } from '../core/admin/model.js';
 
 const info = JSON.parse(JSON.stringify(providerInfo({ YT_DATA_KW: 'x' })));
 const adventure = () => ({

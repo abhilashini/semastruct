@@ -1,7 +1,7 @@
 // @ts-check
 // The Questions section: add, remove, reorder, and edit questions. Fields come from each type's `editor`.
-import { h } from '../../core/dom.js';
-import { get, names } from '../../core/registry.js';
+import { h } from '../../dom.js';
+import { get, names } from '../../registry.js';
 import { paramHint } from '../hints.js';
 import { bindingOf } from '../bindings.js';
 import { checkMapsTo, choicesFor, paramsByQuestion, usedValues } from '../maps.js';

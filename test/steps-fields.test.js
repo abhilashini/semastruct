@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, STEP_OF_SECTION, neighbour, problemsByStep, stepOfPath } from '../admin/steps.js';
-import { directionLabels, distinctSample, fieldChoices, matchChoice, opLabel, refineChoices, sampleOf, slotChoices } from '../admin/fields.js';
+import { STEPS, STEP_OF_SECTION, neighbour, problemsByStep, stepOfPath } from '../core/admin/steps.js';
+import { directionLabels, distinctSample, fieldChoices, matchChoice, opLabel, refineChoices, sampleOf, slotChoices } from '../core/admin/fields.js';
 import { providerInfo } from '../api/_providers/index.js';
-import { blankConfig } from '../admin/model.js';
+import { blankConfig } from '../core/admin/model.js';
 import { validateConfig, providerNames } from '../core/validate.js';
 import { providerSchema } from '../api/_providers/index.js';
 

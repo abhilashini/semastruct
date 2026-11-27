@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../core/builtins.js';
-import { rank } from '../admin/search.js';
-import { checkMapsTo, choicesFor, paramsByQuestion, questionFromParam, usedValues } from '../admin/maps.js';
-import { blankConfig, addQuestion, uniqueId } from '../admin/model.js';
+import { rank } from '../core/admin/search.js';
+import { checkMapsTo, choicesFor, paramsByQuestion, questionFromParam, usedValues } from '../core/admin/maps.js';
+import { blankConfig, addQuestion, uniqueId } from '../core/admin/model.js';
 import { providerInfo } from '../api/_providers/index.js';
 import { validateConfig, providerNames } from '../core/validate.js';
 import { providerSchema } from '../api/_providers/index.js';

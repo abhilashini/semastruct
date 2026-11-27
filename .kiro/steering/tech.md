@@ -3,7 +3,7 @@
 ## Stack
 - Plain ES modules with JSDoc types and `// @ts-check`. No TypeScript, no bundler, no build step.
 - No runtime dependencies unless clearly justified. Node >= 22.9.
-- Browser code lives in `core/`, `apps/`, `admin/`. Server code lives in `api/` as plain `(req, res)` Node handlers that run on Vercel and on `server.js`.
+- Browser code lives in `core/`, `apps/`. Server code lives in `api/` as plain `(req, res)` Node handlers that run on Vercel and on `server.js`.
 
 ## Run and test
 - `npm run dev` serves on http://localhost:3000. `npm test` runs `node:test`. Tests live in `test/`.

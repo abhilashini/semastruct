@@ -2,8 +2,8 @@
 // The live call: the API request(s) an app would make, filled with example answers. DOM-free.
 // It is the kit's own description of its calls (checked against the real requests by a test), so
 // what the author sees is what the provider sends.
-import { buildParams } from '../core/run.js';
-import { isBound } from '../core/validate.js';
+import { buildParams } from '../run.js';
+import { isBound } from '../validate.js';
 import { renderCall } from './call.js';
 import { sampleAnswers } from './sample.js';
 

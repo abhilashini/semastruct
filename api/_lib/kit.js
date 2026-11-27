@@ -2,7 +2,7 @@
 // A provider is also a "kit": it describes its own API so the admin can guide the author.
 // defineProvider() checks the description when the module loads, so a broken kit fails at once,
 // and it derives allowedParams and help from the params so nothing is written twice.
-import { placeholders } from '../../admin/call.js';
+import { placeholders } from '../../core/admin/call.js';
 
 const NAME = /^[A-Za-z][A-Za-z0-9_]*$/;
 const TYPES = ['text', 'number', 'enum'];

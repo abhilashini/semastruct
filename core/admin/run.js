@@ -1,8 +1,8 @@
 // @ts-check
 // Runner page: launch an app saved in this browser's localStorage, no folder needed.
-import '../core/builtins.js';
-import { mount } from '../core/boot.js';
-import { h } from '../core/dom.js';
+import '../builtins.js';
+import { mount } from '../boot.js';
+import { h } from '../dom.js';
 import { makeBundle } from './bundle.js';
 import { download } from './download.js';
 import { openSaved } from './runner.js';

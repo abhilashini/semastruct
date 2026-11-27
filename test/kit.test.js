@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { callLine, placeholders, renderCall } from '../admin/call.js';
+import { callLine, placeholders, renderCall } from '../core/admin/call.js';
 import { defineProvider, kitProblems } from '../api/_lib/kit.js';
 import { providerParams, providers } from '../api/_providers/index.js';
 import { fixtureFetch } from '../scripts/lib/fixture-fetch.js';

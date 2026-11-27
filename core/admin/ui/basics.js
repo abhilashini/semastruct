@@ -1,6 +1,6 @@
 // @ts-check
 // The Basics section: id, title, description.
-import { h } from '../../core/dom.js';
+import { h } from '../../dom.js';
 import { setIn } from '../model.js';
 import { textField } from './field.js';
 

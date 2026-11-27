@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import '../core/builtins.js';
 import { validateConfig } from '../core/validate.js';
 import { providerParams } from '../api/_providers/index.js';
-import { addQuestion, blankConfig, moveQuestion, removeQuestion, renameQuestion, setIn, setProvider, uniqueId, updateQuestion, useMatrix } from '../admin/model.js';
+import { addQuestion, blankConfig, moveQuestion, removeQuestion, renameQuestion, setIn, setProvider, uniqueId, updateQuestion, useMatrix } from '../core/admin/model.js';
 
 const issues = (c) => validateConfig(c, { providers: providerParams() });
 const ids = (c) => c.questions.map((q) => q.id);
@@ -87,7 +87,7 @@ test('setIn sets nested values, removes empty ones, and refuses prototype keys',
 });
 
 test('duplicateConfig picks a free id and marks the title', async () => {
-  const { duplicateConfig } = await import('../admin/model.js');
+  const { duplicateConfig } = await import('../core/admin/model.js');
   const c = { ...blankConfig(), id: 'workout', title: 'Workout picker' };
   const copy = duplicateConfig(c, ['workout']);
   assert.equal(copy.id, 'workout-copy');
@@ -99,7 +99,7 @@ test('duplicateConfig picks a free id and marks the title', async () => {
 });
 
 test('transform helpers build rules and drop the transform when empty', async () => {
-  const m = await import('../admin/model.js');
+  const m = await import('../core/admin/model.js');
   let c = blankConfig();
   assert.equal('transform' in c, false);
   c = m.addFilter(c);
@@ -116,7 +116,7 @@ test('transform helpers build rules and drop the transform when empty', async ()
 });
 
 test('transform helpers never mutate their input', async () => {
-  const m = await import('../admin/model.js');
+  const m = await import('../core/admin/model.js');
   const c = m.setLimit(m.addFilter(blankConfig()), 2);
   const frozen = structuredClone(c);
   m.updateFilter(c, 0, { path: 'x' });
@@ -127,7 +127,7 @@ test('transform helpers never mutate their input', async () => {
 });
 
 test('toValue turns numeric text into numbers and leaves templates alone', async () => {
-  const { toValue } = await import('../admin/model.js');
+  const { toValue } = await import('../core/admin/model.js');
   assert.deepEqual(['12', '-3', '1.5', ' 7 ', '{{a}}', '1e3', '', 'abc1'].map(toValue), [12, -3, 1.5, 7, '{{a}}', '1e3', '', 'abc1']);
 });
 

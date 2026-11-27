@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bindingOf, danglingQuestions, questionUsage, questionsOf, readBindings, valueOf, writeBinding, writeBindings } from '../admin/bindings.js';
-import { renameQuestion, addQuestion, blankConfig } from '../admin/model.js';
+import { bindingOf, danglingQuestions, questionUsage, questionsOf, readBindings, valueOf, writeBinding, writeBindings } from '../core/admin/bindings.js';
+import { renameQuestion, addQuestion, blankConfig } from '../core/admin/model.js';
 import { providers } from '../api/_providers/index.js';
 
 // ---------- a small seeded generator, so a failure can be replayed (no dependency) ----------

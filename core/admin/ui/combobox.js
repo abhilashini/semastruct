@@ -1,7 +1,7 @@
 // @ts-check
 // A searchable dropdown for a long list of values: type to filter, arrow keys and Enter to choose.
 // Values already used elsewhere are shown but cannot be chosen. A list that allows custom values also takes typed text.
-import { h } from '../../core/dom.js';
+import { h } from '../../dom.js';
 import { rank } from '../search.js';
 let counter = 0;
 /**

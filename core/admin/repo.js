@@ -4,7 +4,7 @@
 
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 
-export { loadApps as loadRepoApps } from '../core/manifest.js';
+export { loadApps as loadRepoApps } from '../manifest.js';
 
 /**
  * @param {typeof fetch} fetchFn

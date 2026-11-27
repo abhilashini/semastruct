@@ -17,7 +17,7 @@ try {
   const typeInto = (sel, text) => ev(`(() => { const i = document.querySelector(${JSON.stringify(sel)}); i.focus(); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   const key = (sel, k) => ev(`document.querySelector(${JSON.stringify(sel)}).dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(k)}, bubbles: true }))`);
   const options = () => ev(`[...document.querySelectorAll('.combo-list:not([hidden]) .combo-opt')].map(o => o.querySelector('span').textContent + (o.getAttribute('aria-disabled') === 'true' ? ' (used)' : ''))`);
-  await go(`http://localhost:${port}/admin/`);
+  await go(`http://localhost:${port}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
   await choose('[data-section=source]', 'Provider', 'places');
   await sleep(300);

@@ -24,13 +24,13 @@ try {
   const field = (label) => ev(`(() => { const l = [...document.querySelectorAll('[data-section=basics] label')].find(l => l.textContent === ${JSON.stringify(label)}); return document.getElementById(l.htmlFor).value; })()`);
   const typeTitle = (v) => ev(`(() => { const l = [...document.querySelectorAll('[data-section=basics] label')].find(l => l.textContent === 'Title'); const i = document.getElementById(l.htmlFor); i.value = ${JSON.stringify(v)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   const toolbar = (label) => ev(`[...document.querySelectorAll('#toolbar button')].find(b => b.textContent === ${JSON.stringify(label)}).click()`);
-  await go(`http://localhost:${port}/admin/`);
+  await go(`http://localhost:${port}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
 
   console.log('built-in apps');
   check('every built-in app is a tile', (await tiles()).sort(), ['Micro Adventure Planner', 'Workout picker', 'Workout picker (Admin UI version)']);
   check('there are no "Open" or "Open copy" buttons any more', await ev('[...document.querySelectorAll("#library button")].some(b => /^Open/.test(b.textContent))'), false);
-  check('a built-in tile has a Run link and no menu', await ev(`(() => { const r = ${tile('Workout picker')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab')]; })()`), ['../apps/workout/', false]);
+  check('a built-in tile has a Run link and no menu', await ev(`(() => { const r = ${tile('Workout picker')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab')]; })()`), ['../../apps/workout/', false]);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`);
   await waitFor('document.querySelector("[data-section=basics] input").value === "Workout picker"');
   check('clicking the tile opens an editable copy', [await field('Title'), (await status()).includes('editable copy') || (await status()).includes('copy')], ['Workout picker', true]);

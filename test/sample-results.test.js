@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../core/builtins.js';
-import { sampleResults } from '../admin/sample-results.js';
+import { sampleResults } from '../core/admin/sample-results.js';
 import { providerInfo } from '../api/_providers/index.js';
-import { blankConfig } from '../admin/model.js';
+import { blankConfig } from '../core/admin/model.js';
 
 const info = JSON.parse(JSON.stringify(providerInfo({})));
 const youtube = () => blankConfig();

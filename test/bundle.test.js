@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import '../core/builtins.js';
 import { providerParams } from '../api/_providers/index.js';
-import { MAX_BYTES, makeBundle, parseBundle } from '../admin/bundle.js';
-import { blankConfig, setIn } from '../admin/model.js';
+import { MAX_BYTES, makeBundle, parseBundle } from '../core/admin/bundle.js';
+import { blankConfig, setIn } from '../core/admin/model.js';
 
 const providers = providerParams();
 const opts = { providers };

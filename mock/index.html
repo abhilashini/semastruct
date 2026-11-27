@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>semastruct admin: mock (throwaway, not wired)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#272822;color:#f8f8f2;display:grid;grid-template-columns:minmax(600px,1.3fr) minmax(380px,1fr);height:100vh}
+h1,h2,h3{margin:0}.pane{overflow:auto;padding:28px 40px}.admin>div,.admin>h2,.admin>p,.admin>label,.admin>input,.admin>select,.admin>textarea{max-width:900px}.admin{border-right:1px solid #4a4b3f}
+.rail{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}.rail button{border:1px solid #5c5d4d;background:#34352d;color:inherit;border-radius:99px;padding:5px 12px;cursor:pointer;font:inherit;font-size:13px}
+.rail button.on{border-color:#ae81ff;box-shadow:inset 0 0 0 1px #ae81ff}.rail button.done::after{content:" ✓";color:#a6e22e}
+h2{font-size:22px;margin-bottom:4px}.sub{color:#b8b8a0;margin:0 0 16px}
+label.q{display:block;font-weight:600;margin:16px 0 6px}input[type=text],select,textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid #5c5d4d;background:#34352d;color:inherit;font:inherit}
+textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
+.hint{color:#b8b8a0;font-size:13px;margin:4px 0 0}.note{border-left:3px solid #ae81ff;padding:8px 12px;background:#34352d;border-radius:0 10px 10px 0;margin:12px 0;font-size:13px;color:#e6e6d8}
+.row{border:1px solid #4a4b3f;border-radius:14px;padding:12px 14px;margin:10px 0;background:#2f302a}.row.req{border-color:#8a63d2}
+.row .top{display:flex;justify-content:space-between;gap:10px;align-items:start}.row b{font-size:15px}.tag{font-size:11px;padding:1px 8px;border-radius:99px;background:#8a63d2;color:#fff;margin-left:6px}
+.seg{display:inline-flex;border:1px solid #5c5d4d;border-radius:10px;overflow:hidden}.seg button{background:none;border:0;color:inherit;padding:5px 10px;cursor:pointer;font:inherit;font-size:13px}.seg button.on{background:#ae81ff;color:#272822;font-weight:700}
+.sub-form{margin-top:10px;padding-top:10px;border-top:1px dashed #5c5d4d;display:grid;gap:10px}.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #5c5d4d;border-radius:99px;padding:3px 10px;font-size:13px;cursor:pointer;background:#34352d;color:inherit}.chip.on{background:#4b3a78;border-color:#a6e22e}.chip.on::before{content:'✓ ';color:#a6e22e}
+.nav{display:flex;justify-content:space-between;margin-top:22px}.btn{background:#ae81ff;color:#fff;border:0;border-radius:10px;padding:9px 18px;font:inherit;cursor:pointer}.btn.ghost{background:none;border:1px solid #5c5d4d;color:inherit}
+.slots{display:grid;gap:8px}.slot{display:flex;gap:10px;align-items:center}.slot span{width:80px;color:#b8b8a0;font-size:13px}.slot select{flex:1}
+.dim{margin:14px 0}.dim h3{font-size:14px;margin-bottom:6px}.opts{display:flex;flex-wrap:wrap;gap:6px}.opts button{border:1px solid #5c5d4d;background:#34352d;color:inherit;border-radius:10px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}.opts button.on{border-color:#a6e22e;background:#a6e22e;color:#272822;font-weight:700}.opts button.on::before{content:'✓ '}
+.sw{width:26px;height:26px;border-radius:50%;padding:0!important;border:2px solid transparent!important}.sw.on{border-color:#fff!important}
+.fine{font-size:12px;color:#b0b09a}code{background:#3e3d32;padding:1px 6px;border-radius:6px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #4a4b3f;padding:6px;text-align:left}td.gap{color:#ff7a8a}
+.pill{font:600 15px ui-monospace,Menlo,monospace;background:#4b3a78;border:1px solid #8a63d2;border-radius:8px;padding:2px 10px}
+.apihead{display:flex;justify-content:space-between;font-size:12px;color:#b0b09a;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 -4px}
+.becomes{font-size:13px;color:#c9a8ff;margin-top:6px}
+.cardmock{border:1px solid #5c5d4d;border-radius:14px;padding:14px;background:#2f302a;display:grid;gap:8px}
+.slotbox{border:1.5px dashed #8a63d2;border-radius:10px;padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}.slotbox.on{background:#4b3a78;border-style:solid}.slotbox b{font-size:12px;color:#b8b8a0;text-transform:uppercase;letter-spacing:.05em}.slotbox.armed{box-shadow:0 0 0 3px #ae81ff55}
+.vals{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.val{border:1px solid #5c5d4d;background:#34352d;border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;color:inherit;font-family:inherit;text-align:left}.val small{display:block;color:#b0b09a;font-size:11px}.val:hover{border-color:#ae81ff}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.preset{border:1px solid #5c5d4d;border-radius:14px;background:#2f302a;color:inherit;padding:12px;text-align:left;cursor:pointer;font:inherit}.preset.on{border:2px solid #a6e22e;background:#4b3a78;padding:11px}.preset.on b::after{content:' ✓ chosen';color:#a6e22e;font-weight:600;font-size:12px}.preset b{display:block}.preset span{font-size:12px;color:#b8b8a0}
+details.fine>summary{cursor:pointer;color:#c9a8ff;margin:14px 0 4px}
+.understood{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:.9em;color:var(--muted)}.understood .opt{padding:2px 12px;font-size:.9em}.because{font-size:.8em;color:var(--muted);margin-top:4px}.share{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;padding:0;margin-top:12px;text-decoration:underline}
+/* ---------- the visitor app (what the admin is designing) ---------- */
+.stage{background:#1e1f1c;display:flex;flex-direction:column;align-items:center}.stage .cap{color:#a0a08a;font-size:12px;margin:0 0 8px;align-self:flex-start}
+.frame{width:100%;max-width:640px;border-radius:14px;overflow:hidden;border:1px solid #5c5d4d}
+.app{--accent:#8b7bff;--bg:#fff;--fg:#14141c;--muted:#6b6b80;--line:#e3e3ec;--radius:10px;--gap:16px;--font:system-ui,sans-serif;--shadow:none;--bw:1px;--card:#fff;
+ background:var(--bg);color:var(--fg);font-family:var(--font);padding:calc(var(--gap)*1.5);min-height:520px}
+.app h1{font-size:26px;margin:0 0 4px}.app .promise{color:var(--muted);margin:0 0 var(--gap)}
+.app .qbox{margin:var(--gap) 0;padding:var(--gap);border-radius:var(--radius)}
+.app .qlabel{font-weight:600;margin-bottom:8px}
+.app .opt{border:var(--bw) solid var(--line);border-radius:var(--radius);padding:8px 14px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.app .opt.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card))}
+.app input[type=text]{width:100%;padding:9px 12px;border-radius:var(--radius);border:var(--bw) solid var(--line);background:var(--card);color:inherit;font:inherit}
+.app .go{background:var(--accent);color:#fff;border:var(--bw) solid var(--accent);border-radius:var(--radius);padding:10px 20px;font:inherit;cursor:pointer;margin-top:var(--gap)}
+.app .res{margin-top:calc(var(--gap)*1.5)}.app .res h3{margin:0 0 10px}
+.app .item{padding:var(--gap);border-radius:var(--radius);background:var(--card);border:var(--bw) solid var(--line);box-shadow:var(--shadow)}
+.app .item small{color:var(--muted);display:block}.app .item a{color:var(--accent)}
+/* field styles */
+.f-classic .opts-a{display:grid;gap:6px}.f-classic .opt{text-align:left;border-radius:6px;border-color:transparent;background:none;padding:4px 0}.f-classic .opt::before{content:"○ "}.f-classic .opt.on::before{content:"● ";color:var(--accent)}.f-classic .opt.on{background:none}
+.f-tiles .opts-a{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}.f-tiles .opt{padding:18px 10px;text-align:center;font-weight:600}
+.f-chat .qlabel{background:color-mix(in srgb,var(--accent) 14%,var(--card));padding:10px 14px;border-radius:18px 18px 18px 4px;display:inline-block;max-width:85%}.f-chat .opts-a{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px}.f-chat .opt{border-radius:99px}
+.f-compact .opts-a{display:inline-flex;border:var(--bw) solid var(--line);border-radius:var(--radius);overflow:hidden}.f-compact .opt{border:0;border-radius:0;border-right:var(--bw) solid var(--line)}
+/* density, surface */
+.d-spacious{--gap:24px}.d-balanced{--gap:16px}.d-dense{--gap:8px}
+.s-flat .qbox{background:none}.s-card .qbox{background:var(--card);border:var(--bw) solid var(--line)}.s-elevated .qbox{background:var(--card);--shadow:0 6px 20px rgba(0,0,0,.14);box-shadow:var(--shadow)}.s-bordered .qbox{border:2px solid var(--fg)}.s-bleed{padding-left:0;padding-right:0}.s-bleed .qbox{border-radius:0;background:color-mix(in srgb,var(--accent) 7%,var(--bg))}.s-bleed h1,.s-bleed .promise,.s-bleed .res{padding:0 24px}
+/* visual languages */
+.l-minimal{}.l-playful{--bg:#fff6e8;--radius:22px;--font:"Trebuchet MS",system-ui,sans-serif;--line:#f0d9b5}.l-playful h1{font-size:32px}
+.l-editorial{--bg:#faf7f2;--radius:0;--font:Georgia,serif;--line:#d8d2c6;--muted:#7a7468}.l-editorial h1{font-size:38px;letter-spacing:-.5px}
+.l-technical{--bg:#0d1117;--card:#161b22;--fg:#c9d1d9;--muted:#8b949e;--line:#30363d;--radius:3px;--font:ui-monospace,Menlo,monospace}
+.l-brutal{--bg:#ffe94d;--card:#fff;--fg:#000;--line:#000;--radius:0;--bw:3px;--shadow:5px 5px 0 #000;--muted:#222;--font:"Arial Black",Impact,sans-serif}.l-brutal .item,.l-brutal .opt{box-shadow:3px 3px 0 #000}
+.l-soft{--bg:#f1f4f9;--radius:14px;--line:#dde3ee}
+/* results layouts */
+.r-list .items{display:grid;gap:8px}.r-grid .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.r-hl .item:first-child{font-size:1.25em;padding:calc(var(--gap)*1.6);border-color:var(--accent)}.r-hl .item:not(:first-child){opacity:.75}.r-hl .items{display:grid;gap:8px}
+.r-time .items{border-left:3px solid var(--accent);margin-left:8px;padding-left:20px;display:grid;gap:14px}.r-time .item{position:relative}.r-time .item::before{content:"";position:absolute;left:-30px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--accent)}
+.dots{display:flex;gap:6px;margin-bottom:10px}.dots i{width:28px;height:4px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--accent)}
+</style></head><body>
+<section class="pane admin" id="admin"></section>
+<section class="pane stage" id="stage"></section>
+<script>
+const SOURCES={
+ places:{name:"Places nearby (OpenStreetMap)",ready:true,fields:[
+  {n:"city",req:1,help:"The city to search around.",type:"text"},
+  {n:"tag",req:1,help:"What kind of place to look for.",type:"pick",values:["Park","Garden","Cafe","Restaurant","Ice cream","Library","Museum","Art gallery","Viewpoint","Monument"]},
+  {n:"radius_m",req:0,help:"How far to search, in metres (200 to 20,000).",type:"num"}]},
+ youtube:{name:"YouTube videos",ready:true,fields:[
+  {n:"q",req:1,help:"What to search for.",type:"text"},
+  {n:"maxResults",req:0,help:"How many videos to fetch (1 to 12).",type:"num"}]},
+ weather:{name:"Weather forecast (OpenWeather)",ready:true,fields:[
+  {n:"q",req:0,help:"A city name. Give this, or latitude and longitude.",type:"text"},
+  {n:"units",req:0,help:"Metric or imperial.",type:"pick",values:["metric","imperial"]}]},
+ matrix:{name:"My own notes (a matrix file)",ready:true,fields:[]}};
+const S={step:0,name:"Micro Adventure Planner",promise:"Tell us your mood and your time. We find the nearest place.",src:"places",
+ mode:{},extra:[],look:{lang:"minimal",field:"tiles",dens:"balanced",surf:"card",prog:"all",res:"list",accent:"#2fa36b"},pick:{vibe:0,time:0},city:"Bengaluru",page:0,shown:false,slots:{head:'name',small:'distance_m',link:'osm',pic:''},armed:null,preset:'guide',noteMood:'Anxious'};
+const L={lang:[["minimal","Minimal"],["playful","Playful"],["editorial","Editorial"],["technical","Technical"],["brutal","Neo-brutalist"],["soft","Soft utility"]],
+ field:[["classic","Classic fields"],["tiles","Tiles"],["chat","Chat bubbles"],["compact","Compact rows"]],
+ dens:[["spacious","Spacious"],["balanced","Balanced"],["dense","Dense"]],
+ surf:[["flat","Flat"],["card","Card-based"],["elevated","Elevated"],["bordered","Bordered"],["bleed","Full-bleed"]],
+ prog:[["all","All at once"],["one","One question"]],res:[["list","List"],["grid","Grid"],["hl","Highlight"],["time","Timeline"]]};
+const VALS=[["name","Name","Cubbon Park"],["distance_m","Distance in metres","743"],["kind","Type","leisure=park"],["osm","Map reference","way/22895320"],["lat","Latitude","12.9741"]];
+const ITEMS=[{name:"Cubbon Park",distance_m:743,kind:"leisure=park",osm:"way/22895320"},{name:"Lalbagh Garden",distance_m:1200,kind:"leisure=garden",osm:"way/1"},{name:"Bird and Rabbit park",distance_m:1900,kind:"leisure=park",osm:"node/2"}];
+function arm(k){S.armed=S.armed===k?null:k;draw()}
+function give(f){if(S.armed){S.slots[S.armed]=f;S.armed=null}draw()}
+function unset(k){S.slots[k]='';draw()}
+const PRESETS=[["guide","Field guide","Serif, calm, one list",{lang:"editorial",field:"classic",dens:"spacious",surf:"flat",prog:"all",res:"list"}],
+ ["concierge","Concierge","One question at a time, chat-like",{lang:"soft",field:"chat",dens:"balanced",surf:"card",prog:"one",res:"hl"}],
+ ["tool","Quick tool","Dense, technical, all at once",{lang:"technical",field:"compact",dens:"dense",surf:"bordered",prog:"all",res:"grid"}],
+ ["pocket","Playful pocket","Big tiles, round, friendly",{lang:"playful",field:"tiles",dens:"balanced",surf:"elevated",prog:"one",res:"time"}],
+ ["poster","Poster","Loud and flat",{lang:"brutal",field:"tiles",dens:"balanced",surf:"elevated",prog:"all",res:"list"}]];
+function preset(id){const p=PRESETS.find(x=>x[0]===id);S.preset=id;Object.assign(S.look,p[3]);S.page=0;S.shown=false;draw()}
+const ACC=["#2fa36b","#8b7bff","#e8590c","#1c7ed6","#d6336c","#f59f00"];
+const $=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild};
+const steps=()=>["Idea","Questions",...(S.src==="matrix"?["Your notes"]:[]),"Results","Look","Share"];
+function go(i){S.step=Math.max(0,Math.min(steps().length-1,i));draw()}
+function seg(opts,cur,fn){return `<span class="seg">${opts.map(([v,l])=>`<button class="${cur===v?"on":""}" onclick="${fn}('${v}')">${l}</button>`).join("")}</span>`}
+function setMode(n,v){S.mode[n]=v;draw()}
+function addExtra(n){if(n&&!S.extra.includes(n))S.extra.push(n);draw()}
+function pickChip(k,i){S.pick[k]=i;draw()}
+function look(k,v){S.preset='';S.look[k]=v;S.page=0;S.shown=false;draw()}
+function pageTo(i){S.page=i;draw()}
+function show(){S.shown=true;draw()}
+function admin(){
+ const st=steps()[S.step],src=SOURCES[S.src],rail=steps().map((s,i)=>`<button class="${i===S.step?"on":""} ${i<S.step?"done":""}" onclick="go(${i})">${s}</button>`).join("");
+ let h=`<div class="rail">${rail}</div>`;
+ if(st==="Idea"){h+=`<h2>What's your micro app about?</h2><p class="sub">Say it the way you'd tell a friend.</p>
+  <label class="q">Give it a name</label><input type="text" value="${S.name}" oninput="S.name=this.value;stage()">
+  <label class="q">What does it promise a visitor?</label><input type="text" value="${S.promise}" oninput="S.promise=this.value;stage()">
+  <label class="q">Where will the answers come from?</label>
+  <select onchange="S.src=this.value;S.mode={};S.extra=[];draw()">
+   <optgroup label="Ready to use">${["places","youtube","weather"].map(k=>`<option value="${k}" ${S.src===k?"selected":""}>${SOURCES[k].name}</option>`).join("")}</optgroup>
+   <optgroup label="Your own"><option value="matrix" ${S.src==="matrix"?"selected":""}>${SOURCES.matrix.name}</option></optgroup>
+   <optgroup label="Something new"><option value="new">+ Add a new data source…</option></optgroup></select>
+  <p class="hint">${S.src==="matrix"?"You write the answers yourself. Next you'll add them.":src.name+" is set up. Its key lives on the server, never in your app."}</p>
+  <div class="note"><b>Adding a source that isn't listed?</b> Soon you'll paste an example request and we'll set it up for you. Today it takes one small file copied from an existing source, and it then shows up in this list.</div>`}
+ if(st==="Your notes"){h+=`<h2>What should you say back?</h2><p class="sub">You've asked <b>Mood</b> and <b>Time</b>. Now write what to say for the answers that matter.</p>
+  <div class="seg"><button class="on">Build it here</button><button>Paste JSON</button></div>
+  <div class="row"><b>When</b> <select style="width:auto;display:inline"><option>Mood</option><option>Time</option></select> <b>is</b> <span class="chip on">Anxious</span> <span class="fine">+ and…</span><br><br><b>then show</b><textarea style="min-height:56px;font-family:inherit;font-size:14px">Box breathing: 4 in, 4 hold, 4 out, 4 hold.</textarea><div class="seg" style="margin-top:6px"><button class="on">Text</button><button>Steps</button><button>Tip</button><button>Warning</button></div></div>
+  <button class="btn ghost">+ Another note</button>
+  <div class="note" style="margin-top:14px"><b>Coverage:</b> 6 of 9 answer combinations have a note. <span style="color:#ff9d8a">Missing: Tired + Under 5 min, Tired + 15 min, Restless + 15 min.</span> <a style="color:#8b7bff;cursor:pointer">Add them</a></div>`}
+ if(st==="Questions"){
+  if(S.src==="matrix")h+=`<h2>What will you ask?</h2><p class="sub">Each question's answers are what your notes react to.</p><div class="row"><div class="top"><div><span class="pill">Mood</span></div><span class="seg"><button class="on">Pick one</button><button>Pick several</button></span></div><div class="sub-form"><input type="text" value="How are you feeling?"><span class="fine">Their choices (each becomes something your notes can react to)</span><div class="chips"><span class="chip on">Anxious</span><span class="chip on">Tired</span><span class="chip on">Restless</span><span class="chip">+ add</span></div></div></div><div class="row"><div class="top"><div><span class="pill">Time</span></div><span class="seg"><button class="on">Pick one</button><button>Pick several</button></span></div><div class="sub-form"><input type="text" value="How long have you got?"><div class="chips"><span class="chip on">Under 5 min</span><span class="chip on">15 min</span><span class="chip on">An hour</span><span class="chip">+ add</span></div></div></div><button class="btn ghost">+ Add a question</button>`;
+  else{h+=`<h2>What will you ask your visitors?</h2><p class="sub"><b>${src.name}</b> understands the settings below. Each one is something it needs, or can use. For each, decide: ask the visitor, or settle it yourself.</p><div class="apihead"><span>The API's setting</span><span>Who fills it in?</span></div>`;
+   const rows=src.fields.filter(f=>f.req||S.extra.includes(f.n));
+   h+=rows.map(f=>field(f)).join("");
+   const rest=src.fields.filter(f=>!f.req&&!S.extra.includes(f.n));
+   if(rest.length)h+=`<label class="q">Anything else you'd like to control?</label><select onchange="addExtra(this.value)"><option value="">Add an optional setting…</option>${rest.map(f=>`<option value="${f.n}">${f.n.replace(/_/g," ")}: ${f.help}</option>`).join("")}</select>`}}
+ if(st==="Results"){const sl=S.slots,ar=S.armed;
+  const box=(k,t)=>`<div class="slotbox ${sl[k]?"on":""} ${ar===k?"armed":""}" onclick="arm('${k}')"><div><b>${t}</b><div>${sl[k]?VALS.find(v=>v[0]===sl[k])[2]:'<span class="fine">Nothing. Click, then pick a value below.</span>'}</div></div>${sl[k]?`<span class="chip" onclick="event.stopPropagation();unset('${k}')">remove</span>`:""}</div>`;
+  h+=`<h2>What do people get back?</h2><p class="sub">${ar?"Now click the value that should go in <b>"+{head:"Headline",small:"Small print",link:"Link",pic:"Picture"}[ar]+"</b>.":"Click a spot on the card, then click a real value from the first result."}</p>
+  <div class="cardmock">${box("head","Headline")}${box("small","Small print")}${box("link","Link")}${box("pic","Picture")}</div>
+  <div class="hint" style="margin-top:14px">What ${src.name} gave back for its first result:</div>
+  <div class="vals">${VALS.map(([k,l,v])=>`<button class="val" onclick="give('${k}')"><small>${l}</small>${v}</button>`).join("")}</div>
+  <label class="q">Which results first?</label><select><option>Nearest first</option><option>Name, A to Z</option></select>
+  <label class="q">How many should they see?</label><input type="text" value="8"><p class="hint">Fewer is kinder. 8 is plenty.</p>`}
+ if(st==="Look"){h+=`<h2>What's the voice of this app?</h2><p class="sub">Start from a feel. Fine-tune only if you want to.</p>
+  <div class="presets">${PRESETS.map(([id,n,d])=>`<button class="preset ${S.preset===id?"on":""}" onclick="preset('${id}')"><b>${n}</b><span>${d}</span></button>`).join("")}</div>
+  <details class="fine"><summary>Fine-tune</summary>${dim("How should it sound?","lang")}${dim("How do people answer?","field")}${dim("How much room?","dens")}${dim("What are the questions sitting on?","surf")}${dim("How are they asked?","prog")}${dim("How do the results appear?","res")}</details>
+  <div class="dim"><h3>Accent</h3><div class="opts">${ACC.map(c=>`<button class="sw ${S.look.accent===c?"on":""}" style="background:${c}" onclick="look('accent','${c}')"></button>`).join("")}</div></div>
+  <div class="note"><b>Also on, whatever the style:</b> visitors see <i>what you chose</i> (their answers as tappable chips), <i>why</i> each result was chosen, and a link they can share.</div>`}
+ if(st==="Share"){h+=`<h2>Ready?</h2><p class="sub">Everything checks out.</p><div class="row">✓ Idea · ✓ Questions · ✓ Results · ✓ Look</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Save</button><button class="btn ghost">Export</button><button class="btn ghost">Create the app folder</button></div>
+  <p class="hint" style="margin-top:14px"><a style="color:#8b7bff;cursor:pointer">See the recipe</a>: the whole app is this one small file.</p>`}
+ h+=`<div class="nav"><button class="btn ghost" ${S.step?"":"disabled"} onclick="go(S.step-1)">Back</button>${S.step<steps().length-1?`<button class="btn" onclick="go(S.step+1)">Next</button>`:""}</div>`;
+ return h}
+function field(f){const m=S.mode[f.n]||"ask",q={city:"Which city are you in?",tag:"What kind of outing?",radius_m:"How much time do you have?",q:"What are you looking for?",maxResults:"How many?",units:"Units"}[f.n]||f.n;
+ let h=`<div class="row ${f.req?"req":""}"><div class="top"><div><span class="pill">${f.n}</span>${f.req?'<span class="tag">needed</span>':'<span class="tag" style="background:#444">optional</span>'}<div class="hint">${f.help}</div></div>${seg([["ask","Ask the visitor"],["fixed","I'll decide"]],m,`setMode.bind(null,'${f.n}')`)}</div>`;
+ if(m==="fixed")h+=`<div class="sub-form">${f.type==="pick"?`<select>${f.values.map(v=>`<option>${v}</option>`).join("")}</select>`:`<input type="text" placeholder="${f.type==="num"?"e.g. 2000":"Type the fixed value"}">`}<span class="fine">Every visitor gets this. They won't be asked.</span></div>`;
+ else{h+=`<div class="sub-form"><div class="becomes">→ Visitors will be asked:</div><input type="text" value="${q}"><span class="fine">How should they answer?</span>`;
+  if(f.type==="text")h+=`<div>${seg([["t","They type it"]],"t","")}</div>`;
+  if(f.type==="pick")h+=`<div>${seg([["one","Pick one"],["many","Pick several"]],"one","")}</div><span class="fine">Which choices will you allow? (${f.values.length} to choose from)</span><div class="chips">${f.values.map((v,i)=>`<span class="chip ${i<4?"on":""}">${v}</span>`).join("")}</div>`;
+  if(f.type==="num")h+=`<div>${seg([["s","A slider"],["o","A few choices"]],"s","")}</div><span class="fine">From <code>200</code> to <code>20000</code> metres. Narrow it if you like.</span>`;
+  h+=`</div>`}
+ return h+"</div>"}
+function dim(t,k){return `<div class="dim"><h3>${t}</h3><div class="opts">${L[k].map(([v,l])=>`<button class="${S.look[k]===v?"on":""}" onclick="look('${k}','${v}')">${l}</button>`).join("")}</div></div>`}
+function stage(){
+ const l=S.look,vibes=["Calm","Foodie","Cultural","Scenic"],times=["Under an hour","A few hours","All day"];
+ const opts=(k,list)=>`<div class="opts-a">${list.map((o,i)=>`<button class="opt ${S.pick[k]===i?"on":""}" onclick="pickChip('${k}',${i});">${o}</button>`).join("")}</div>`;
+ const qs=[["city",`<div class="qlabel">Which city are you in?</div><input type="text" value="${S.city}" oninput="S.city=this.value">`],
+  ["vibe",`<div class="qlabel">What kind of outing?</div>${opts("vibe",vibes)}`],["time",`<div class="qlabel">How much time do you have?</div>${opts("time",times)}`]];
+ const show1=l.prog==="one",cur=Math.min(S.page,qs.length-1);
+ const body=(show1?[qs[cur]]:qs).map(([,h])=>`<div class="qbox">${h}</div>`).join("");
+ const dots=show1?`<div class="dots">${qs.map((_,i)=>`<i class="${i<=cur?"on":""}"></i>`).join("")}</div>`:"";
+ const last=!show1||cur===qs.length-1;
+ const act=last?`<button class="go" onclick="show()">Find my outing</button>`:`<button class="go" onclick="pageTo(${cur+1})">Next</button>`;
+ const sl=S.slots,fmt=(it,k)=>{const f=sl[k];if(!f)return"";const v=it[f];return f==="distance_m"?v>=1000?(v/1000)+" km away":v+" m away":f==="osm"?`<a href="#">Open in maps</a>`:String(v)};
+ const items=ITEMS.map(it=>`<div class="item"><b>${fmt(it,"head")}</b>${sl.small?`<small>${fmt(it,"small")}</small>`:""}${sl.link?fmt(it,"link"):""}<div class="because">because you chose ${vibes[S.pick.vibe]}</div></div>`).join("");
+ const res=S.shown||!last?"":"";const resHtml=S.shown?`<div class="res r-${l.res}"><h3>Your ${vibes[S.pick.vibe].toLowerCase()} outing</h3><div class="understood">What you chose: <span class="opt on">${vibes[S.pick.vibe]}</span><span class="opt on">${times[S.pick.time]}</span><span class="opt on">${S.city}</span><span>(tap to change)</span></div><div class="items">${items}</div><button class="share">Copy a link to this result</button></div>`:"";
+ document.getElementById("stage").replaceChildren($(`<div class="cap">What your visitors see (sample data)</div>`),
+  $(`<div class="frame"><div class="app f-${l.field} d-${l.dens} s-${l.surf} l-${l.lang}" style="--accent:${l.accent}"><h1>${S.name}</h1><p class="promise">${S.promise}</p>${dots}${body}${act}${resHtml}</div></div>`));
+}
+function draw(){const a=document.getElementById("admin");a.innerHTML=admin();stage()}
+draw();
+</script></body></html>

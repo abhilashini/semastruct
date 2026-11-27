@@ -1,6 +1,6 @@
 // @ts-check
 // The library panel. Each app is a tile: click it to open it. Run is on the tile; Duplicate and Delete are in its menu.
-import { h } from '../../core/dom.js';
+import { h } from '../../dom.js';
 
 /** Close every open tile menu. Called on any click elsewhere, and on Escape. */
 function closeMenus(/** @type {Element | null} */ except = null) {
@@ -59,7 +59,7 @@ export function renderLibrary({ saved, repo, currentId, onOpen, onOpenRepo, onDu
   const savedTiles = saved.map((a) =>
     tile(a.title, a.id, `run.html?app=${encodeURIComponent(a.id)}`, () => onOpen(a.id), [['Duplicate', () => onDuplicate(a.id)], ['Delete', () => onDelete(a.id), true]], a.id === currentId),
   );
-  const repoTiles = repo.map((a) => tile(a.title, a.id, `../apps/${encodeURIComponent(a.id)}/`, () => onOpenRepo(a.id), [], false, ' as an editable copy'));
+  const repoTiles = repo.map((a) => tile(a.title, a.id, `../../apps/${encodeURIComponent(a.id)}/`, () => onOpenRepo(a.id), [], false, ' as an editable copy'));
 
   return h(
     'section',

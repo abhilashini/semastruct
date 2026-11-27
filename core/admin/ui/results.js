@@ -1,7 +1,7 @@
 // @ts-check
 // The Results section: which part of each result fills each slot of the card.
 // Each slot is a pick from the provider's own result fields, with a real sample value beside each.
-import { h } from '../../core/dom.js';
+import { h } from '../../dom.js';
 import { fieldChoices, matchChoice, sampleOf, slotChoices } from '../fields.js';
 import { setIn } from '../model.js';
 import { textField } from './field.js';

@@ -1,7 +1,7 @@
 // @ts-check
 // Keeps each editor section in sync with the state without wiping the field you are typing in.
 // A section is rebuilt only when its `signature` (the structure it draws) changes, or on 'load'.
-import { h } from '../../core/dom.js';
+import { h } from '../../dom.js';
 
 /**
  * @typedef {{providers: Record<string, string[]>}} Context

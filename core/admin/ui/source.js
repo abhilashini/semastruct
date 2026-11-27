@@ -1,6 +1,6 @@
 // @ts-check
 // The Data source section: an API provider with templated params, or a local matrix.
-import { h } from '../../core/dom.js';
+import { h } from '../../dom.js';
 import { setIn, setProvider, toValue, useMatrix } from '../model.js';
 import { selectField, textField } from './field.js';
 

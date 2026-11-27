@@ -1,7 +1,7 @@
 // @ts-check
 // The Look section: layout tiles, accent swatches, and a mode switch. Choices come from the registries.
-import { h } from '../../core/dom.js';
-import { names } from '../../core/registry.js';
+import { h } from '../../dom.js';
+import { names } from '../../registry.js';
 import { setIn } from '../model.js';
 
 const LAYOUT_INFO = /** @type {Record<string, [string, string, number]>} */ ({

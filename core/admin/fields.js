@@ -1,7 +1,7 @@
 // @ts-check
 // What a result slot or a refine rule can point at: the provider's own result fields, with a real
 // value from its sample beside each. DOM-free.
-import { fill, get, tokens } from '../core/template.js';
+import { fill, get, tokens } from '../template.js';
 
 /** @typedef {{label: string, kind: string, value: string}} FieldChoice */
 

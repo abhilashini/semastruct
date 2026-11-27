@@ -1,6 +1,6 @@
 // @ts-check
 // Small labelled inputs shared by the builder sections.
-import { h } from '../../core/dom.js';
+import { h } from '../../dom.js';
 
 let counter = 0;
 
