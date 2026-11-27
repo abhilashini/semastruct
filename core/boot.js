@@ -53,11 +53,42 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
   const layout = get('layout', config.results.layout);
   const results = h('section', { class: 'results', 'aria-live': 'polite' });
   const submit = /** @type {HTMLButtonElement} */ (h('button', { type: 'submit', class: 'primary' }, submitLabel));
-  const form = h('form', { class: 'form', novalidate: true }, controls.map((/** @type {any} */ c) => c.ui.el), submit);
+  // flow "one": show one question at a time, with a bar, Back and Next. The last step shows the submit button.
+  const stepwise = config.theme?.flow === 'one' && controls.length > 1;
+  const last = controls.length - 1;
+  let step = 0;
+  const bar = h('div', { class: 'flow-bar', 'aria-hidden': 'true' }, controls.map(() => h('i')));
+  const back = h('button', { type: 'button', class: 'secondary', onclick: () => show(step - 1, true) }, 'Back');
+  const next = h('button', { type: 'button', class: 'primary', onclick: () => advance() }, 'Next');
+  /** @param {number} i @param {boolean} [focus] */
+  function show(i, focus = false) {
+    step = i;
+    controls.forEach((/** @type {any} */ c, /** @type {number} */ k) => {
+      c.ui.el.hidden = k !== i;
+      /** @type {any} */ (bar.children[k]).classList.toggle('on', k <= i);
+    });
+    /** @type {any} */ (back).hidden = i === 0;
+    /** @type {any} */ (next).hidden = i === last;
+    /** @type {any} */ (submit).hidden = i !== last;
+    if (focus) controls[i].ui.focus();
+  }
+  /** Move on when this question is answered, or say what is missing. */
+  function advance() {
+    const { q, ui } = controls[step];
+    const value = ui.read();
+    const empty = value === '' || (Array.isArray(value) && value.length === 0);
+    ui.setError(q.required && empty ? 'Please answer this question.' : '');
+    if (q.required && empty) return ui.focus();
+    show(step + 1, true);
+  }
+  const form = h('form', { class: 'form', novalidate: true },
+    stepwise ? [bar, ...controls.map((/** @type {any} */ c) => c.ui.el), h('div', { class: 'flow-actions' }, back, next, submit)] : [...controls.map((/** @type {any} */ c) => c.ui.el), submit]);
+  if (stepwise) show(0);
   let latest = 0;
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (stepwise && step < last) return advance(); // Enter in a text box means Next
     /** @type {Record<string, any>} */
     const answers = {};
     let firstMissing = null;

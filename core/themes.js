@@ -1,20 +1,31 @@
 // @ts-check
-// Theme presets: named accents and modes only, never free colors or CSS.
-// The look of each preset lives in core/style.css. An app's extend.js can register more.
+// Theme presets: names only, never free colors or CSS. The look of each name lives in core/style.css
+// and core/looks.css. An app's extend.js can register more names.
 import { register } from './registry.js';
-
 export const ACCENTS = ['violet', 'teal', 'blue', 'green', 'orange', 'rose'];
 export const MODES = ['auto', 'light', 'dark'];
-
+/** The look is a few small choices. Each is a name. */
+export const LOOKS = /** @type {Record<string, string[]>} */ ({
+  voice: ['plain', 'poster', 'fieldguide', 'midnight', 'terminal', 'pocket'], // the overall character
+  fields: ['pills', 'tiles', 'list', 'chat', 'segmented'], // how a choice question is answered
+  density: ['spacious', 'balanced', 'dense'],
+  surface: ['card', 'flat', 'raised', 'outlined'],
+  flow: ['all', 'one'], // all questions at once, or one at a time
+});
+/** What a config that says nothing gets. */
+export const DEFAULT_LOOK = /** @type {Record<string, string>} */ ({ voice: 'plain', fields: 'pills', density: 'balanced', surface: 'card', flow: 'all' });
+/** The keys a config's `theme` may hold. */
+export const THEME_KEYS = ['accent', 'mode', ...Object.keys(LOOKS)];
 for (const name of ACCENTS) register('accent', name, {});
 for (const name of MODES) register('mode', name, {});
-
+for (const [kind, list] of Object.entries(LOOKS)) for (const name of list) register(kind, name, {});
 /**
  * Mark an element with its theme. CSS variables are scoped to these attributes.
  * @param {{dataset: Record<string, string | undefined>}} target
- * @param {{accent?: string, mode?: string}} [theme]
+ * @param {Record<string, string | undefined>} [theme]
  */
 export function applyTheme(target, theme = {}) {
   target.dataset.accent = theme.accent ?? 'violet';
   target.dataset.mode = theme.mode ?? 'auto';
+  for (const kind of Object.keys(LOOKS)) target.dataset[kind] = theme[kind] ?? DEFAULT_LOOK[kind];
 }
