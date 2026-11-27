@@ -20,15 +20,15 @@ try {
   // ---- helpers that act like a person: the control must be on screen (its step shown) and is found by its label
   const control = (scope, label, nth = 0) => `(() => {
     const ls = [...document.querySelectorAll(${J(scope)} + ' label')].filter(l => l.textContent.trim() === ${J(label)});
-    const l = ls[${nth}]; if (!l) throw new Error('no label "${label}" (#${nth}) in ${scope}');
-    const c = l.htmlFor ? document.getElementById(l.htmlFor) : l.querySelector('input'); if (!c) throw new Error('label "${label}" has no control');
-    if (c.closest('[data-step]')?.hidden) throw new Error('"${label}" is on a step that is not showing');
+    const l = ls[${nth}]; if (!l) throw new Error(${J('no label ' + label + ' in ' + scope)});
+    const c = l.htmlFor ? document.getElementById(l.htmlFor) : l.querySelector('input'); if (!c) throw new Error(${J('label has no control: ' + label)});
+    if (c.closest('[data-step]')?.hidden) throw new Error(${J('not on the showing step: ' + label)});
     return c; })()`;
   const fill = (scope, label, value, nth = 0) => ev(`(() => { const c = ${control(scope, label, nth)};
     if (c.type === 'checkbox') { if (c.checked !== ${J(value)}) c.click(); return; }
     c.focus(); c.value = ${J(String(value))}; c.dispatchEvent(new Event(c.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); })()`);
   const press = (scope, text, nth = 0) => ev(`(() => { const bs = [...document.querySelectorAll(${J(scope)} + ' button')].filter(x => x.textContent.trim() === ${J(text)} || x.getAttribute('aria-label') === ${J(text)});
-    const x = bs[${nth}]; if (!x) throw new Error('no button "${text}" in ${scope}'); if (x.closest('[data-step]')?.hidden) throw new Error('"${text}" is not showing'); x.click(); })()`);
+    const x = bs[${nth}]; if (!x) throw new Error(${J('no button ' + text + ' in ' + scope)}); if (x.closest('[data-step]')?.hidden) throw new Error(${J('not showing: ' + text)}); x.click(); })()`);
   /** Type into a "maps to" search box and press Enter. */
   const search = (scope, nth, text) => ev(`(() => { const c = ${control(scope, 'Maps to', nth)}; c.focus(); c.value = ${J(text)}; c.dispatchEvent(new Event('input', { bubbles: true })); c.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()`);
   const step = async (id) => { await ev(`document.querySelector('[data-step-id=${id}]').click()`); await settle(); };
@@ -36,44 +36,44 @@ try {
   const card = (n) => `[data-section=questions] .qcard:nth-of-type(${n})`;
   await go(`http://localhost:${port}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
-  await ev('document.querySelector("[data-step-id=source]").click()');
+  await ev('document.querySelector("[data-step-id=idea]").click()');
 
-  console.log('Source: name the app and choose the provider');
-  await fill('[data-section=basics]', 'Title', target.title);
-  await fill('[data-section=basics]', 'Id', target.id);
-  await fill('[data-section=basics]', 'Description', target.description);
-  await fill('[data-section=source]', 'Provider', 'places');
+  console.log('Idea: name it and choose where the answers come from');
+  await fill('[data-section=idea]', 'Give it a name', target.title);
+  await fill('[data-section=idea]', 'What does it promise a visitor?', target.description);
+  await fill('[data-section=idea]', 'Where will the answers come from?', 'places');
+  await fill('[data-section=idea]', 'Id', target.id);
   await settle();
+  check('switching source took the starter question away', (await draft()).questions, []);
 
-  console.log('Connect: questions made from the provider\'s own params');
-  await step('connect');
-  await press('[data-section=questions]', 'Remove question 1'); // the starter question
-  await ev('document.querySelector("#param-city ~ .param-fill button").click()'); await settle();
-  await fill(card(1), 'Label', 'Which city are you in?');
-  await fill(card(1), 'Placeholder', 'e.g. London');
-  await ev('document.querySelector("#param-tag ~ .param-fill button").click()'); await settle();
-  await fill(card(2), 'Id', 'vibe'); // renaming moves the {{tag}} placeholder with it
-  await fill(card(2), 'Label', 'What kind of outing?');
-  for (let n = 8; n >= 5; n--) await press(card(2), `Remove option ${n} of question 2`);
-  await settle();
-  for (const [i, label] of ['Calm', 'Foodie', 'Cultural', 'Scenic'].entries()) await fill(card(2), `Option ${i + 1} label`, label);
-  await search(card(2), 2, 'tourism=museum'); // cafe is taken until option 2 moves off it, so the order matters
-  await search(card(2), 3, 'tourism=viewpoint');
-  await search(card(2), 1, 'amenity=cafe');
-  await settle();
+  console.log('Questions: each setting of the API says who fills it in');
+  await step('questions');
+  const row = (name) => `[data-section=settings] [data-param=${name}]`;
+  const mode = (name, text) => press(row(name), text);
+  const change = (scope, label, value) => ev(`(() => { const c = ${control(scope, label)}; c.value = ${J(value)}; c.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  const chip = (name, label) => ev(`(() => { const b = [...document.querySelectorAll(${J(row(name) + ' .chips .chip')})].find(x => x.textContent.replace(/^✓ /, '') === ${J(label)}); if (!b) throw new Error('no chip'); b.click(); })()`);
+  await mode('city', 'Ask the visitor'); await settle();
+  await fill(row('city'), 'What should it ask?', 'Which city are you in?');
+  await fill(row('city'), 'Placeholder', 'e.g. London');
+  await mode('tag', 'Ask the visitor'); await settle();
+  check('asking about the tag made a question with the first values from the kit', (await draft()).questions[1].options.length, 8);
+  for (const label of ['Garden', 'Restaurant', 'Ice cream', 'Library', 'Place of worship']) { await chip('tag', label); await settle(); }
+  await chip('tag', 'Viewpoint'); await settle();
+  await fill(row('tag'), 'What should it ask?', 'What kind of outing?');
+  for (const [i, label] of ['Calm', 'Foodie', 'Cultural', 'Scenic'].entries()) await fill(row('tag'), `Option ${i + 1} label`, label);
+  await change(row('tag'), 'Id', 'vibe'); await settle(); // renaming moves the {{tag}} reference with it
   check('the vibe options map to the four tags', (await draft()).questions[1].options, target.questions[1].options);
-  await fill('[data-section=questions]', 'Add a question', 'single');
-  await press('[data-section=questions]', 'Add'); await settle();
-  await fill(card(3), 'Id', 'time');
-  await fill(card(3), 'Label', 'How much time do you have?');
-  await fill(card(3), 'Required', true);
-  await press(card(3), 'Add option');
-  await fill('[data-section=connect]', 'radius_m', '{{time}}'); await settle();
+  await fill('[data-section=settings]', 'Anything else you\'d like to control?', 'radius_m'); await settle();
+  await mode('radius_m', 'Ask the visitor'); await settle();
+  await press(row('radius_m'), 'A few choices'); await settle();
+  await fill(row('radius_m'), 'What should it ask?', 'How much time do you have?');
+  await fill(row('radius_m'), 'Required', true);
+  await press(row('radius_m'), 'Add option'); await settle();
   for (const [i, [label, metres]] of [['Under an hour', '1500'], ['A few hours', '5000'], ['All day', '15000']].entries()) {
-    await fill(card(3), `Option ${i + 1} label`, label);
-    await fill(card(3), 'Maps to', metres, i);
+    await fill(row('radius_m'), `Option ${i + 1} label`, label);
+    await fill(row('radius_m'), 'Maps to', metres, i);
   }
-  await settle();
+  await change(row('radius_m'), 'Id', 'time'); await settle();
   const mid = await draft();
   check('the three questions and the connections match the real app', [mid.questions, mid.data_source], [target.questions, target.data_source]);
 

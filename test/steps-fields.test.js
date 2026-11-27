@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, STEP_OF_SECTION, neighbour, problemsByStep, stepOfPath } from '../core/admin/steps.js';
+import { STEPS, STEP_OF_SECTION, neighbour, problemsByStep, stepOfPath, stepsFor } from '../core/admin/steps.js';
 import { directionLabels, distinctSample, fieldChoices, matchChoice, opLabel, refineChoices, sampleOf, slotChoices } from '../core/admin/fields.js';
 import { providerInfo } from '../api/_providers/index.js';
 import { blankConfig } from '../core/admin/model.js';
@@ -11,22 +11,24 @@ const info = JSON.parse(JSON.stringify(providerInfo({})));
 const api = (provider) => ({ ...blankConfig(), data_source: { type: 'api', provider, params: {} } });
 
 // ---------- steps ----------
-test('there are five steps, in order, each with a hint', () => {
-  assert.deepEqual(STEPS.map((s) => s.id), ['source', 'connect', 'results', 'look', 'publish']);
+test('there are six steps, in order, each with a hint; "Your notes" is only for a matrix', () => {
+  assert.deepEqual(STEPS.map((s) => s.id), ['idea', 'questions', 'notes', 'results', 'look', 'publish']);
+  assert.deepEqual(stepsFor(api('places')).map((s) => s.id), ['idea', 'questions', 'results', 'look', 'publish']);
+  assert.deepEqual(stepsFor({ data_source: { type: 'local_matrix' } }).map((s) => s.id), STEPS.map((s) => s.id));
   assert.ok(STEPS.every((s) => s.label && s.hint.length > 10));
 });
 
 test('every editor section belongs to a step that exists', () => {
   const ids = new Set(STEPS.map((s) => s.id));
   for (const [section, step] of Object.entries(STEP_OF_SECTION)) assert.ok(ids.has(step), `${section} -> ${step}`);
-  assert.deepEqual([STEP_OF_SECTION.questions, STEP_OF_SECTION.connect, STEP_OF_SECTION.transform, STEP_OF_SECTION.look], ['connect', 'connect', 'results', 'look']);
+  assert.deepEqual([STEP_OF_SECTION.questions, STEP_OF_SECTION.settings, STEP_OF_SECTION.transform, STEP_OF_SECTION.look], ['questions', 'questions', 'results', 'look']);
 });
 
 test('a problem is sent to the step where it is fixed', () => {
   const at = Object.entries({
-    '$.id': 'source', '$.title': 'source', '$.description': 'source', '$.data_source.provider': 'source', '$.data_source.type': 'source',
-    '$.data_source.file': 'source', '$.matrix': 'source',
-    '$.questions[0].type': 'connect', '$.questions': 'connect', '$.data_source.params.q': 'connect', '$.data_source.params': 'connect',
+    '$.id': 'idea', '$.title': 'idea', '$.description': 'idea', '$.data_source.provider': 'idea', '$.data_source.type': 'idea',
+    '$.data_source.file': 'idea', '$.matrix': 'notes',
+    '$.questions[0].type': 'questions', '$.questions': 'questions', '$.data_source.params.q': 'questions', '$.data_source.params': 'questions',
     '$.transform.filter[0].op': 'results', '$.transform': 'results', '$.results.fields.title': 'results', '$.results': 'results',
     '$.results.layout': 'look', '$.theme.accent': 'look', '$.theme': 'look',
     '$.script': 'publish', '$': 'publish',
@@ -40,13 +42,14 @@ test('every problem the validator can report lands in exactly one step', () => {
   assert.ok(issues.length >= 8);
   const counts = problemsByStep(issues);
   assert.equal(Object.values(counts).reduce((a, b) => a + b, 0), issues.length);
-  assert.ok(counts.source > 0 && counts.connect > 0 && counts.results > 0 && counts.look > 0 && counts.publish > 0, JSON.stringify(counts));
-  assert.deepEqual(problemsByStep([]), { source: 0, connect: 0, results: 0, look: 0, publish: 0 });
+  assert.ok(counts.idea > 0 && counts.questions > 0 && counts.results > 0 && counts.look > 0 && counts.publish > 0, JSON.stringify(counts));
+  assert.deepEqual(problemsByStep([]), { idea: 0, questions: 0, notes: 0, results: 0, look: 0, publish: 0 });
 });
 
 test('neighbours stop at the ends', () => {
-  assert.deepEqual([neighbour('source', -1), neighbour('source', 1), neighbour('look', 1), neighbour('publish', 1), neighbour('publish', -1)], [null, 'connect', 'publish', null, 'look']);
-  assert.equal(neighbour('nonsense', 1), 'source'); // an unknown step goes to the first
+  assert.deepEqual([neighbour('idea', -1), neighbour('idea', 1), neighbour('look', 1), neighbour('publish', 1), neighbour('publish', -1)], [null, 'questions', 'publish', null, 'look']);
+  assert.equal(neighbour('questions', 1, stepsFor(api('places'))), 'results'); // no notes step without a matrix
+  assert.equal(neighbour('nonsense', 1), 'idea'); // an unknown step goes to the first
 });
 
 // ---------- field choices ----------

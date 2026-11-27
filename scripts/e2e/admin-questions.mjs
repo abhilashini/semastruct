@@ -1,0 +1,96 @@
+// Checks the Questions step: for each setting of an API, ask the visitor / mix answers / decide yourself,
+// the choices a visitor may pick, typed checks, and the "Your notes" step that only a matrix has.
+// Makes no real searches and writes nothing.
+//   npm run e2e:questions
+import { fileURLToPath } from 'node:url';
+import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const port = await freePort();
+const server = startServer({ cwd: ROOT, port });
+const { check, failures } = checker();
+let b;
+let crashed = false;
+try {
+  b = await openBrowser({ width: 1500, height: 1000, steps: true });
+  const { ev, go, waitFor } = b;
+  const J = JSON.stringify;
+  const settle = () => sleep(350);
+  const draft = () => ev('JSON.parse(localStorage["semastruct.draft"]).config');
+  const q = (sel) => ev(`document.querySelector(${J(sel)})?.textContent ?? null`);
+  const click = (sel, text) => ev(`(() => { const bs = [...document.querySelectorAll(${J(sel)})].filter(b => ${text === undefined ? 'true' : `b.textContent.replace(/^✓ /, '').trim() === ${J(text)} || b.getAttribute('aria-label') === ${J(text)}`}); if (!bs[0]) throw new Error(${J('nothing to click: ' + sel + ' ' + text)}); bs[0].click(); })()`);
+  const set = (sel, value, event = 'input') => ev(`(() => { const c = document.querySelector(${J(sel)}); if (!c) throw new Error(${J('no ' + sel)}); c.focus(); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
+  const step = async (id) => { await click(`[data-step-id=${id}]`); await settle(); };
+  const row = (n) => `[data-section=settings] [data-param=${n}]`;
+  const pressed = (n) => ev(`[...document.querySelectorAll(${J(row(n) + ' > .top .seg button')})].filter(b => b.classList.contains('on')).map(b => b.textContent)`);
+  const flagShown = (n) => ev(`!document.querySelector(${J(row(n) + ' > .flag')}).hidden`);
+  await go(`http://localhost:${port}/core/admin/`);
+  await waitFor('document.querySelector("#preview form")');
+
+  console.log('a setting nobody has filled in yet');
+  await set('#source-select', 'places', 'change'); await settle();
+  await set('#source-select', 'youtube', 'change'); await settle(); // a fresh YouTube app: nothing filled in
+  await step('questions');
+  check('the required setting says it needs someone to fill it, and no mode is chosen yet', [await pressed('q'), await flagShown('q')], [[], true]);
+
+  console.log('ask the visitor');
+  await click(`${row('q')} > .top .seg button`, 'Ask the visitor'); await settle();
+  let c = await draft();
+  check('a text question was made from the setting, and the setting points at it', [c.questions.map((x) => [x.id, x.type, x.required]), c.data_source.params.q], [[['q', 'text', true]], '{{q}}']);
+  check('the question is edited right there, and the warning is gone', [await q(`${row('q')} .qhead strong`), await flagShown('q')], ['What visitors see', false]);
+
+  console.log('I will decide');
+  await click(`${row('q')} > .top .seg button`, "I'll decide"); await settle();
+  c = await draft();
+  check('the question went away with the choice', [c.questions.length, c.data_source.params.q], [0, undefined]);
+  await set(`${row('q')} #param-q`, 'gentle yoga');
+  c = await draft();
+  check('a typed value is a fixed value for everyone', [c.data_source.params.q, await flagShown('q')], ['gentle yoga', false]);
+
+  console.log('mix answers');
+  await set('[data-section=questions] select', 'text', 'change');
+  await click('[data-section=questions] .add-row button', 'Add'); await settle();
+  await click(`${row('q')} > .top .seg button`, 'Mix answers'); await settle();
+  await click(`${row('q')} .chips .chip`, '{{text}}'); await settle();
+  c = await draft();
+  check('mixing keeps the text that was there, and clicking an answer puts it in', [c.questions.length, c.data_source.params.q], [1, '{{text}} gentle yoga']);
+  check('the setting stays on "Mix answers", and the question stays in the list to edit', [await pressed('q'), await ev(`document.querySelectorAll('[data-section=questions] .qcard').length`)], [['Mix answers'], 1]);
+
+  console.log('a setting with a list of allowed values');
+  await step('idea'); await set('#source-select', 'places', 'change'); await settle();
+  check('switching source cleared the old settings; a question mixed into text is the author\'s, so it stays', [(await draft()).data_source.params, (await draft()).questions.length], [{}, 1]);
+  await step('questions');
+  await click(`${row('tag')} > .top .seg button`, "I'll decide"); await settle();
+  check('deciding a listed setting offers its values', await ev(`[...document.querySelectorAll(${J(row('tag') + ' select option')})].slice(0, 3).map(o => o.textContent)`), ['Choose…', 'Park · leisure=park', 'Garden · leisure=garden']);
+  await set(`${row('tag')} select`, 'amenity=cafe', 'change');
+  check('choosing one sets it for everyone', [(await draft()).data_source.params.tag, await flagShown('tag')], ['amenity=cafe', false]);
+  await click(`${row('tag')} > .top .seg button`, 'Ask the visitor'); await settle();
+  c = await draft();
+  check('asking instead makes a choice question with the kit\'s values, as chips', [c.questions.at(-1).type, c.questions.at(-1).options.length, await ev(`document.querySelectorAll(${J(row('tag') + ' .allow .chip')}).length`)], ['single', 8, 12]);
+  await click(`${row('tag')} .allow .chip`, 'Park'); await settle();
+  check('a chip switches a value off', (await draft()).questions.at(-1).options.length, 7);
+  await set('#add-setting', 'radius_m', 'change'); await settle();
+  await click(`${row('radius_m')} > .top .seg button`, 'Ask the visitor'); await settle();
+  c = await draft();
+  check('a setting with a range becomes a slider with that range', c.questions.at(-1), { id: 'radius_m', type: 'slider', label: 'Radius m', min: 200, max: 20000, step: 1, default: 2000 });
+  await click(`${row('radius_m')} .seg button`, 'A few choices'); await settle();
+  await set(`${row('radius_m')} .opt-row:nth-of-type(1) input[placeholder="same as label"]`, '99');
+  check('a typed value is checked against the setting\'s range', await q(`${row('radius_m')} .opt-row:nth-of-type(1) .flag`), 'radius_m must be at least 200.');
+
+  console.log('a matrix needs notes, an API does not');
+  check('an API app has no "Your notes" step', await ev(`!document.querySelector('[data-step-id=notes]')`), true);
+  await step('idea'); await set('#source-select', '__matrix', 'change'); await settle();
+  check('a matrix app does, and its settings are gone', [await ev(`!!document.querySelector('[data-step-id=notes]')`), await ev(`document.querySelectorAll('[data-section=settings] .row-card').length`)], [true, 0]);
+  await step('notes');
+  check('the notes step shows the matrix', await ev(`!!document.querySelector('[data-section=notes] textarea')`), true);
+  console.log('the new-source note');
+  await step('idea'); await set('#source-select', '__new', 'change');
+  check('"Add a new data source" explains the way in, and changes nothing', [await ev(`!document.querySelector('[data-section=idea] .note').hidden`), (await draft()).data_source.type], [true, 'local_matrix']);
+} catch (err) {
+  console.error('FAILED', err instanceof Error ? err.message : err);
+  crashed = true;
+} finally {
+  b?.close();
+  server.kill();
+}
+console.log(crashed || failures() ? `${failures()} FAILED${crashed ? ' (and the script stopped early)' : ''}` : 'ALL CHECKS PASSED', '| page errors:', b?.errors.length ? b.errors.join(' ') : 'none');
+process.exitCode = crashed || failures() ? 1 : 0;

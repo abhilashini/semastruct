@@ -21,8 +21,8 @@ try {
   const tiles = () => ev('[...document.querySelectorAll("#library .app-row")].map(r => r.querySelector("strong").textContent)');
   const tile = (title) => `[...document.querySelectorAll('#library .app-row')].find(r => r.querySelector('strong').textContent === ${JSON.stringify(title)})`;
   const status = () => ev('document.getElementById("status").textContent');
-  const field = (label) => ev(`(() => { const l = [...document.querySelectorAll('[data-section=basics] label')].find(l => l.textContent === ${JSON.stringify(label)}); return document.getElementById(l.htmlFor).value; })()`);
-  const typeTitle = (v) => ev(`(() => { const l = [...document.querySelectorAll('[data-section=basics] label')].find(l => l.textContent === 'Title'); const i = document.getElementById(l.htmlFor); i.value = ${JSON.stringify(v)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  const field = (label) => ev(`(() => { const l = [...document.querySelectorAll('[data-section=idea] label')].find(l => l.textContent === ${JSON.stringify(label)}); return document.getElementById(l.htmlFor).value; })()`);
+  const typeTitle = (v) => ev(`(() => { const l = [...document.querySelectorAll('[data-section=idea] label')].find(l => l.textContent === 'Give it a name'); const i = document.getElementById(l.htmlFor); i.value = ${JSON.stringify(v)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   const toolbar = (label) => ev(`[...document.querySelectorAll('#toolbar button')].find(b => b.textContent === ${JSON.stringify(label)}).click()`);
   await go(`http://localhost:${port}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
@@ -32,12 +32,12 @@ try {
   check('there are no "Open" or "Open copy" buttons any more', await ev('[...document.querySelectorAll("#library button")].some(b => /^Open/.test(b.textContent))'), false);
   check('a built-in tile has a Run link and no menu', await ev(`(() => { const r = ${tile('Workout picker')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab')]; })()`), ['../../apps/workout/', false]);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`);
-  await waitFor('document.querySelector("[data-section=basics] input").value === "Workout picker"');
-  check('clicking the tile opens an editable copy', [await field('Title'), (await status()).includes('editable copy') || (await status()).includes('copy')], ['Workout picker', true]);
+  await waitFor('document.querySelector("[data-section=idea] input").value === "Workout picker"');
+  check('clicking the tile opens an editable copy', [await field('Give it a name'), (await status()).includes('editable copy') || (await status()).includes('copy')], ['Workout picker', true]);
 
   console.log('saving, then the tile of a saved app');
   await typeTitle('Library test'); 
-  await ev(`(() => { const l = [...document.querySelectorAll('[data-section=basics] label')].find(l => l.textContent === 'Id'); const i = document.getElementById(l.htmlFor); i.value = 'library-test'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await ev(`(() => { const l = [...document.querySelectorAll('[data-section=idea] label')].find(l => l.textContent === 'Id'); const i = document.getElementById(l.htmlFor); i.value = 'library-test'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await sleep(300);
   await toolbar('Save'); await sleep(300);
   check('the toolbar has no Run link, before or after saving', await ev('!document.querySelector("#toolbar a")'), true);
@@ -77,9 +77,9 @@ try {
   console.log('opening, the unsaved-changes guard, and the keyboard');
   await typeTitle('Edited but not saved');
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(300);
-  check('opening another app with unsaved changes asks first', [(await status()).startsWith('You have unsaved changes'), await field('Title')], [true, 'Edited but not saved']);
+  check('opening another app with unsaved changes asks first', [(await status()).startsWith('You have unsaved changes'), await field('Give it a name')], [true, 'Edited but not saved']);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(300);
-  check('a second click goes ahead', await field('Title'), 'Workout picker');
+  check('a second click goes ahead', await field('Give it a name'), 'Workout picker');
   const enter = async () => {
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13 });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
@@ -87,10 +87,10 @@ try {
   };
   await ev(`${tile('Library test')}.querySelector('.app-main').focus()`);
   await enter();
-  check('Enter on a focused tile works like a click (here it asks about the unsaved copy first)', [(await status()).startsWith('You have unsaved changes'), await field('Title')], [true, 'Workout picker']);
+  check('Enter on a focused tile works like a click (here it asks about the unsaved copy first)', [(await status()).startsWith('You have unsaved changes'), await field('Give it a name')], [true, 'Workout picker']);
   await ev(`${tile('Library test')}.querySelector('.app-main').focus()`);
   await enter();
-  check('Enter again opens it', await field('Title'), 'Library test');
+  check('Enter again opens it', await field('Give it a name'), 'Library test');
   check('every tile control has a name for screen readers', await ev('[...document.querySelectorAll("#library .app-row button, #library .app-row a")].every(e => (e.getAttribute("aria-label") || e.textContent).trim().length > 0)'), true);
   check('the tile opens by its name', await ev('[...document.querySelectorAll("#library .app-main")].every(e => /^Open /.test(e.getAttribute("aria-label")))'), true);
 

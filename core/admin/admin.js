@@ -9,9 +9,9 @@ import { blankConfig, duplicateConfig } from './model.js';
 import { loadRepoApp, loadRepoApps } from './repo.js';
 import { createState } from './state.js';
 import { createStore } from './store.js';
-import { renderBasics } from './ui/basics.js';
-import { renderConnect, signature as connectSig } from './ui/connect.js';
-import { createCallPanel } from './ui/call-panel.js';
+import { renderIdea, signature as ideaSig } from './ui/idea.js';
+import { renderNotes, signature as notesSig } from './ui/notes.js';
+import { renderSettings, signature as settingsSig } from './ui/settings.js';
 import { createJsonPanel } from './ui/json-panel.js';
 import { renderLibrary } from './ui/library.js';
 import { renderLook, signature as lookSig } from './ui/look.js';
@@ -20,7 +20,6 @@ import { renderQuestions, signature as questionsSig } from './ui/questions.js';
 import { renderResults, signature as resultsSig } from './ui/results.js';
 import { createSections } from './ui/sections.js';
 import { createStepper } from './ui/stepper.js';
-import { renderSource, signature as sourceSig } from './ui/source.js';
 import { renderTransform, signature as transformSig } from './ui/transform.js';
 
 const el = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -101,15 +100,14 @@ function showTab(name) {
 for (const b of document.querySelectorAll('.tabs [data-tab]')) b.addEventListener('click', () => showTab(/** @type {HTMLElement} */ (b).dataset.tab ?? 'build'));
 
 // ---------- rendering ----------
-createCallPanel({ state, info, root: el('call-panel') });
 
 const sections = createSections(el('editor'), state, { providers: names, info }, [
-  { id: 'basics', render: renderBasics, signature: () => '' },
+  { id: 'idea', render: renderIdea, signature: ideaSig },
+  { id: 'settings', render: renderSettings, signature: settingsSig },
   { id: 'questions', render: renderQuestions, signature: questionsSig },
-  { id: 'source', render: renderSource, signature: sourceSig },
-  { id: 'connect', render: renderConnect, signature: connectSig },
   { id: 'results', render: renderResults, signature: resultsSig },
   { id: 'transform', render: renderTransform, signature: transformSig },
+  { id: 'notes', render: renderNotes, signature: notesSig },
   { id: 'look', render: renderLook, signature: lookSig },
 ]);
 

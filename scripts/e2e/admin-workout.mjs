@@ -52,43 +52,47 @@ try {
   console.log('1. build the app in the form');
   await go(`${base}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
-  await setf('[data-section=basics]', 'Title', APP.title);
-  await setf('[data-section=basics]', 'Id', APP.id);
-  await setf('[data-section=basics]', 'Description', 'Tell us how you feel and get workout videos that fit.');
+  await setf('[data-section=idea]', 'Give it a name', APP.title);
+  await setf('[data-section=idea]', 'Id', APP.id);
+  await setf('[data-section=idea]', 'What does it promise a visitor?', 'Tell us how you feel and get workout videos that fit.');
 
   for (const type of ['single', 'single', 'slider', 'single']) {
     await setf('[data-section=questions]', 'Add a question', type);
     await press('[data-section=questions]', 'Add');
   }
+  await press('[data-section=settings] [data-param=q]', 'Mix answers'); // answers are mixed into the search text
+  await sleep(200);
   await press('[data-section=questions]', 'Remove question 1'); // the starter "topic" question
   await sleep(200);
+  // an id is committed when you leave its box
+  const rename = (n, id) => ev(`(() => { const l = [...document.querySelectorAll(${JSON.stringify(card(n))} + ' label')].find(l => l.textContent === 'Id'); const i = document.getElementById(l.htmlFor); i.value = ${JSON.stringify(id)}; i.dispatchEvent(new Event('change', { bubbles: true })); })()`);
 
   // energy
-  await setf(card(1), 'Id', 'energy'); await setf(card(1), 'Label', 'How is your energy?'); await setf(card(1), 'Required', true);
+  await rename(1, 'energy'); await setf(card(1), 'Label', 'How is your energy?'); await setf(card(1), 'Required', true);
   await press(card(1), 'Add option');
   for (const [i, [label, maps]] of [['Drained', 'gentle'], ['Okay', 'moderate'], ['Fired up', 'intense']].entries()) {
     await setf(card(1), `Option ${i + 1} label`, label); await setf(card(1), 'Maps to', maps, i);
   }
   // goal
-  await setf(card(2), 'Id', 'goal'); await setf(card(2), 'Label', 'What do you want out of it?'); await setf(card(2), 'Required', true);
+  await rename(2, 'goal'); await setf(card(2), 'Label', 'What do you want out of it?'); await setf(card(2), 'Required', true);
   await press(card(2), 'Add option'); await press(card(2), 'Add option');
   for (const [i, [label, maps]] of [['Relax', 'relaxing'], ['Strength', 'strength'], ['Cardio', 'cardio'], ['Flexibility', 'stretching']].entries()) {
     await setf(card(2), `Option ${i + 1} label`, label); await setf(card(2), 'Maps to', maps, i);
   }
   // minutes
-  await setf(card(3), 'Id', 'minutes'); await setf(card(3), 'Label', 'Minutes available');
+  await rename(3, 'minutes'); await setf(card(3), 'Label', 'Minutes available');
   await setf(card(3), 'Min', '5'); await setf(card(3), 'Max', '60'); await setf(card(3), 'Step', '5'); await setf(card(3), 'Default', '20');
   // equipment
-  await setf(card(4), 'Id', 'equipment'); await setf(card(4), 'Label', 'Equipment'); await setf(card(4), 'Default option', 'None');
+  await rename(4, 'equipment'); await setf(card(4), 'Label', 'Equipment'); await setf(card(4), 'Default option', 'None');
   for (const [i, [label, maps]] of [['None', 'no equipment'], ['Dumbbells', 'dumbbell']].entries()) {
     await setf(card(4), `Option ${i + 1} label`, label); await setf(card(4), 'Maps to', maps, i);
   }
 
-  // data source: build the query by clicking answer chips in order, then typing the rest
-  await ev(`(() => { const i = document.querySelector('[data-section=connect] .param-field input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); })()`);
-  for (const q of ['energy', 'goal', 'equipment', 'minutes']) await press('[data-section=connect]', `Insert answer ${q}`);
-  await ev(`(() => { const i = document.querySelector('[data-section=connect] .param-field input'); i.value += ' minute workout'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-  await setf('[data-section=connect]', 'maxResults', '9');
+  // the search text: click answers in order, then type the rest
+  await ev(`(() => { const i = document.querySelector('#param-q'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); })()`);
+  for (const q of ['energy', 'goal', 'equipment', 'minutes']) await press('[data-section=settings] [data-param=q]', `Insert answer ${q}`);
+  await ev(`(() => { const i = document.querySelector('#param-q'); i.value += ' minute workout'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await ev(`(() => { const i = document.querySelector('#param-maxResults'); i.value = '9'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await settle();
 
   const repoWorkout = JSON.parse(readFileSync(join(work, 'apps/workout/config.json'), 'utf8'));
@@ -138,7 +142,7 @@ try {
 
   console.log(INTO_REPO ? '6. Generate into THIS repo' : '6. Generate (temp copy)');
   await go(`${base}/core/admin/`); await waitFor('document.querySelector("#preview form")');
-  check('the draft is still there after a reload', await ev('document.querySelector("[data-section=basics] input").value'), APP.title);
+  check('the draft is still there after a reload', await ev('document.querySelector("[data-section=idea] input").value'), APP.title);
   await toolbar('Generate'); await sleep(900);
   check('Generate reports the folder', (await status()).startsWith(`Created apps/${APP.id}/ (3 files).`), true);
   const dir = join(work, 'apps', APP.id);

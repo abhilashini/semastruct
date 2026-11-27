@@ -51,7 +51,7 @@ try {
   await ev(`[...document.querySelectorAll('#library .app-row')].find(r => r.querySelector('strong').textContent === 'Workout picker').querySelector('button').click()`);
   await sleep(500);
   check('opening an app from the library jumps to the editor', [await ev('document.body.dataset.tab'), ...(await visible('#editor', '#library'))], ['build', true, false]);
-  check('...and the app is loaded', await ev('document.querySelector("[data-section=basics] input").value'), 'Workout picker');
+  check('...and the app is loaded', await ev('document.querySelector("[data-section=idea] input").value'), 'Workout picker');
   check('no sideways scrolling', await ev('document.documentElement.scrollWidth <= window.innerWidth'), true);
 
   console.log('phone (400 x 800)');
