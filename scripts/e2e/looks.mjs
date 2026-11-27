@@ -1,8 +1,8 @@
-// Checks the look system on a real app (apps/adventure): every voice looks different, every way of answering
+// Checks the look system on a real app (apps/adventure): every style looks different, every way of answering
 // looks different, density and surface change the layout, and "one question at a time" works.
 // Makes no real searches and writes nothing.
 //   npm run e2e:looks              checks only
-//   npm run e2e:looks -- --shots /tmp/looks   also saves a screenshot per voice and per fields style
+//   npm run e2e:looks -- --shots /tmp/looks   also saves a screenshot per style and per fields style
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
@@ -29,19 +29,19 @@ try {
   const fingerprint = () => ev(`(() => { const cs = (e, p) => getComputedStyle(e)[p]; const root = document.documentElement; const form = document.querySelector('.form'); const choice = document.querySelector('.choice span'); const choices = document.querySelector('.choices'); const legend = document.querySelector('.field > legend, .field > label'); const h1 = document.querySelector('h1');
     return JSON.stringify([cs(root, 'backgroundImage') !== 'none' ? 'gradient' : cs(root, 'backgroundColor'), cs(root, 'fontFamily').slice(0, 24), cs(form, 'borderTopStyle') + cs(form, 'borderTopWidth'), cs(form, 'borderTopLeftRadius'), cs(choice, 'borderTopLeftRadius'), cs(choice, 'backgroundColor'), cs(choices, 'display'), cs(choice, 'display'), getComputedStyle(choice, '::before').content, getComputedStyle(legend, '::before').content, getComputedStyle(h1, '::before').content, cs(form, 'boxShadow'), cs(form, 'rowGap')]); })()`);
   const base = { accent: 'orange' };
-  console.log('voices');
+  console.log('styles');
   const prints = {};
-  for (const voice of ['plain', 'poster', 'fieldguide', 'midnight', 'terminal', 'pocket']) {
-    await open({ ...base, voice, mode: 'light' }, `voice-${voice}`);
-    prints[voice] = await fingerprint();
+  for (const style of ['plain', 'poster', 'fieldguide', 'midnight', 'terminal', 'pocket']) {
+    await open({ ...base, style, mode: 'light' }, `style-${style}`);
+    prints[style] = await fingerprint();
   }
-  const voices = Object.keys(prints);
+  const styles = Object.keys(prints);
   const same = [];
-  for (let i = 0; i < voices.length; i++) for (let j = i + 1; j < voices.length; j++) if (prints[voices[i]] === prints[voices[j]]) same.push(`${voices[i]}=${voices[j]}`);
-  check('no two voices look the same', same, []);
+  for (let i = 0; i < styles.length; i++) for (let j = i + 1; j < styles.length; j++) if (prints[styles[i]] === prints[styles[j]]) same.push(`${styles[i]}=${styles[j]}`);
+  check('no two styles look the same', same, []);
   const differing = (a, c) => JSON.parse(prints[a]).filter((v, i) => v !== JSON.parse(prints[c])[i]).length;
-  check('each voice differs from the plain one in at least 5 ways', voices.slice(1).map((v) => differing('plain', v) >= 5), [true, true, true, true, true]);
-  check('the terminal is dark, the field guide is paper', await (async () => { await open({ ...base, voice: 'terminal' }); const t = await ev('getComputedStyle(document.documentElement).backgroundColor'); await open({ ...base, voice: 'fieldguide' }); const f = await ev('getComputedStyle(document.documentElement).backgroundColor'); return [t, f]; })(), ['rgb(4, 8, 10)', 'rgb(239, 229, 203)']);
+  check('each style differs from the plain one in at least 5 ways', styles.slice(1).map((v) => differing('plain', v) >= 5), [true, true, true, true, true]);
+  check('the terminal is dark, the field guide is paper', await (async () => { await open({ ...base, style: 'terminal' }); const t = await ev('getComputedStyle(document.documentElement).backgroundColor'); await open({ ...base, style: 'fieldguide' }); const f = await ev('getComputedStyle(document.documentElement).backgroundColor'); return [t, f]; })(), ['rgb(4, 8, 10)', 'rgb(239, 229, 203)']);
   console.log('ways of answering');
   const fp = {};
   for (const fields of ['pills', 'tiles', 'list', 'chat', 'segmented']) { await open({ ...base, fields, mode: 'light' }, `fields-${fields}`); fp[fields] = await ev(`(() => { const c = document.querySelector('.choice span'); const s = getComputedStyle(c); const ch = getComputedStyle(document.querySelector('.choices')); const l = getComputedStyle(document.querySelector('.field > legend')); return JSON.stringify([ch.display, s.display, s.borderTopLeftRadius, s.borderTopWidth, getComputedStyle(c, '::before').content, l.display === 'inline-block' ? 'bubble' : 'plain', ch.justifyContent]); })()`); }
@@ -70,7 +70,7 @@ try {
   await ev(`document.querySelector('.field:not([hidden]) .choice input').click()`);
   check('on the last question the submit button replaces Next', [await visible(), await ev(`[...document.querySelectorAll('.flow-actions button')].filter(b => !b.hidden).map(b => b.textContent)`)], [['How much time do you have?'], ['Back', 'Show results']]);
   console.log('the timeline layout');
-  await open({ ...base, voice: 'plain', layout: 'timeline' });
+  await open({ ...base, style: 'plain', layout: 'timeline' });
   check('the timeline is registered and the app still starts', await ev(`!!document.querySelector('form')`), true);
 } catch (err) {
   console.error('FAILED', err instanceof Error ? err.message : err);

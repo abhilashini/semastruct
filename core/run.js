@@ -30,11 +30,11 @@ export async function runApp(config, answers, { fetch: fetchFn = globalThis.fetc
     if (!res.ok) throw new Error(body.error || 'The search failed. Please try again.');
     items = body.items ?? [];
   } else if (matrix !== undefined) {
-    items = buildMatrix(matrix, answers);
+    items = buildMatrix(matrix, answers, config.questions);
   } else {
     const res = await fetchFn(new URL(source.file, configUrl).href);
     if (!res.ok) throw new Error('Could not load the data file.');
-    items = buildMatrix(await res.json(), answers);
+    items = buildMatrix(await res.json(), answers, config.questions);
   }
   return applyTransform(items, config.transform, answers);
 }

@@ -75,7 +75,7 @@ export function createStepper({ editor, state, providers, storage, jsonEl, actio
     checklist.replaceChildren(h('h2', {}, 'Ready to share?'),
       h('p', { class: total ? 'error-text' : 'sub' }, total ? `${total} thing${total === 1 ? '' : 's'} to fix before this app can be saved.` : 'Everything checks out.'),
       h('ul', { class: 'checklist-rows' }, rows), buttons,
-      h('p', { class: 'hint' }, 'Saving keeps it in this browser. Exporting gives you one file. The recipe below is the whole app as a small file.'));
+      h('p', { class: 'hint' }, 'Saving keeps it in this browser. Exporting gives you one file. The JSON below is the whole app in one small file.'));
   }
   state.subscribe((_s, kind) => {
     if (kind === 'load') current = 'idea';

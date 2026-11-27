@@ -22,7 +22,7 @@ export function renderIdea(state, { providers, info = {} }) {
   const select = /** @type {HTMLSelectElement} */ (h('select', { id: 'source-select' },
     h('optgroup', { label: 'Ready to use' }, ready.map((id) => option(id, name(id)))),
     needsKey.length ? h('optgroup', { label: 'Needs a key on the server' }, needsKey.map((id) => option(id, name(id)))) : null,
-    h('optgroup', { label: 'Your own' }, option(MATRIX, 'My own notes (a matrix file)')),
+    h('optgroup', { label: 'Your own' }, option(MATRIX, 'My own content (a matrix)')),
     h('optgroup', { label: 'Something new' }, h('option', { value: NEW }, '+ Add a new data source…'))));
   const addNote = h('div', { class: 'note', hidden: true },
     h('b', {}, 'Adding a source that is not listed?'),
@@ -33,7 +33,7 @@ export function renderIdea(state, { providers, info = {} }) {
     const matrix = state.get().config.data_source?.type === 'local_matrix';
     const key = info[state.get().config.data_source?.provider]?.key;
     about.className = `hint ${!matrix && key && !key.configured ? 'bad' : ''}`;
-    about.textContent = matrix ? 'You write what to say for each combination of answers. You will add it after the questions.'
+    about.textContent = matrix ? 'You write what to show for each combination of answers. You will add it after the questions.'
       : !key ? `${name(ds.provider)} is set up. It needs no key.`
       : key.configured ? `${name(ds.provider)} is set up. Its key stays on the server and never goes into your app.`
       : `${name(ds.provider)} needs ${key.env} on the server. Add it to .env.local, then reload.`;
@@ -47,7 +47,7 @@ export function renderIdea(state, { providers, info = {} }) {
       return;
     }
     /** @type {any} */ (addNote).hidden = true;
-    if (value === MATRIX) state.update((s) => ({ ...s, config: useMatrix(s.config), matrix: s.matrix ?? { parts: [] } }), 'structure');
+    if (value === MATRIX) state.update((s) => ({ ...s, config: useMatrix(s.config), matrix: s.matrix ?? { entries: [] } }), 'structure');
     else state.update((s) => {
       // Questions that were made for the old source's settings mean nothing to the new one, so they go with it.
       let c = s.config;
@@ -55,7 +55,8 @@ export function renderIdea(state, { providers, info = {} }) {
       // The old source's result fields point at things the new one does not return, so start from the new source's own.
       const suggested = Object.fromEntries(Object.entries(resultPlaceholders(info[value])).filter(([, v]) => v));
       c = setProvider(c, value, providers[value]);
-      return { ...s, config: { ...c, results: { ...c.results, fields: suggested } }, matrix: undefined };
+      const layout = c.results?.layout === 'response' ? 'grid' : c.results?.layout; // the response layout is for matrix apps
+      return { ...s, config: { ...c, results: { ...c.results, layout, fields: suggested } }, matrix: undefined };
     }, 'structure');
   });
   return h('section', { class: 'panel step-panel' },

@@ -17,7 +17,7 @@ export function sampleResults(config, matrix, info) {
   try {
     if (source?.type === 'local_matrix') {
       if (matrix === undefined) return null;
-      const items = applyTransform(buildMatrix(matrix, answers), config.transform, answers);
+      const items = applyTransform(buildMatrix(matrix, answers, config.questions), config.transform, answers);
       return { items, note: 'Example result using the default answers.' };
     }
     const sample = source?.type === 'api' ? info?.[source.provider]?.sample?.items : undefined;

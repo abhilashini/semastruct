@@ -67,13 +67,13 @@ try {
   await waitFor('!document.querySelector("#preview .sample-note")');
   check('Run live replaces the sample with the (faked) search', [await ev(`document.querySelectorAll('#preview .sample').length`), await ev(`window.__proxy.length`)], [0, 1]);
 
-  console.log('look: start from a voice');
+  console.log('look: start from a style');
   await step('look');
   const adminBg = await ev(`getComputedStyle(document.documentElement).backgroundColor`);
   await click('[data-key="preset:poster"]'); await settle();
   c = await draft();
-  check('Poster sets the voice, the answers, the surface and the layout', [c.theme.voice, c.theme.fields, c.theme.surface, c.results.layout], ['poster', 'tiles', 'raised', 'list']);
-  check('the preview wears it, and the admin does not', [await ev(`document.querySelector('#preview').closest('[data-voice]')?.dataset.voice ?? document.querySelector('[data-voice]')?.dataset.voice`), await ev(`getComputedStyle(document.documentElement).backgroundColor`) === adminBg], ['poster', true]);
+  check('Poster sets the style, the answers, the surface and the layout', [c.theme.style, c.theme.fields, c.theme.surface, c.results.layout], ['poster', 'tiles', 'raised', 'list']);
+  check('the preview wears it, and the admin does not', [await ev(`document.querySelector('#preview').closest('[data-style]')?.dataset.style ?? document.querySelector('[data-style]')?.dataset.style`), await ev(`getComputedStyle(document.documentElement).backgroundColor`) === adminBg], ['poster', true]);
   check('the chosen preset is marked clearly', await ev(`[...document.querySelectorAll('.preset')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.querySelector('b').textContent)`), ['Poster']);
   await click('[data-key="density:dense"]'); await settle();
   check('fine-tuning one thing means no preset is marked', await ev(`document.querySelectorAll('.preset[aria-pressed=true]').length`), 0);
@@ -85,7 +85,7 @@ try {
   check('the last step says everything checks out and offers the actions', [await q('.checklist .sub'), await ev(`[...document.querySelectorAll('.checklist .actions button')].map(b => b.textContent)`)], ['Everything checks out.', ['Save', 'Export', 'Create the app folder']]);
   await click('.checklist .actions .primary'); await settle();
   check('Save from here saves', (await q('#status')).startsWith('Saved in this browser'), true);
-  check('the recipe is one click away', await q('#json-panel summary'), 'See the recipe (advanced)');
+  check('the whole app as JSON is one click away', await q('#json-panel summary'), 'Advanced: view or edit as JSON');
   await step('idea');
   await set('[data-section=idea] input', ''); await settle();
   await step('publish');

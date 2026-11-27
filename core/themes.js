@@ -6,14 +6,14 @@ export const ACCENTS = ['violet', 'teal', 'blue', 'green', 'orange', 'rose'];
 export const MODES = ['auto', 'light', 'dark'];
 /** The look is a few small choices. Each is a name. */
 export const LOOKS = /** @type {Record<string, string[]>} */ ({
-  voice: ['plain', 'poster', 'fieldguide', 'midnight', 'terminal', 'pocket'], // the overall character
+  style: ['plain', 'poster', 'fieldguide', 'midnight', 'terminal', 'pocket'], // the overall character
   fields: ['pills', 'tiles', 'list', 'chat', 'segmented'], // how a choice question is answered
   density: ['spacious', 'balanced', 'dense'],
   surface: ['card', 'flat', 'raised', 'outlined'],
   flow: ['all', 'one'], // all questions at once, or one at a time
 });
 /** What a config that says nothing gets. */
-export const DEFAULT_LOOK = /** @type {Record<string, string>} */ ({ voice: 'plain', fields: 'pills', density: 'balanced', surface: 'card', flow: 'all' });
+export const DEFAULT_LOOK = /** @type {Record<string, string>} */ ({ style: 'plain', fields: 'pills', density: 'balanced', surface: 'card', flow: 'all' });
 /** The keys a config's `theme` may hold. */
 export const THEME_KEYS = ['accent', 'mode', ...Object.keys(LOOKS)];
 for (const name of ACCENTS) register('accent', name, {});

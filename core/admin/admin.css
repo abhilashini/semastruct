@@ -249,3 +249,10 @@ details.more > summary { cursor: pointer; color: var(--accent); }
 .opts button { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 10px; padding: 6px 14px; font-size: .9rem; }
 .opts button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
 .opts button[aria-pressed="true"]::before { content: "✓ "; }
+/* ---- Responses step ---- */
+.entry { gap: 14px; }
+.when, .then { display: grid; gap: 10px; }
+.cond { display: grid; grid-template-columns: minmax(140px, 220px) auto 1fr auto; gap: 10px; align-items: center; border-left: 3px solid var(--accent); padding-left: 12px; }
+@media (max-width: 700px) { .cond { grid-template-columns: 1fr; } }
+.block { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 10px; background: var(--bg); }
+.note .gap { color: var(--error); }

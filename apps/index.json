@@ -6,6 +6,11 @@
       "description": "Find places nearby that match your vibe and time you can spare for the activity."
     },
     {
+      "id": "star",
+      "title": "STAR Answer Coach",
+      "description": "Pick the kind of question and how senior you are, and get a structure for a STAR answer."
+    },
+    {
       "id": "workout",
       "title": "Workout picker",
       "description": "Tell us how you feel and get workout videos that fit."

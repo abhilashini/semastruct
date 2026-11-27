@@ -3,12 +3,12 @@
 export const STEPS = [
   { id: 'idea', label: 'Idea', hint: 'Say what this app is for and where its answers come from.' },
   { id: 'questions', label: 'Questions', hint: 'Decide what visitors are asked, and what you settle yourself.' },
-  { id: 'notes', label: 'Your notes', hint: 'Write what to say back for the answers that matter.' },
+  { id: 'notes', label: 'Responses', hint: 'Write what to show for each combination of answers.' },
   { id: 'results', label: 'Results', hint: 'Choose what each result shows, and how many.' },
-  { id: 'look', label: 'Look', hint: 'Pick the voice of the app.' },
+  { id: 'look', label: 'Look', hint: 'Choose a style for the app.' },
   { id: 'publish', label: 'Share', hint: 'Check it, save it, and share it.' },
 ];
-/** The steps this app needs: "Your notes" only for a matrix. @param {any} config */
+/** The steps this app needs: "Responses" only for a matrix. @param {any} config */
 export const stepsFor = (config) => STEPS.filter((s) => s.id !== 'notes' || config?.data_source?.type === 'local_matrix');
 /** Which step each editor section lives in. */
 export const STEP_OF_SECTION = /** @type {Record<string, string>} */ ({

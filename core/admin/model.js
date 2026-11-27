@@ -110,7 +110,7 @@ export function setProvider(/** @type {any} */ config, /** @type {string} */ pro
 
 /** Switch to a local matrix file. */
 export function useMatrix(/** @type {any} */ config, file = 'matrix.json') {
-  return { ...config, data_source: { type: 'local_matrix', file } };
+  return { ...config, data_source: { type: 'local_matrix', file }, results: { layout: 'response', fields: {} } };
 }
 
 /**

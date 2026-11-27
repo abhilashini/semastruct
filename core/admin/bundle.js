@@ -19,7 +19,7 @@ export function checkApp(config, matrix, { providers = {} } = {}) {
   const issues = validateConfig(config, { providers });
   if (config?.data_source?.type === 'local_matrix') {
     if (matrix === undefined) issues.push({ path: '$.matrix', message: 'local_matrix apps need matrix data' });
-    else for (const message of validateMatrix(matrix)) issues.push({ path: '$.matrix', message });
+    else for (const message of validateMatrix(matrix, config.questions)) issues.push({ path: '$.matrix', message });
   } else if (matrix !== undefined) {
     issues.push({ path: '$.matrix', message: 'matrix is only used with local_matrix' });
   }

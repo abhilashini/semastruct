@@ -44,7 +44,7 @@ test('checks that a local_matrix file exists and has parts', async () => {
   });
   const byApp = Object.fromEntries((await validateApps(dir)).map((r) => [r.app, r.problems]));
   assert.match(byApp.missing[0], /matrix\.json: cannot be read/);
-  assert.match(byApp.empty[0], /needs a "parts" list/);
+  assert.match(byApp.empty[0], /needs an "entries" list/);
   assert.deepEqual(byApp.ok, []);
 });
 

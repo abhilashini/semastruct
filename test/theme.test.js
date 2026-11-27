@@ -64,20 +64,20 @@ test('validateMatrix reports shape problems', () => {
   assert.deepEqual(validateMatrix({ parts: [{ id: 'a', text: 'x' }, { id: 'b', by: 'k', text: { y: 'z' } }] }), []);
   assert.deepEqual(validateMatrix({ parts: [] }), []);
   assert.deepEqual(validateMatrix(null), ['matrix must be an object']);
-  assert.deepEqual(validateMatrix({}), ['matrix needs a "parts" list']);
+  assert.deepEqual(validateMatrix({}), ['matrix needs an "entries" list (or the older "parts" list)']);
   const msgs = validateMatrix({ parts: [{ text: 'x' }, { id: 'b', text: { y: 'z' } }, { id: 'c', by: 'k', text: { y: 1 } }, { id: 'd', text: 5 }] });
   assert.equal(msgs.length, 4);
 });
-// ---------- the look: voice, fields, density, surface, flow ----------
+// ---------- the look: style, fields, density, surface, flow ----------
 test('every combination of the look choices validates, with every layout', () => {
-  const layouts = names('layout');
+  const layouts = names('layout').filter((l) => l !== 'response'); // the response layout is for matrix apps only
   assert.ok(layouts.includes('timeline'));
   let count = 0;
-  for (const voice of LOOKS.voice) for (const fields of LOOKS.fields) for (const density of LOOKS.density) for (const surface of LOOKS.surface) for (const flow of LOOKS.flow) for (const layout of layouts) {
+  for (const style of LOOKS.style) for (const fields of LOOKS.fields) for (const density of LOOKS.density) for (const surface of LOOKS.surface) for (const flow of LOOKS.flow) for (const layout of layouts) {
     const c = workout();
-    c.theme = { voice, fields, density, surface, flow };
+    c.theme = { style, fields, density, surface, flow };
     c.results.layout = layout;
-    assert.deepEqual(check(c), [], `${voice}/${fields}/${density}/${surface}/${flow}/${layout}`);
+    assert.deepEqual(check(c), [], `${style}/${fields}/${density}/${surface}/${flow}/${layout}`);
     count++;
   }
   assert.equal(count, 6 * 5 * 3 * 4 * 2 * layouts.length);
@@ -99,8 +99,8 @@ test('every look has a default, and the default is one of its names', () => {
 });
 test('applyTheme marks the page with every choice, and fills in the defaults', () => {
   const target = { dataset: {} };
-  applyTheme(target, { voice: 'terminal', flow: 'one' });
-  assert.deepEqual(target.dataset, { accent: 'violet', mode: 'auto', voice: 'terminal', fields: 'pills', density: 'balanced', surface: 'card', flow: 'one' });
+  applyTheme(target, { style: 'terminal', flow: 'one' });
+  assert.deepEqual(target.dataset, { accent: 'violet', mode: 'auto', style: 'terminal', fields: 'pills', density: 'balanced', surface: 'card', flow: 'one' });
 });
 test('every look name has CSS (so a name cannot exist without a look)', () => {
   const css = readFileSync(new URL('../core/looks.css', import.meta.url), 'utf8');

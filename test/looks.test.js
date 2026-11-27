@@ -22,10 +22,10 @@ test('presets are different from each other, and each is recognised after it is 
 });
 test('choices equal to the default are left out, so a plain app stays small', () => {
   const plain = applyPreset(adventure(), 'plain');
-  assert.equal(plain.theme?.voice, undefined);
+  assert.equal(plain.theme?.style, undefined);
   assert.deepEqual(plain.theme, { accent: 'green' }); // the accent is not part of a preset
   const poster = applyPreset(adventure(), 'poster');
-  assert.deepEqual(poster.theme, { accent: 'green', voice: 'poster', fields: 'tiles', surface: 'raised' });
+  assert.deepEqual(poster.theme, { accent: 'green', style: 'poster', fields: 'tiles', surface: 'raised' });
   assert.equal(poster.results.layout, 'list');
 });
 test('a preset leaves the accent and mode alone, and the questions untouched', () => {
@@ -44,7 +44,7 @@ test('after one fine-tune change no preset matches; changing it back matches aga
 test('an empty theme is removed rather than left as {}', () => {
   const c = { ...adventure() };
   delete c.theme;
-  assert.equal('theme' in setLook(setLook(c, 'voice', 'poster'), 'voice', 'plain'), false);
+  assert.equal('theme' in setLook(setLook(c, 'style', 'poster'), 'style', 'plain'), false);
 });
 test('lookOf fills in the defaults, and every look choice has a default', () => {
   const c = adventure();

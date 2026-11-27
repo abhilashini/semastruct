@@ -1,5 +1,5 @@
 // Checks the Questions step: for each setting of an API, ask the visitor / mix answers / decide yourself,
-// the choices a visitor may pick, typed checks, and the "Your notes" step that only a matrix has.
+// the choices a visitor may pick, typed checks, and the "Responses" step that only a matrix has.
 // Makes no real searches and writes nothing.
 //   npm run e2e:questions
 import { fileURLToPath } from 'node:url';
@@ -77,7 +77,7 @@ try {
   check('a typed value is checked against the setting\'s range', await q(`${row('radius_m')} .opt-row:nth-of-type(1) .flag`), 'radius_m must be at least 200.');
 
   console.log('a matrix needs notes, an API does not');
-  check('an API app has no "Your notes" step', await ev(`!document.querySelector('[data-step-id=notes]')`), true);
+  check('an API app has no "Responses" step', await ev(`!document.querySelector('[data-step-id=notes]')`), true);
   await step('idea'); await set('#source-select', '__matrix', 'change'); await settle();
   check('a matrix app does, and its settings are gone', [await ev(`!!document.querySelector('[data-step-id=notes]')`), await ev(`document.querySelectorAll('[data-section=settings] .row-card').length`)], [true, 0]);
   await step('notes');

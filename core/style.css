@@ -81,3 +81,14 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .pick:hover { background: var(--accent); color: var(--accent-text); }
 .chosen .link { margin-left: auto; }
 .chosen input { flex: 1; min-width: 12rem; }
+/* matrix responses: content blocks */
+.response { display: grid; gap: 12px; }
+.because { margin: 10px 0 0; padding-top: 10px; border-top: var(--bw) solid var(--line); font-size: .8rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.response > .because:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.block-text { margin: 0; white-space: pre-wrap; }
+.block-reco { background: var(--card); border: var(--bw) solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 12px 16px; box-shadow: var(--shadow); }
+.block-reco h3 { margin: 0 0 4px; }
+.block-reco p { margin: 0; }
+.block-steps { margin: 0; padding-left: 1.4rem; display: grid; gap: 6px; }
+.block-warning { border: var(--bw) solid var(--error); border-radius: var(--radius); padding: 10px 14px; color: var(--text); background: color-mix(in srgb, var(--error) 10%, var(--card)); }
+.block-warning strong { color: var(--error); }

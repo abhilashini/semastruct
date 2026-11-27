@@ -152,6 +152,7 @@ export function validateConfig(config, { providers = {} } = {}) {
   else {
     onlyKeys(r, ['layout', 'fields'], '$.results');
     if (!has('layout', r.layout)) bad('$.results.layout', `Unknown layout "${r.layout}" (known: ${names('layout').join(', ') || 'none'})`);
+    if (r.layout === 'response' && config.data_source?.type !== 'local_matrix') bad('$.results.layout', 'The response layout is for apps that use a matrix');
     if (!isObj(r.fields)) bad('$.results.fields', 'fields must be an object');
     else {
       onlyKeys(r.fields, FIELDS, '$.results.fields');

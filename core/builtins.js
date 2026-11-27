@@ -3,3 +3,4 @@
 import './operators.js';
 import './questions/index.js';
 import './layouts/index.js';
+import './blocks/index.js';

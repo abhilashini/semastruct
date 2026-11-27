@@ -53,7 +53,7 @@ export async function validateApps(appsDir, only = []) {
     if (typeof file === 'string' && !problems.some((p) => p.startsWith('$.data_source.file'))) {
       try {
         const matrix = JSON.parse(readFileSync(join(dir, file), 'utf8'));
-        for (const message of validateMatrix(matrix)) problems.push(`${file}: ${message}`);
+        for (const message of validateMatrix(matrix, config.questions)) problems.push(`${file}: ${message}`);
       } catch (err) {
         problems.push(`${file}: cannot be read as JSON (${/** @type {Error} */ (err).message.split('\n')[0]})`);
       }

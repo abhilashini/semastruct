@@ -28,7 +28,7 @@ try {
   await waitFor('document.querySelector("#preview form")');
 
   console.log('built-in apps');
-  check('every built-in app is a tile', (await tiles()).sort(), ['Micro Adventure Planner', 'Workout picker', 'Workout picker (Admin UI version)']);
+  check('every built-in app is a tile', (await tiles()).sort(), ['Micro Adventure Planner', 'STAR Answer Coach', 'Workout picker', 'Workout picker (Admin UI version)']);
   check('there are no "Open" or "Open copy" buttons any more', await ev('[...document.querySelectorAll("#library button")].some(b => /^Open/.test(b.textContent))'), false);
   check('a built-in tile has a Run link and no menu', await ev(`(() => { const r = ${tile('Workout picker')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab')]; })()`), ['../../apps/workout/', false]);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`);
