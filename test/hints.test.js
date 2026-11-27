@@ -52,7 +52,7 @@ test('the template example uses this app\'s own questions', () => {
 
 test('no hint mentions an example from another app', () => {
   const texts = [];
-  for (const kit of Object.values(info)) for (const p of kit.params) texts.push(paramHint(p), p.help);
+  for (const kit of Object.values(info)) for (const p of kit.params) texts.push(paramHint(p)); // the hints we write; a kit's own help text may say anything
   texts.push(templateExample(adventure()));
   for (const t of texts) assert.ok(!/recipe|diet|cuisine|workout/i.test(t), t);
 });

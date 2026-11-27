@@ -24,16 +24,16 @@ try {
   check('tabs are hidden', (await rect('.tabs')).visible, false);
   check('the editor is taller than the screen, so it really has to scroll', await ev('(() => { const e = document.getElementById("editor"); return e.scrollHeight > e.clientHeight + 200; })()'), true);
 
-  const before = { top: await rect('.shell-top'), toolbar: await rect('#toolbar'), library: await rect('#library'), preview: await rect('.preview-pane') };
+  const before = { top: await rect('.shell-top'), actions: await rect('#lib-actions'), library: await rect('#library'), preview: await rect('.preview-pane') };
   await ev('(() => { const e = document.getElementById("editor"); e.scrollTop = e.scrollHeight; })()');
   await sleep(200);
-  const after = { top: await rect('.shell-top'), toolbar: await rect('#toolbar'), library: await rect('#library'), preview: await rect('.preview-pane') };
+  const after = { top: await rect('.shell-top'), actions: await rect('#lib-actions'), library: await rect('#library'), preview: await rect('.preview-pane') };
   check('the editor scrolled', (await ev('document.getElementById("editor").scrollTop')) > 300, true);
-  check('the top bar and toolbar did not move', [after.top, after.toolbar], [before.top, before.toolbar]);
-  check('the library and the preview did not move', [after.library, after.preview], [before.library, before.preview]);
-  check('Save is still in view after scrolling', await ev(`(() => { const r = [...document.querySelectorAll('#toolbar button')].find(b => b.textContent === 'Save').getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; })()`), true);
-  await ev(`[...document.querySelectorAll('#toolbar button')].find(b => b.textContent === 'New').click()`);
-  check('a toolbar button still works while scrolled', (await ev('document.getElementById("status").textContent')).length > 0, true);
+  check('the top bar did not move', [after.top], [before.top]);
+  check('the library (with New app and Import) and the preview did not move', [after.library, after.actions, after.preview], [before.library, before.actions, before.preview]);
+  check('New app is still in view after scrolling', await ev(`(() => { const r = [...document.querySelectorAll('#lib-actions button')].find(b => b.textContent === 'New app').getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; })()`), true);
+  await ev(`[...document.querySelectorAll('#lib-actions button')].find(b => b.textContent === 'New app').click()`);
+  check('New app still works while the editor is scrolled', (await ev('document.getElementById("status").textContent')).length > 0, true);
 
   await ev('(() => { const l = document.getElementById("library"); l.style.maxHeight = "120px"; l.scrollTop = 40; })()'); // squeeze it, to show it scrolls by itself
   check('the library has its own scroll', await ev('document.getElementById("library").scrollTop > 0 && document.getElementById("editor").scrollTop > 300'), true);
@@ -57,8 +57,7 @@ try {
   console.log('phone (400 x 800)');
   await resize(400, 800);
   check('no sideways scrolling', await ev('document.documentElement.scrollWidth <= window.innerWidth'), true);
-  check('the toolbar wraps but stays inside the top bar', await ev(`(() => { const t = document.getElementById('toolbar').getBoundingClientRect(), s = document.querySelector('.shell-top').getBoundingClientRect(); return t.bottom <= s.bottom + 1 && t.right <= window.innerWidth; })()`), true);
-  check('every toolbar button is reachable on screen', await ev(`[...document.querySelectorAll('#toolbar button')].every(b => { const r = b.getBoundingClientRect(); return r.right <= window.innerWidth && r.left >= 0; })`), true);
+  check('the top bar is just the title, Home and the status', await ev(`document.querySelectorAll('.shell-top button').length`), 3);
   check('the editor still scrolls on its own and the top bar stays', await ev(`(() => { const e = document.getElementById('editor'); e.scrollTop = 500; return e.scrollTop > 0 && document.querySelector('.shell-top').getBoundingClientRect().top === 0; })()`), true);
   const topH = (await rect('.shell-top')).bottom;
   check(`the top bar leaves most of a phone screen for the form (${topH}px of 800, with a long status message showing)`, topH < 200, true);

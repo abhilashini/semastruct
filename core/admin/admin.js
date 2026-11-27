@@ -86,7 +86,7 @@ function discardOk() {
     return true;
   }
   discardArmed = true;
-  say('You have unsaved changes. Repeat the action to discard them, or press Save first.', 'warn');
+  say('You have unsaved changes. Repeat the action to discard them, or save in the Share step first.', 'warn');
   setTimeout(() => (discardArmed = false), 5000);
   return false;
 }
@@ -112,7 +112,7 @@ const sections = createSections(el('editor'), state, { providers: names, info },
 ]);
 
 function refreshLibrary() {
-  el('library').replaceChildren(
+  el('lib-list').replaceChildren(
     renderLibrary({
       saved: store.list(),
       repo,
@@ -271,7 +271,7 @@ async function importFile(file) {
   say(`Imported "${parsed.config.title}". Press Save to keep it in this browser.`, 'ok');
 }
 
-// ---------- toolbar ----------
+// ---------- the library's own buttons: starting an app or bringing one in. Saving and exporting live in the Share step. ----------
 const fileInput = /** @type {HTMLInputElement} */ (h('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': 'Import an app file' }));
 fileInput.addEventListener('change', () => {
   const file = fileInput.files?.[0];
@@ -281,12 +281,9 @@ fileInput.addEventListener('change', () => {
 // Generate only exists when the local dev server answers. On the hosted site the probe 404s and no button is drawn.
 const canGenerate = await fetch('/__dev/ping').then((r) => r.ok).catch(() => false);
 
-el('toolbar').append(
-  h('button', { type: 'button', class: 'primary', onclick: save }, 'Save'),
-  h('button', { type: 'button', class: 'secondary', onclick: newApp }, 'New'),
+el('lib-actions').append(
+  h('button', { type: 'button', class: 'primary', onclick: newApp }, 'New app'),
   h('button', { type: 'button', class: 'secondary', onclick: () => fileInput.click() }, 'Import'),
-  h('button', { type: 'button', class: 'secondary', onclick: exportApp }, 'Export'),
-  ...(canGenerate ? [h('button', { type: 'button', class: 'secondary', onclick: generate, title: 'Write apps/<id>/ on this machine' }, 'Generate')] : []),
   fileInput,
 );
 

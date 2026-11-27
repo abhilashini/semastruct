@@ -48,6 +48,7 @@
 
 ## Notes
 - Dev endpoints exist only in `server.js` and are absent when `VERCEL` is set.
-- Apps 2 to 4 (adventure, STAR, stargazing) are built in the admin after this spec, as its first real use.
+- The admin now lives in `core/admin/`, and its screens were reworked by the `guided-editor` spec. The save, export, bundle, and Generate logic here still stands.
+- Adventure and the STAR coach were built in the admin after this spec. Stargazing is still to do.
 - The admin never edits `apps/` from the hosted site. Only `npm run create-app` or local Generate writes there.
 - Keys come from `.env.local`. Never read or print them.

@@ -5,6 +5,7 @@
 - Everything that decides behavior is a DOM-free module with tests. The UI is thin glue over those.
 - The core stays as it is, apart from `mount()` accepting an inline matrix.
 - Local generation and hosted export share one bundle format.
+- Paths in this spec say `admin/`. The folder is now `core/admin/`, and the screens follow `guided-editor`.
 
 ## Architecture
 - `admin/index.html` and `admin/admin.js`: library, builder, preview. `admin/run.html`: the runner.

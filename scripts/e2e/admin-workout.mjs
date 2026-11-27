@@ -43,7 +43,7 @@ try {
   // ---- helpers that drive the UI the way a person would
   const setf = (scope, label, value, nth = 0) => ev(`(() => { const root = document.querySelector(${JSON.stringify(scope)}); const ls = [...root.querySelectorAll('label')].filter(l => l.textContent.trim() === ${JSON.stringify(label)}); const l = ls[${nth}]; if (!l) throw new Error('no field "${label}" #${nth} in ${scope}'); const el = l.htmlFor ? document.getElementById(l.htmlFor) : l.querySelector('input'); if (el.type === 'checkbox') { el.checked = ${JSON.stringify(value)}; el.dispatchEvent(new Event('change', { bubbles: true })); } else { el.value = ${JSON.stringify(value)}; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); } })()`);
   const press = (scope, text, nth = 0) => ev(`(() => { const bs = [...document.querySelector(${JSON.stringify(scope)}).querySelectorAll('button')].filter(x => x.textContent.trim() === ${JSON.stringify(text)} || x.getAttribute('aria-label') === ${JSON.stringify(text)}); if (!bs[${nth}]) throw new Error('no button "${text}"'); bs[${nth}].click(); })()`);
-  const toolbar = (label) => ev(`[...document.querySelectorAll('#toolbar button')].find(b => b.textContent === ${JSON.stringify(label)}).click()`);
+  const toolbar = (label) => ev(`[...document.querySelectorAll('.checklist .actions button')].find(b => b.textContent === ${JSON.stringify(label)}).click()`); // the Share step's buttons
   const draft = () => ev('JSON.parse(localStorage["semastruct.draft"]).config');
   const status = () => ev('document.getElementById("status").textContent');
   const card = (n) => `[data-section=questions] .qcard:nth-of-type(${n})`;
@@ -115,7 +115,7 @@ try {
   await toolbar('Save'); await sleep(300);
   check('saved in the browser', (await status()).startsWith('Saved in this browser'), true);
   check('library lists it', await ev('[...document.querySelectorAll("#library .app-row strong")].map(s => s.textContent).includes(' + JSON.stringify(APP.title) + ')'), true);
-  check('the toolbar has no Run link', await ev('!document.querySelector("#toolbar a")'), true);
+  check('there is no Run link outside the tiles', await ev('!document.querySelector("#lib-actions a, .shell-top a:not(.home-link)")'), true);
   const href = await ev('document.querySelector("#library .app-row.current a")?.getAttribute("href")');
   check('the app\'s tile has a Run link to the runner', href, `run.html?app=${APP.id}`);
   await go(`${base}/core/admin/${href}`);
@@ -143,7 +143,7 @@ try {
   console.log(INTO_REPO ? '6. Generate into THIS repo' : '6. Generate (temp copy)');
   await go(`${base}/core/admin/`); await waitFor('document.querySelector("#preview form")');
   check('the draft is still there after a reload', await ev('document.querySelector("[data-section=idea] input").value'), APP.title);
-  await toolbar('Generate'); await sleep(900);
+  await toolbar('Create the app folder'); await sleep(900);
   check('Generate reports the folder', (await status()).startsWith(`Created apps/${APP.id}/ (3 files).`), true);
   const dir = join(work, 'apps', APP.id);
   check('files on disk', readdirSync(dir).sort(), ['app.js', 'config.json', 'index.html']);

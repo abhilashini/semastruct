@@ -23,7 +23,7 @@ try {
   const status = () => ev('document.getElementById("status").textContent');
   const field = (label) => ev(`(() => { const l = [...document.querySelectorAll('[data-section=idea] label')].find(l => l.textContent === ${JSON.stringify(label)}); return document.getElementById(l.htmlFor).value; })()`);
   const typeTitle = (v) => ev(`(() => { const l = [...document.querySelectorAll('[data-section=idea] label')].find(l => l.textContent === 'Give it a name'); const i = document.getElementById(l.htmlFor); i.value = ${JSON.stringify(v)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-  const toolbar = (label) => ev(`[...document.querySelectorAll('#toolbar button')].find(b => b.textContent === ${JSON.stringify(label)}).click()`);
+  const toolbar = (label) => ev(`[...document.querySelectorAll('.checklist .actions button')].find(b => b.textContent === ${JSON.stringify(label)}).click()`); // Save lives in the Share step
   await go(`http://localhost:${port}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
 
@@ -40,7 +40,7 @@ try {
   await ev(`(() => { const l = [...document.querySelectorAll('[data-section=idea] label')].find(l => l.textContent === 'Id'); const i = document.getElementById(l.htmlFor); i.value = 'library-test'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await sleep(300);
   await toolbar('Save'); await sleep(300);
-  check('the toolbar has no Run link, before or after saving', await ev('!document.querySelector("#toolbar a")'), true);
+  check('there is no Run link outside the tiles, before or after saving', await ev('!document.querySelector("#lib-actions a, .shell-top a:not(.home-link)")'), true);
   check('the saved app has a tile with Run and a menu', await ev(`(() => { const r = ${tile('Library test')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab'), r.classList.contains('current')]; })()`), ['run.html?app=library-test', true, true]);
   check('Duplicate and Delete are not visible until the menu opens', await ev(`(() => { const r = ${tile('Library test')}; const m = r.querySelector('.tile-menu'); return [m.hidden, getComputedStyle(m).display]; })()`), [true, 'none']);
 

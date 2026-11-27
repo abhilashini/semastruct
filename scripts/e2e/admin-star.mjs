@@ -142,7 +142,7 @@ try {
   check('and says what each came from', await ev(`[...document.querySelectorAll('#preview .because')].map(e => e.textContent)`), ['Because you chose Conflict', 'Because you chose Senior', 'Because you chose 2 minutes']);
 
   console.log(INTO_REPO ? '6. create apps/star in THIS repo' : '6. create apps/star (temp copy)');
-  await click('#toolbar button', 'Generate'); await sleep(1000);
+  await click('.checklist .actions button', 'Create the app folder'); await sleep(1000);
   check('the folder was created', ((await q('#status')) ?? '').startsWith(`Created apps/${ID}/ (4 files).`), true);
   const dir = join(work, 'apps', ID);
   check('with the four files', readdirSync(dir).sort(), ['app.js', 'config.json', 'index.html', 'matrix.json']);

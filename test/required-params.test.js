@@ -94,7 +94,7 @@ test('Property 3: over every combination of params, "valid" means required param
       checked++;
     }
   }
-  assert.equal(checked, 4 + 16 + 8); // youtube 2 params, openweather 4, places 3
+  assert.equal(checked, Object.values(providers).reduce((n, p) => n + 2 ** p.params.length, 0)); // every combination of every provider's params
 });
 
 test('switching provider in the model leaves required params to bind, and the validator says which', async () => {

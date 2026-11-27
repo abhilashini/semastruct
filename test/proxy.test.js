@@ -200,7 +200,8 @@ test('/api/providers lists each provider\'s params, required params, and either-
   await withServer(providersEndpoint, async (base) => {
     const { body } = await json(base);
     assert.deepEqual(body, providerSchema());
-    assert.deepEqual(Object.keys(body).sort(), ['openweather', 'places', 'youtube']);
+    for (const id of ['openweather', 'places', 'youtube']) assert.ok(id in body, id);
+    assert.deepEqual(Object.keys(body).sort(), Object.keys(providerSchema()).sort());
     assert.deepEqual(body.youtube, { params: ['q', 'maxResults'], required: ['q'], oneOf: [] });
     assert.deepEqual(body.places.required, ['city', 'tag']);
     assert.deepEqual(body.openweather.oneOf, [['q'], ['lat', 'lon']]);

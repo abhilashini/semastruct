@@ -101,7 +101,7 @@ try {
   check('the checklist says everything checks out', await ev('document.querySelector(".checklist .sub")?.textContent'), 'Everything checks out.');
   check('live validation says valid', await ev('document.getElementById("validity").textContent'), '✔ Valid');
   check('the preview asks the three questions', await ev('document.querySelectorAll("#preview .field").length'), 3);
-  await ev(`[...document.querySelectorAll('#toolbar button')].find(b => b.textContent === 'Save').click()`);
+  await ev(`document.querySelector('.checklist .actions .primary').click()`);
   await settle();
   check('Save accepts it', await ev('document.getElementById("status").textContent'), 'Saved in this browser. Use Run on its tile in the library to try it as a standalone app.');
 } catch (err) {

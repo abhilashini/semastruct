@@ -65,7 +65,7 @@ export function renderLibrary({ saved, repo, currentId, onOpen, onOpenRepo, onDu
     'section',
     { class: 'panel' },
     h('h2', {}, 'Saved in this browser'),
-    savedTiles.length ? h('ul', { class: 'app-list' }, savedTiles) : h('p', { class: 'muted' }, 'Nothing saved yet. Build an app and press Save.'),
+    savedTiles.length ? h('ul', { class: 'app-list' }, savedTiles) : h('p', { class: 'muted' }, 'Nothing saved yet. Build an app, then save it in the Share step.'),
     h('h2', {}, 'Built-in apps'),
     repoTiles.length ? h('ul', { class: 'app-list' }, repoTiles) : h('p', { class: 'muted' }, 'None found.'),
     repoTiles.length ? h('p', { class: 'hint' }, 'Click a built-in app to edit a copy of it. The original is never changed.') : null,
