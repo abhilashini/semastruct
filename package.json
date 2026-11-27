@@ -20,6 +20,7 @@
     "e2e:connect": "node scripts/e2e/admin-connect.mjs",
     "e2e:adventure": "node scripts/e2e/admin-adventure.mjs",
     "e2e:looks": "node scripts/e2e/looks.mjs",
-    "e2e": "npm run e2e:layout && npm run e2e:library && npm run e2e:guided && npm run e2e:steps && npm run e2e:connect && npm run e2e:adventure && npm run e2e:looks && npm run e2e:admin"
+    "e2e:share": "node scripts/e2e/share.mjs",
+    "e2e": "npm run e2e:layout && npm run e2e:library && npm run e2e:guided && npm run e2e:steps && npm run e2e:connect && npm run e2e:adventure && npm run e2e:looks && npm run e2e:share && npm run e2e:admin"
   }
 }

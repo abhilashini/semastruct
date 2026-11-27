@@ -29,6 +29,6 @@ export default {
     const out = h('output', { for: id, class: 'slider-value' }, input.value);
     input.addEventListener('input', () => (out.textContent = input.value));
     const ui = shell(q, { forId: id }, h('div', { class: 'slider' }, input, out));
-    return { ...ui, read: () => Number(input.value), focus: () => input.focus() };
+    return { ...ui, read: () => Number(input.value), write: (/** @type {any} */ v) => { input.value = String(v); out.textContent = input.value; }, focus: () => input.focus() };
   },
 };

@@ -25,6 +25,6 @@ export default {
       h('input', { type: 'text', id, maxlength: q.maxLength ?? 200, placeholder: q.placeholder, value: q.default, autocomplete: 'off' })
     );
     const ui = shell(q, { forId: id }, input);
-    return { ...ui, read: () => input.value.trim(), focus: () => input.focus() };
+    return { ...ui, read: () => input.value.trim(), write: (/** @type {any} */ v) => { input.value = String(v); }, focus: () => input.focus() };
   },
 };

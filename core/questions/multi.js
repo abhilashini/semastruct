@@ -27,6 +27,13 @@ export default {
       read() {
         return [...ui.el.querySelectorAll('input:checked')].map((i) => answerOf(q.options[Number(/** @type {HTMLInputElement} */ (i).value)]));
       },
+      write(/** @type {any} */ v) {
+        const want = Array.isArray(v) ? v : [];
+        for (const input of ui.el.querySelectorAll('input')) {
+          const box = /** @type {HTMLInputElement} */ (input);
+          box.checked = want.includes(answerOf(q.options[Number(box.value)]));
+        }
+      },
     };
   },
 };

@@ -29,6 +29,10 @@ export default {
         const picked = /** @type {HTMLInputElement | null} */ (ui.el.querySelector('input:checked'));
         return picked ? answerOf(q.options[Number(picked.value)]) : '';
       },
+      write(/** @type {any} */ v) {
+        const at = q.options.findIndex((/** @type {any} */ o) => answerOf(o) === v);
+        for (const input of ui.el.querySelectorAll('input')) /** @type {HTMLInputElement} */ (input).checked = Number(/** @type {HTMLInputElement} */ (input).value) === at;
+      },
     };
   },
 };

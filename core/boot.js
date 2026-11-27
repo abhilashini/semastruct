@@ -2,6 +2,7 @@
 // Browser entry. boot() loads a config; mount() renders one (the admin preview calls mount directly).
 import './builtins.js';
 import { h } from './dom.js';
+import { decodeAnswers, describeAnswers, encodeAnswers } from './answers.js';
 import { get, register } from './registry.js';
 import { runApp } from './run.js';
 import { applyTheme } from './themes.js';
@@ -33,7 +34,7 @@ export async function boot(root, { config: configPath, extend }) {
     if (extend) (await extend()).default?.({ register });
     const issues = validateConfig(config, { providers });
     if (issues.length) return showProblem(root, 'This app has a configuration problem.', issues.map((i) => `${i.path}: ${i.message}`));
-    mount(root, config, { configUrl, themeTarget: document.documentElement });
+    mount(root, config, { configUrl, themeTarget: document.documentElement, share: true });
   } catch (err) {
     showProblem(root, err instanceof Error ? err.message : 'Something went wrong.');
   }
@@ -47,7 +48,7 @@ export async function boot(root, { config: configPath, extend }) {
  *   (the whole page for a standalone app; the root itself for a preview). `sample` shows labelled example
  *   results before anything is searched (the admin preview). `submitLabel` renames the button.
  */
-export function mount(root, config, { configUrl = location.href, matrix, themeTarget = root, sample, submitLabel = 'Show results' } = {}) {
+export function mount(root, config, { configUrl = location.href, matrix, themeTarget = root, sample, submitLabel = 'Show results', share = false } = {}) {
   applyTheme(themeTarget, config.theme);
   const controls = config.questions.map((/** @type {any} */ q) => ({ q, ui: get('question', q.type).render(q) }));
   const layout = get('layout', config.results.layout);
@@ -108,7 +109,11 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
     try {
       const items = await runApp(config, answers, { configUrl, matrix });
       if (mine !== latest) return;
-      results.replaceChildren(items.length ? layout.render(items, config.results.fields) : h('p', { class: 'status' }, 'No results. Try different answers.'));
+      results.replaceChildren(
+        chosenBar(answers),
+        items.length ? layout.render(items, config.results.fields) : h('p', { class: 'status' }, 'No results. Try different answers.'),
+      );
+      if (share) history.replaceState(null, '', `#${encodeAnswers(answers)}`);
     } catch (err) {
       if (mine !== latest) return;
       results.replaceChildren(h('p', { class: 'status error', role: 'alert' }, err instanceof Error ? err.message : 'Something went wrong.'));
@@ -120,6 +125,34 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
     }
   });
 
+  /** Move to a question, so a visitor can change one answer. @param {number} i */
+  function goTo(i) {
+    if (stepwise) show(i, true);
+    else {
+      controls[i].ui.el.scrollIntoView?.({ block: 'center' });
+      controls[i].ui.focus();
+    }
+  }
+  /** "What you chose": each answer as a button that jumps back to its question, plus a Copy link button. @param {Record<string, any>} answers */
+  function chosenBar(answers) {
+    const said = describeAnswers(config.questions, answers);
+    if (!said.length) return h('span', {});
+    const chips = said.map((a) => h('button', { type: 'button', class: 'pick', 'aria-label': `${a.question} ${a.text}. Change this answer`, onclick: () => goTo(config.questions.findIndex((/** @type {any} */ q) => q.id === a.id)) }, a.text));
+    const copy = share ? h('button', { type: 'button', class: 'link', onclick: () => copyLink(copy, answers) }, 'Copy a link to these results') : null;
+    return h('div', { class: 'chosen' }, h('span', { class: 'muted' }, 'What you chose:'), chips, copy);
+  }
+  /** @param {HTMLElement} button @param {Record<string, any>} answers */
+  async function copyLink(button, answers) {
+    const url = `${location.origin}${location.pathname}${location.search}#${encodeAnswers(answers)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      button.textContent = 'Link copied';
+    } catch {
+      const box = /** @type {HTMLInputElement} */ (h('input', { type: 'text', readonly: true, value: url, 'aria-label': 'Link to these results' }));
+      button.replaceWith(box);
+      box.select();
+    }
+  }
   if (sample) {
     results.replaceChildren(
       h('div', { class: 'sample' }, h('p', { class: 'sample-note' }, sample.note), sample.items.length ? layout.render(sample.items, config.results.fields) : null),
@@ -127,4 +160,13 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
   }
 
   root.replaceChildren(h('header', {}, h('h1', {}, config.title), config.description ? h('p', { class: 'lead' }, config.description) : null), form, results);
+  if (share) {
+    // A link carries answers. Put them in the form and search, as if the visitor had answered.
+    const saved = decodeAnswers(location.hash, config.questions);
+    if (Object.keys(saved).length) {
+      for (const { q, ui } of controls) if (Object.hasOwn(saved, q.id)) ui.write?.(saved[q.id]);
+      if (stepwise) show(last);
+      form.requestSubmit();
+    }
+  }
 }
