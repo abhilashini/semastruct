@@ -1,0 +1,47 @@
+{
+    "items": [
+        {
+            "strMeal": "Acaraje black-eyed pea fritters with shrimp filling",
+            "strMealThumb": "https://www.themealdb.com/images/media/meals/dxs5t71782678369.jpg",
+            "idMeal": "53483",
+            "strArea": null,
+            "strCountry": "Brazil"
+        },
+        {
+            "strMeal": "Amok Trey – Cambodian Fish Curry",
+            "strMealThumb": "https://www.themealdb.com/images/media/meals/diuub11782687570.jpg",
+            "idMeal": "53495",
+            "strArea": null,
+            "strCountry": "Cambodia"
+        },
+        {
+            "strMeal": "Arroz con gambas y calamar",
+            "strMealThumb": "https://www.themealdb.com/images/media/meals/jc6oub1763196663.jpg",
+            "idMeal": "53147",
+            "strArea": "Spanish",
+            "strCountry": "Spain"
+        },
+        {
+            "strMeal": "Bahia-style Moqueca prawn stew",
+            "strMealThumb": "https://www.themealdb.com/images/media/meals/e2kcut1782591669.jpg",
+            "idMeal": "53481",
+            "strArea": null,
+            "strCountry": "Brazil"
+        },
+        {
+            "strMeal": "Baked salmon with fennel & tomatoes",
+            "strMealThumb": "https://www.themealdb.com/images/media/meals/1548772327.jpg",
+            "idMeal": "52959",
+            "strArea": "British",
+            "strCountry": "United Kingdom"
+        },
+        {
+            "strMeal": "Balchi di Pisca",
+            "strMealThumb": "https://www.themealdb.com/images/media/meals/qqwhw51780093126.jpg",
+            "idMeal": "53440",
+            "strArea": null,
+            "strCountry": "Aruba"
+        }
+    ],
+    "meta": {}
+}

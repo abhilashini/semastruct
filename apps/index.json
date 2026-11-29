@@ -1,9 +1,19 @@
 {
   "apps": [
     {
+      "id": "get-recipes",
+      "title": "Get recipes",
+      "description": "Given a category, find recipes in that category"
+    },
+    {
       "id": "adventure",
       "title": "Micro Adventure Planner",
       "description": "Find places nearby that match your vibe and time you can spare for the activity."
+    },
+    {
+      "id": "resume-star-v1",
+      "title": "Resume Star v1",
+      "description": "Given a sentence rewrite it in STAR format"
     },
     {
       "id": "star",

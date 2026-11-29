@@ -156,6 +156,8 @@ test('a generated matrix app is served by the same server and its files are vali
 // These run the real entry points in a fresh process with nothing pre-loaded, the way the server does.
 import { spawnSync } from 'node:child_process';
 const root = new URL('..', import.meta.url).pathname;
+// In a terminal, Node colours the numbers a child prints (FORCE_COLOR). The children here print plain numbers that we read back.
+const plainEnv = { ...process.env, FORCE_COLOR: '0' };
 
 test('a fresh process can generate a valid app (the generator loads its own dependencies)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'fresh-'));
@@ -164,7 +166,7 @@ test('a fresh process can generate a valid app (the generator loads its own depe
     const config = ${JSON.stringify(app('fresh'))};
     const out = generateApp(${JSON.stringify(dir)}, { config }, { providers: { youtube: ['q', 'maxResults'] } });
     console.log(out.files.length);`;
-  const r = spawnSync('node', ['--input-type=module', '-e', script], { cwd: root, encoding: 'utf8' });
+  const r = spawnSync('node', ['--input-type=module', '-e', script], { cwd: root, encoding: 'utf8', env: plainEnv });
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stdout.trim(), '3');
 });
@@ -177,7 +179,7 @@ test('a fresh server process generates over HTTP (the real dev setup, nothing pr
     import { createServer } from './server.js';
     const s = createServer({ appsDir: ${JSON.stringify(apps)} }).listen(0, '127.0.0.1', () => console.log(s.address().port));`;
   const { spawn } = await import('node:child_process');
-  const child = spawn('node', ['--input-type=module', '-e', script], { cwd: root });
+  const child = spawn('node', ['--input-type=module', '-e', script], { cwd: root, env: plainEnv });
   try {
     const port = await new Promise((resolve, reject) => {
       child.stdout.once('data', (d) => resolve(Number(String(d).trim())));

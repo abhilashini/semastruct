@@ -7,6 +7,7 @@
 import openweather from './openweather.js';
 import places from './places.js';
 import youtube from './youtube.js';
+import mealdb from './mealdb.js';
 
 /** @typedef {{
  *   id: string, label: string, keyEnv: string | null, allowedParams: string[],
@@ -16,7 +17,7 @@ import youtube from './youtube.js';
  * }} Provider */
 
 /** @type {Record<string, Provider>} */
-export const providers = { youtube, openweather, places };
+export const providers = { youtube, openweather, places, mealdb };
 
 /** Provider id -> allowed param names. */
 export function providerParams() {

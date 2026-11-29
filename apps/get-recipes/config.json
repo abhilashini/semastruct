@@ -1,0 +1,100 @@
+{
+  "description": "Given a category, find recipes in that category",
+  "questions": [
+    {
+      "id": "category",
+      "type": "single",
+      "label": "Category",
+      "required": true,
+      "options": [
+        {
+          "label": "Beef",
+          "maps_to": "Beef"
+        },
+        {
+          "label": "Breakfast",
+          "maps_to": "Breakfast"
+        },
+        {
+          "label": "Chicken",
+          "maps_to": "Chicken"
+        },
+        {
+          "label": "Dessert",
+          "maps_to": "Dessert"
+        },
+        {
+          "label": "Goat",
+          "maps_to": "Goat"
+        },
+        {
+          "label": "Lamb",
+          "maps_to": "Lamb"
+        },
+        {
+          "label": "Miscellaneous",
+          "maps_to": "Miscellaneous"
+        },
+        {
+          "label": "Pasta",
+          "maps_to": "Pasta"
+        },
+        {
+          "label": "Pork",
+          "maps_to": "Pork"
+        },
+        {
+          "label": "Seafood",
+          "maps_to": "Seafood"
+        },
+        {
+          "label": "Side",
+          "maps_to": "Side"
+        },
+        {
+          "label": "Starter",
+          "maps_to": "Starter"
+        },
+        {
+          "label": "Vegan",
+          "maps_to": "Vegan"
+        },
+        {
+          "label": "Vegetarian",
+          "maps_to": "Vegetarian"
+        }
+      ]
+    }
+  ],
+  "data_source": {
+    "type": "api",
+    "provider": "mealdb",
+    "params": {
+      "category": "{{category}}"
+    }
+  },
+  "results": {
+    "layout": "grid",
+    "fields": {
+      "title": "strMeal",
+      "subtitle": "strCountry",
+      "image": "strMealThumb",
+      "link": "https://www.themealdb.com/meal/{{idMeal}}"
+    }
+  },
+  "title": "Get recipes",
+  "id": "get-recipes",
+  "transform": {
+    "sort": {
+      "path": "strMeal",
+      "dir": "asc"
+    },
+    "limit": 10
+  },
+  "theme": {
+    "accent": "orange",
+    "mode": "light",
+    "density": "dense",
+    "surface": "flat"
+  }
+}

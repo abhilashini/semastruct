@@ -9,15 +9,15 @@ Worked example: TheMealDB recipes. Any JSON API that answers a GET works the sam
 - Open `https://www.themealdb.com/api/json/v1/1/filter.php?c=Seafood`. The `1` in the path is the free test key, so there is no secret to hold.
 - The answer is `{"meals": [{"strMeal", "strMealThumb", "idMeal", ...}]}`. Those are your result fields.
 - `https://www.themealdb.com/api/json/v1/1/list.php?c=list` lists the 14 categories. They become the allowed values of your one setting.
-- The API takes one filter at a time (category, area, or ingredient). Start with `category` only.
+- The API takes one filter at a time (category, area, or ingredient). Use `category` only. How many results show is chosen later in the Results step, not in the provider.
 ## 2. Write the provider
-- Copy `api/_providers/youtube.js` as a starting point and read it once. `defineProvider` checks your description when the file loads, so a mistake fails at once with a plain message.
+- Copy `api/_providers/youtube.js` as a starting point. `docs/provider-fields.md` explains every field, and `docs/examples/mealdb.js` is a finished version to compare with. A mistake fails at once, with a plain message.
 - Fill in: `id`, `label`, `keyEnv: null` (no key), `quota` (one sentence), `params`, `calls`, `resultFields`, `sample`, and `run`.
-- `params`: `{ name: 'category', type: 'enum', required: true, help: '…', values: [{ value: 'Seafood', label: 'Seafood' }, …] }`. Add an optional `limit` number if you like.
+- `params`: one setting, `{ name: 'category', type: 'enum', required: true, help: '…', values: [{ value: 'Seafood', label: 'Seafood' }, …] }`. The values are the 14 categories from step 1.
 - `calls`: the request you make, written once: method, url, and `query: { c: '{{category}}' }`. A test compares it with the request `run` really sends.
-- `run(params, { fetch })`: build the URL, call `getJson(fetch, 'TheMealDB', url.href)` from `../_lib/provider.js`, return `{ items: body.meals ?? [], meta: {} }`.
+- `run(params, { fetch })`: reject a category that is not in the list, build the URL with `c=` set to it, call `getJson(fetch, 'TheMealDB', url.href)` from `../_lib/provider.js`, and return `{ items: body.meals ?? [], meta: {} }`.
 ## 3. Sample and register
-- Save six meals from the real answer as `{ "items": [ … ], "meta": {} }` in `api/_providers/samples/mealdb.json`. A test wants at least three items, and every result field must resolve in them.
+- `api/_providers/samples/mealdb.json` is `{ "items": [ six meals ], "meta": {} }`. Take the meals from the real answer's `meals` list. Do not paste the whole answer, which has `meals` at the top. `docs/examples/mealdb.sample.json` shows the shape.
 - In `api/_providers/index.js`, import it and add it to the `providers` object.
 - A key would also go in `.env.example`, `.env.local`, and Vercel. This one has none.
 ## 4. Check

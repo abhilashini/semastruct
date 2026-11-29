@@ -1,0 +1,1101 @@
+{
+  "entries": [
+    {
+      "match": {
+        "single": "Engineering",
+        "multi": "Speed",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Automated {{action}} to resolve {{situation}}, cutting turnaround time by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Accelerated, Optimized, Streamlined."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Engineering",
+        "multi": "Speed",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "We were dealing with {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to cut turnaround time by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I engineered and automated {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This reduced turnaround time by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Engineering",
+        "multi": "Speed",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Technical Delivery",
+          "text": "Automated {{action}} to eliminate {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Speed)",
+          "text": "Delivered a {{metric}} turnaround-time improvement {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Engineering",
+        "multi": "Cost Savings",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Consolidated {{action}} to resolve {{situation}}, cutting operational Cost Savingss by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Refactored, Right-sized, Migrated."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Engineering",
+        "multi": "Cost Savings",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "We were dealing with {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to reduce operational Cost Savingss by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I refactored and consolidated {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This cut operational Cost Savingss by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Engineering",
+        "multi": "Cost Savings",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Technical Delivery",
+          "text": "Consolidated and right-sized {{action}} to resolve {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Cost Savings)",
+          "text": "Delivered {{metric}} in operational Cost Savings savings {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Engineering",
+        "multi": "Reliability",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Hardened {{action}} to eliminate {{situation}}, lowering error rates by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Stabilized, Re-architected, Instrumented."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Engineering",
+        "multi": "Reliability",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "We were dealing with {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to lower error and incident rates by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I hardened and instrumented {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This reduced errors and incidents by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Engineering",
+        "multi": "Reliability",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Technical Delivery",
+          "text": "Hardened and stabilized {{action}} to eliminate {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Reliability)",
+          "text": "Reduced incident and error rates by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Engineering",
+        "multi": "Scale",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Scaled {{action}} to overcome {{situation}}, increasing throughput by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Distributed, Partitioned, Engineered."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Engineering",
+        "multi": "Scale",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "We were dealing with {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to grow system capacity and throughput by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I architected and Scaled {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This expanded capacity and throughput by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Engineering",
+        "multi": "Scale",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Technical Delivery",
+          "text": "Scaled and distributed {{action}} to overcome {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Scale)",
+          "text": "Increased system capacity and throughput by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations",
+        "multi": "Speed",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Streamlined {{action}} to fix {{situation}}, cutting turnaround time by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Expedited, Simplified, Restructured."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations",
+        "multi": "Speed",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "Our workflow was slowed down by {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to cut turnaround time by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I restructured and streamlined {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This shortened turnaround time by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations",
+        "multi": "Speed",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Operational Execution",
+          "text": "Streamlined {{action}} to remove bottlenecks from {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Speed)",
+          "text": "Delivered a {{metric}} turnaround-time improvement {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations",
+        "multi": "Cost Savings",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Audited {{action}} to resolve {{situation}}, cutting operational Cost Savingss by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Negotiated, Eliminated, Reallocated."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations",
+        "multi": "Cost Savings",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "Our budget was strained by {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to cut operational spend by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I audited and renegotiated {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This reduced operational Cost Savingss by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations",
+        "multi": "Cost Savings",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Operational Execution",
+          "text": "Audited and reallocated {{action}} to resolve {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Cost Savings)",
+          "text": "Achieved {{metric}} in Cost Savings savings {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations",
+        "multi": "Reliability",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Standardized {{action}} to eliminate {{situation}}, lowering error rates by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Enforced, Documented, Systematized."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations",
+        "multi": "Reliability",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "Our processes were disrupted by {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to reduce operational errors by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I documented and standardized {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This lowered process errors by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations",
+        "multi": "Reliability",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Operational Execution",
+          "text": "Standardized and enforced {{action}} to eliminate {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Reliability)",
+          "text": "Lowered operational error rates by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations",
+        "multi": "Scale",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Expanded {{action}} to overcome {{situation}}, increasing operational capacity by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Coordinated, Rolled out, Unified."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations",
+        "multi": "Scale",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "Our Operations hit a ceiling due to {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to expand operational capacity by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I coordinated and rolled out {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This increased operational capacity by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations",
+        "multi": "Scale",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Operational Execution",
+          "text": "Expanded and rolled out {{action}} to overcome {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Scale)",
+          "text": "Increased operational capacity by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership",
+        "multi": "Speed",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Directed {{action}} to unblock {{situation}}, cutting turnaround time by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Unblocked, Aligned, Prioritized."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership",
+        "multi": "Speed",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "The team was stalled by {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to align stakeholders and cut delivery time by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I reprioritized roadmaps and directed {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "The team cut turnaround time by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership",
+        "multi": "Speed",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Leadership & Alignment",
+          "text": "Aligned cross-functional teams and directed {{action}} to unblock {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Speed)",
+          "text": "Drove a {{metric}} turnaround-time improvement {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership",
+        "multi": "Cost Savings",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Rebalanced {{action}} to resolve {{situation}}, cutting operational Cost Savingss by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Trimmed, Governed, Optimized."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership",
+        "multi": "Cost Savings",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "The organization was absorbing rising Cost Savingss from {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to reduce departmental spend by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I aligned budget owners and rebalanced {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This reduced operational spend by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership",
+        "multi": "Cost Savings",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Leadership & Alignment",
+          "text": "Governed resource trade-offs and rebalanced {{action}} to resolve {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Cost Savings)",
+          "text": "Delivered {{metric}} in Cost Savings reductions {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership",
+        "multi": "Reliability",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Instituted {{action}} to address {{situation}}, lowering incident rates by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Established, Formalized, Championed."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership",
+        "multi": "Reliability",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "The organization faced recurring disruptions from {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to lower incident frequency by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I set clear ownership and instituted {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This cut incident rates by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership",
+        "multi": "Reliability",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Leadership & Alignment",
+          "text": "Established accountability and instituted {{action}} to resolve {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Reliability)",
+          "text": "Reduced incident rates by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership",
+        "multi": "Scale",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Spearheaded {{action}} to overcome {{situation}}, increasing team capacity by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Orchestrated, Launched, Grew."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership",
+        "multi": "Scale",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "Team growth was constrained by {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to Scale team output and capacity by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I aligned Leadership and spearheaded {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This grew team capacity by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership",
+        "multi": "Scale",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Leadership & Alignment",
+          "text": "Spearheaded and orchestrated {{action}} to overcome {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Scale)",
+          "text": "Expanded team capacity by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support",
+        "multi": "Speed",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Introduced {{action}} to fix {{situation}}, cutting response time by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Triaged, Resolved, Shortened."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support",
+        "multi": "Speed",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "Customers were experiencing delays due to {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to cut response and resolution time by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I built and introduced {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This shortened customer response time by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support",
+        "multi": "Speed",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Customer multi",
+          "text": "Introduced {{action}} to resolve {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Speed)",
+          "text": "Cut customer response time by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support",
+        "multi": "Cost Savings",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Implemented {{action}} to curb {{situation}}, reducing Customer Support Cost Savingss by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Deflected, Consolidated, Automated."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support",
+        "multi": "Cost Savings",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "Customer Support volume and Cost Savingss were rising from {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to cut Customer Support Cost Savingss by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I designed and implemented {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This lowered Customer Support Cost Savingss by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support",
+        "multi": "Cost Savings",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Customer multi",
+          "text": "Implemented {{action}} to deflect ticket volume from {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Cost Savings)",
+          "text": "Reduced Customer Support Cost Savingss by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support",
+        "multi": "Reliability",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Standardized {{action}} to fix {{situation}}, lowering repeat tickets by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Diagnosed, Remediated, Tracked."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support",
+        "multi": "Reliability",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "Customers were repeatedly hitting {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to cut repeat escalations by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I diagnosed the root pattern and standardized {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This reduced repeat tickets by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support",
+        "multi": "Reliability",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Customer multi",
+          "text": "Diagnosed and standardized {{action}} to fix {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Reliability)",
+          "text": "Lowered repeat ticket volume by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support",
+        "multi": "Scale",
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume Bullet Bullet",
+          "text": "Rolled out {{action}} to handle {{situation}}, expanding Customer Support capacity by {{metric}} {{timeframe}}."
+        },
+        {
+          "type": "text",
+          "heading": "Verb Swaps",
+          "text": "Alternate verbs: Onboarded, Enabled, Expanded."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support",
+        "multi": "Scale",
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": "Our Customer Support queue was overwhelmed by {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to expand Customer Support coverage and capacity by {{metric}}."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": "I enabled the team and rolled out {{action}}."
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": "This expanded Customer Support capacity by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support",
+        "multi": "Scale",
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Customer multi",
+          "text": "Enabled the team and rolled out {{action}} to handle {{situation}}."
+        },
+        {
+          "type": "text",
+          "heading": "Measured Outcome (Scale)",
+          "text": "Expanded Customer Support coverage and capacity by {{metric}} {{timeframe}}."
+        }
+      ]
+    },
+    {
+      "match": {
+        "single2": [
+          "Resume Bullet",
+          "Performance Review"
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Brevity Check",
+          "text": "Keep this under two lines and place the metric near the end so Performance Reviewers spot it fast."
+        }
+      ]
+    },
+    {
+      "match": {},
+      "content": [
+        {
+          "type": "text",
+          "heading": "Fact Check",
+          "text": "Verify that {{metric}} reflects your direct contribution rather than the entire organization's total."
+        }
+      ]
+    }
+  ]
+}
