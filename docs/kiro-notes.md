@@ -51,3 +51,14 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 - With that fixed, a new source passes all tests with one new file, one sample, and two lines in a registry.
 - Two tests passed in my piped runs but failed in a real terminal: Node colours numbers a child process prints when the terminal supports colour, and the tests read those numbers back. Found by the author running npm test by hand, which an agent running through a pipe never sees.
 - The author writing a provider by hand found what the tests could not: `params` and `calls` read as the same thing, and `run` repeated the URL. The fields were renamed (`inputs`, `apiRequests`, `displayFields`), and a simple API now needs no `run`.
+## Refactor: most providers need no `run`
+- A provider used to be code (`run`) plus a description of that code (`calls`, `params`, `resultFields`), kept in step by a test. Now a simple API is only data: inputs, one request, where the list sits (`itemsPath`), and a sample. TheMealDB has no `run` at all.
+- It came to light when the author copied `youtube.js` to write a provider by hand and asked three plain questions: what is the difference between `params` and `calls`, why is the URL written twice, and could `run` be made from what is already declared. I had no good answer to any of them.
+- The agent never asked them, because it had written the description after the code. Each of the three providers needed code (YouTube decodes entities, OpenWeather groups by day, places makes two requests with a fallback), so `run` was the truth and the kit only described it.
+## Refactor: what it gives, and what it costs
+- Gains: the URL is written once; every input is checked in one place for every provider (a missing value, an unlisted choice, a non-number) instead of each `run` remembering to; a new simple source is about 35 lines of data and passes all tests; and data can be written by a tool later, which code cannot be safely.
+- Gains: the field names say what they are (`inputs` for what the app asks, `apiRequests` for what is sent, `displayFields` for what is shown), and `provider-types.js` gives the editor a type to check against.
+- Costs: there are now two ways to write a provider. The made `run` handles one GET request, a list at a path, and a key in the query. Anything else (two requests, tidying, a POST) still needs hand-written `run`.
+- Costs: errors from a made `run` are generic, an API that sends an error inside a 200 answer is not noticed, and numbers outside their range are now moved to the nearest value for every provider, which is a behaviour change.
+- Costs: the rename touched about thirty files and many tests, and one wrinkle stays: a config says `data_source.params` while a provider says `inputs`. Rule of thumb: one GET with a list in the answer, write no code; otherwise write `run`.
+
