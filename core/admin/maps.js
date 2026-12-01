@@ -1,17 +1,17 @@
 // @ts-check
 // "Maps to": what a question option may be, given the API param its question feeds. DOM-free.
 import { bindingOf } from './bindings.js';
-/** @typedef {{name: string, type: string, required?: boolean, min?: number, max?: number, default?: any, values?: {value: string, label: string}[], allowCustom?: boolean, pattern?: string, help?: string}} KitParam */
+/** @typedef {{name: string, label?: string, type: string, required?: boolean, min?: number, max?: number, default?: any, values?: {value: string, label: string}[], allowCustom?: boolean, pattern?: string, help?: string}} KitParam */
 /**
  * The param each question feeds on its own (a param set to exactly `{{id}}`), by question id.
  * A question mixed into longer text feeds no single param, so it is left out.
- * @param {any} config @param {{params?: KitParam[]} | undefined} kit @returns {Record<string, KitParam>}
+ * @param {any} config @param {{inputs?: KitParam[]} | undefined} kit @returns {Record<string, KitParam>}
  */
 export function paramsByQuestion(config, kit) {
   /** @type {Record<string, KitParam>} */
   const out = {};
   if (config?.data_source?.type !== 'api') return out;
-  for (const p of kit?.params ?? []) {
+  for (const p of kit?.inputs ?? []) {
     const b = bindingOf(p.name, config.data_source.params?.[p.name]);
     if (b.kind === 'question' && !out[b.question]) out[b.question] = p;
   }
@@ -48,7 +48,7 @@ export function choicesFor(param, current) {
  * @param {KitParam} param @param {number} [max]
  */
 export function questionFromParam(param, max = 8) {
-  const label = param.name.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  const label = param.label ?? param.name.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
   if (param.type === 'enum' && param.values?.length) {
     return { type: 'single', label, required: true, options: param.values.slice(0, max).map((v) => ({ label: v.label, maps_to: v.value })) };
   }

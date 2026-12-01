@@ -6,6 +6,7 @@ import { names } from '../../registry.js';
 import { LOOKS } from '../../themes.js';
 import { PRESETS, applyPreset, lookOf, presetOf, setLook } from '../looks.js';
 import { setIn } from '../model.js';
+import { drawer } from './field.js';
 const cap = (/** @type {string} */ s) => s.charAt(0).toUpperCase() + s.slice(1);
 const NAMES = /** @type {Record<string, string>} */ ({ fieldguide: 'Field guide', segmented: 'Segmented', flow_one: 'One at a time', all: 'All at once', one: 'One at a time' });
 const GROUPS = /** @type {[string, string][]} */ ([
@@ -35,7 +36,7 @@ export function renderLook(state) {
     h('h2', {}, 'Choose a style'),
     h('p', { class: 'sub' }, 'Start from a ready-made style. Adjust the details only if you want to.'),
     h('div', { class: 'presets' }, presets),
-    h('details', { class: 'more' }, h('summary', {}, 'Adjust details'), GROUPS.filter(([k]) => !(k === 'layout' && config.data_source?.type === 'local_matrix')).map(([k, q]) => group(k, q))),
+    drawer('look-details', 'Adjust details', GROUPS.filter(([k]) => !(k === 'layout' && config.data_source?.type === 'local_matrix')).map(([k, q]) => group(k, q))),
     h('div', { class: 'dim' }, h('h3', {}, 'Accent'), h('div', { class: 'swatches', role: 'group', 'aria-label': 'Accent color' }, swatches)),
     h('div', { class: 'dim' }, h('h3', {}, 'Light or dark mode'), h('div', { class: 'opts', role: 'group', 'aria-label': 'Mode' }, modes), h('p', { class: 'hint' }, "Auto follows the visitor's system setting.")),
     h('div', { class: 'note' }, h('b', {}, 'Whatever the style,'), ' visitors see what they chose as buttons they can change, and a link they can share.'));

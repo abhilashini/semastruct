@@ -33,7 +33,7 @@ test('every param of every kit lands in exactly one place', () => {
   for (const [id, kit] of Object.entries(info)) {
     const g = groupParams(kit);
     const all = [...g.required, ...g.groups.flat(), ...g.optional].map((p) => p.name).sort();
-    assert.deepEqual(all, kit.params.map((p) => p.name).sort(), id);
+    assert.deepEqual(all, kit.inputs.map((p) => p.name).sort(), id);
   }
 });
 
@@ -52,24 +52,24 @@ test('the template example uses this app\'s own questions', () => {
 
 test('no hint mentions an example from another app', () => {
   const texts = [];
-  for (const kit of Object.values(info)) for (const p of kit.params) texts.push(paramHint(p)); // the hints we write; a kit's own help text may say anything
+  for (const kit of Object.values(info)) for (const p of kit.inputs) texts.push(paramHint(p)); // the hints we write; a kit's own help text may say anything
   texts.push(templateExample(adventure()));
   for (const t of texts) assert.ok(!/recipe|diet|cuisine|workout/i.test(t), t);
 });
 
 test('placeholders for a param: a real value for lists and numbers, an answer for text', () => {
-  const p = (name) => info.places.params.find((x) => x.name === name);
+  const p = (name) => info.places.inputs.find((x) => x.name === name);
   assert.equal(paramPlaceholder(p('tag'), adventure()), 'leisure=park');
   assert.equal(paramPlaceholder(p('radius_m'), adventure()), '2000');
   assert.equal(paramPlaceholder(p('city'), adventure()), '{{city}}');
   assert.equal(paramPlaceholder(p('city'), { questions: [] }), '');
   assert.equal(paramPlaceholder({ type: 'number', min: 3 }, {}), '', 'a range is not an example value');
   assert.equal(paramPlaceholder({ type: 'number', min: 3, default: 5 }, {}), '5');
-  assert.equal(paramPlaceholder(info.openweather.params.find((x) => x.name === 'lat'), {}), '');
+  assert.equal(paramPlaceholder(info.openweather.inputs.find((x) => x.name === 'lat'), {}), '');
 });
 
 test('the range and value hints say what a param takes', () => {
-  const param = (id, name) => info[id].params.find((x) => x.name === name);
+  const param = (id, name) => info[id].inputs.find((x) => x.name === name);
   assert.equal(paramHint(param('youtube', 'maxResults')), 'A number from 1 to 12 (default 6).');
   assert.ok(!/Pick one.*Pick one/s.test(`${param('places', 'tag').help} ${paramHint(param('places', 'tag'))}`), 'the tag text does not say "pick one" twice');
   assert.equal(paramHint(param('openweather', 'lat')), 'A number from -90 to 90.');
@@ -143,7 +143,7 @@ test('an either-or provider reports the missing group, and is happy with either 
 test('a matrix app, a missing kit, and junk params give nothing or stay calm', () => {
   assert.equal(describeCalls({ data_source: { type: 'local_matrix', file: 'm.json' } }, info.places), null);
   assert.equal(describeCalls(blankConfig(), undefined), null);
-  assert.equal(describeCalls(blankConfig(), { params: [], calls: [] }), null);
+  assert.equal(describeCalls(blankConfig(), { inputs: [], apiRequests: [] }), null);
   assert.doesNotThrow(() => describeCalls({ ...blankConfig(), data_source: { type: 'api', provider: 'youtube', params: null } }, info.youtube));
 });
 

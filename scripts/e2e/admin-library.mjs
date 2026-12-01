@@ -28,7 +28,8 @@ try {
   await waitFor('document.querySelector("#preview form")');
 
   console.log('built-in apps');
-  check('every built-in app is a tile', (await tiles()).sort(), ['Micro Adventure Planner', 'STAR Answer Coach', 'Workout picker', 'Workout picker (Admin UI version)']);
+  const built = await tiles();
+  check('every built-in app is a tile (apps added later may be there too)', ['Micro Adventure Planner', 'STAR Answer Coach', 'Workout picker', 'Workout picker (Admin UI version)'].every((t) => built.includes(t)), true);
   check('there are no "Open" or "Open copy" buttons any more', await ev('[...document.querySelectorAll("#library button")].some(b => /^Open/.test(b.textContent))'), false);
   check('a built-in tile has a Run link and no menu', await ev(`(() => { const r = ${tile('Workout picker')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab')]; })()`), ['../../apps/workout/', false]);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`);
@@ -37,7 +38,6 @@ try {
 
   console.log('saving, then the tile of a saved app');
   await typeTitle('Library test'); 
-  await ev(`(() => { const l = [...document.querySelectorAll('[data-section=idea] label')].find(l => l.textContent === 'Id'); const i = document.getElementById(l.htmlFor); i.value = 'library-test'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await sleep(300);
   await toolbar('Save'); await sleep(300);
   check('there is no Run link outside the tiles, before or after saving', await ev('!document.querySelector("#lib-actions a, .shell-top a:not(.home-link)")'), true);
@@ -76,6 +76,7 @@ try {
 
   console.log('opening, the unsaved-changes guard, and the keyboard');
   await typeTitle('Edited but not saved');
+  check('renaming a saved app does not change its id', await ev('JSON.parse(localStorage["semastruct.draft"]).config.id'), 'library-test');
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(300);
   check('opening another app with unsaved changes asks first', [(await status()).startsWith('You have unsaved changes'), await field('Give it a name')], [true, 'Edited but not saved']);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(300);

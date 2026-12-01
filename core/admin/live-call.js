@@ -20,17 +20,17 @@ import { sampleAnswers } from './sample.js';
  */
 export function describeCalls(config, kit) {
   const ds = config?.data_source;
-  if (ds?.type !== 'api' || !kit?.calls?.length) return null;
+  if (ds?.type !== 'api' || !kit?.apiRequests?.length) return null;
   const params = ds.params && typeof ds.params === 'object' ? ds.params : {};
   const answers = sampleAnswers(config);
   const values = buildParams(params, answers);
-  const defaults = Object.fromEntries((kit.params ?? []).filter((p) => p.default !== undefined).map((p) => [p.name, p.default]));
+  const defaults = Object.fromEntries((kit.inputs ?? []).filter((p) => p.default !== undefined).map((p) => [p.name, p.default]));
   const keyState = !kit.key ? 'none' : kit.key.configured ? 'set' : 'missing';
   const key = keyState === 'none' ? undefined : keyState === 'set' ? '‹key: set on the server›' : '‹key: NOT SET on the server›';
   return {
-    calls: kit.calls.map((c) => renderCall(c, values, { defaults, key })),
+    calls: kit.apiRequests.map((c) => renderCall(c, values, { defaults, key })),
     answers,
-    unbound: (kit.params ?? []).filter((p) => p.required && !isBound(params[p.name])).map((p) => p.name),
+    unbound: (kit.inputs ?? []).filter((p) => p.required && !isBound(params[p.name])).map((p) => p.name),
     groupMissing: kit.oneOf?.length && !kit.oneOf.some((g) => g.every((n) => isBound(params[n]))) ? kit.oneOf : null,
     keyState,
   };

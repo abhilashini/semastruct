@@ -26,6 +26,19 @@ export function selectField({ label, value, options, onChange, hint }) {
   return h('div', { class: 'field' }, h('label', { for: id }, label), select, hint ? h('p', { class: 'hint' }, hint) : null);
 }
 
+/** Which drawers the author has opened, so a rebuild of the section does not close them. */
+const opened = new Set();
+/**
+ * A drawer (details) that stays as the author left it. Only the author closes it.
+ * @param {string} key a name that stays the same across rebuilds
+ * @param {string} title
+ * @param {...any} children
+ */
+export function drawer(key, title, ...children) {
+  const el = /** @type {HTMLDetailsElement} */ (h('details', { class: 'more', open: opened.has(key) }, h('summary', {}, title), ...children));
+  el.addEventListener('toggle', () => (el.open ? opened.add(key) : opened.delete(key)));
+  return el;
+}
 /** @param {{label: string, checked?: boolean, onChange: (checked: boolean) => void}} o */
 export function checkField({ label, checked = false, onChange }) {
   const input = h('input', { type: 'checkbox', checked });

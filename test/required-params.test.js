@@ -67,7 +67,7 @@ test('the three real apps in the repo still validate under the stricter rules', 
 // ---------- Property 2: the kit and the validator agree on which params exist ----------
 test('Property 2: the validator accepts exactly the params a kit lists', () => {
   for (const [id, p] of Object.entries(providers)) {
-    for (const { name } of p.params) {
+    for (const { name } of p.inputs) {
       const r = issues(withParams(id, { [name]: 'x' })).filter((i) => i.path === `$.data_source.params.${name}`);
       assert.deepEqual(r.filter((i) => /not allowed/.test(i.message)), [], `${id}.${name} should be accepted`);
     }
@@ -82,19 +82,19 @@ test('Property 2: the validator accepts exactly the params a kit lists', () => {
 test('Property 3: over every combination of params, "valid" means required params and one whole group are bound', () => {
   let checked = 0;
   for (const [id, p] of Object.entries(providers)) {
-    const names = p.params.map((x) => x.name);
+    const names = p.inputs.map((x) => x.name);
     for (let mask = 0; mask < 1 << names.length; mask++) {
       const bound = names.filter((_, i) => mask & (1 << i));
-      const params = Object.fromEntries(bound.map((n) => [n, p.params.find((x) => x.name === n).type === 'number' ? 5 : '{{topic}}']));
+      const params = Object.fromEntries(bound.map((n) => [n, p.inputs.find((x) => x.name === n).type === 'number' ? 5 : '{{topic}}']));
       // what the kit says is needed, worked out separately from the validator
-      const requiredOk = p.params.filter((x) => x.required).every((x) => bound.includes(x.name));
+      const requiredOk = p.inputs.filter((x) => x.required).every((x) => bound.includes(x.name));
       const groupOk = !(p.oneOf?.length) || p.oneOf.some((g) => g.every((n) => bound.includes(n)));
       const valid = needs(withParams(id, params)).length === 0;
       assert.equal(valid, requiredOk && groupOk, `${id} with [${bound.join(', ')}]`);
       checked++;
     }
   }
-  assert.equal(checked, Object.values(providers).reduce((n, p) => n + 2 ** p.params.length, 0)); // every combination of every provider's params
+  assert.equal(checked, Object.values(providers).reduce((n, p) => n + 2 ** p.inputs.length, 0)); // every combination of every provider's params
 });
 
 test('switching provider in the model leaves required params to bind, and the validator says which', async () => {

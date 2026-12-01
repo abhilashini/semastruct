@@ -86,3 +86,13 @@ export async function openBrowser({ width = 1300, height = 900 , steps = false }
     close: () => { try { ws.close(); } catch { /* already closed */ } chrome.kill(); },
   };
 }
+
+/** Questions are named by the admin (`tag`, `how_is_your_energy`), so apps are compared by position: ids become q1, q2, and so on. */
+export function canonicalIds(config, matrix) {
+  const map = Object.fromEntries((config.questions ?? []).map((q, i) => [q.id, `q${i + 1}`]));
+  const swap = (v) => (typeof v === 'string' ? v.replace(/\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g, (m, id) => (map[id] ? `{{${map[id]}}}` : m)) : v);
+  const out = structuredClone(config);
+  out.questions = (out.questions ?? []).map((q) => ({ ...q, id: map[q.id] }));
+  if (out.data_source?.params) out.data_source.params = Object.fromEntries(Object.entries(out.data_source.params).map(([k, v]) => [k, swap(v)]));
+  return out;
+}

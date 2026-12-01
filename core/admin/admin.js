@@ -5,7 +5,7 @@ import { h } from '../dom.js';
 import { MAX_BYTES, makeBundle, parseBundle } from './bundle.js';
 import { download } from './download.js';
 import { providerNames } from '../validate.js';
-import { blankConfig, duplicateConfig } from './model.js';
+import { appIdFrom, blankConfig, duplicateConfig } from './model.js';
 import { loadRepoApp, loadRepoApps } from './repo.js';
 import { createState } from './state.js';
 import { createStore } from './store.js';
@@ -47,7 +47,12 @@ const store = createStore(pickStorage());
 // Start from the autosaved working copy when there is one.
 const draft = store.getDraft();
 const restored = Boolean(draft && typeof draft.config === 'object' && draft.config);
-const state = createState(restored ? { config: draft?.config, matrix: draft?.matrix, from: draft?.from ?? null } : { config: blankConfig(), from: null });
+/** A blank app whose id is free in the library and the apps folder. */
+function freshConfig() {
+  const blank = blankConfig();
+  return { ...blank, id: appIdFrom(blank.title, [...store.list().map((a) => a.id), ...repo.map((a) => a.id)]) };
+}
+const state = createState(restored ? { config: draft?.config, matrix: draft?.matrix, from: draft?.from ?? null } : { config: freshConfig(), from: null });
 
 // ---------- messages ----------
 /** @param {string} message @param {'ok' | 'warn' | 'error' | ''} [kind] */
@@ -75,7 +80,7 @@ let overwriteArmed = /** @type {string | null} */ (null);
 function isDirty() {
   const { config, matrix, from } = state.get();
   const saved = from ? store.get(from) : undefined;
-  const baseline = saved ? { config: saved.config, matrix: saved.matrix } : { config: blankConfig(), matrix: undefined };
+  const baseline = saved ? { config: saved.config, matrix: saved.matrix } : { config: freshConfig(), matrix: undefined };
   return JSON.stringify({ config, matrix }) !== JSON.stringify(baseline);
 }
 
@@ -101,7 +106,7 @@ for (const b of document.querySelectorAll('.tabs [data-tab]')) b.addEventListene
 
 // ---------- rendering ----------
 
-const sections = createSections(el('editor'), state, { providers: names, info }, [
+const sections = createSections(el('editor'), state, { providers: names, info, takenIds: () => [...store.list().map((a) => a.id), ...repo.map((a) => a.id)] }, [
   { id: 'idea', render: renderIdea, signature: ideaSig },
   { id: 'settings', render: renderSettings, signature: settingsSig },
   { id: 'questions', render: renderQuestions, signature: questionsSig },
@@ -136,7 +141,7 @@ function load(next) {
 // ---------- actions ----------
 function newApp() {
   if (!discardOk()) return;
-  load({ config: blankConfig(), from: null });
+  load({ config: freshConfig(), from: null });
   say('Started a new app.', 'ok');
 }
 
@@ -153,7 +158,8 @@ async function openRepo(id) {
   if (!discardOk()) return;
   try {
     const { config, matrix } = await loadRepoApp(fetch.bind(window), id);
-    load({ config, matrix, from: null });
+    // A copy gets an id of its own, made from its name, so it never shares an id with the built-in app.
+    load({ config: { ...config, id: appIdFrom(config.title, [...store.list().map((a) => a.id), ...repo.map((a) => a.id)]) }, matrix, from: null });
     say(`Opened a copy of "${config.title}". Saving keeps a copy in this browser and never changes the apps folder.`, 'ok');
   } catch (err) {
     say(err instanceof Error ? err.message : 'Could not open that app.', 'error');

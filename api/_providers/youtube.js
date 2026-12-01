@@ -10,17 +10,17 @@ export default defineProvider({
   label: 'YouTube',
   keyEnv: KEY_ENV,
   quota: 'Each search costs 100 of the 10,000 free YouTube quota units per day.',
-  params: [
-    { name: 'q', type: 'text', required: true, help: 'The search text sent to YouTube.' },
-    { name: 'maxResults', type: 'number', required: false, min: 1, max: 12, default: 6, help: 'How many videos to return, 1 to 12 (default 6).' },
+  inputs: [
+    { name: 'q', label: 'Search text', type: 'text', required: true, help: 'The search text sent to YouTube.' },
+    { name: 'maxResults', label: 'How many videos', type: 'number', required: false, min: 1, max: 12, default: 6, help: 'How many videos to return, 1 to 12 (default 6).' },
   ],
-  calls: [
+  apiRequests: [
     {
       label: 'Search videos', method: 'GET', url: 'https://www.googleapis.com/youtube/v3/search',
       query: { part: 'snippet', type: 'video', safeSearch: 'moderate', q: '{{q}}', maxResults: '{{maxResults}}', key: '{{key}}' },
     },
   ],
-  resultFields: [
+  displayFields: [
     { label: 'Video title', kind: 'text', path: 'snippet.title' },
     { label: 'Channel', kind: 'text', path: 'snippet.channelTitle' },
     { label: 'Thumbnail', kind: 'image', path: 'snippet.thumbnails.medium.url' },

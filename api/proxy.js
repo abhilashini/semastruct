@@ -3,6 +3,7 @@
 // Only registered providers are reachable, only their allowed params are forwarded,
 // and keys are added server-side. Configs never carry URLs or keys.
 import { createCache, createLimiter } from './_lib/guard.js';
+import { checkInputs } from './_lib/kit.js';
 import { ProviderError } from './_lib/provider.js';
 import { providers as defaultProviders } from './_providers/index.js';
 
@@ -33,17 +34,26 @@ export function createProxy({ providers = defaultProviders, fetch: fetchFn = fet
 
     /** @type {Record<string, string>} */
     const params = {};
-    for (const name of provider.allowedParams) {
+    for (const name of provider.allowedInputs) {
       const value = url.searchParams.get(name);
       if (value !== null && value.length <= 200) params[name] = value;
     }
 
-    const cacheKey = `${id}?${new URLSearchParams(Object.entries(params).sort())}`;
+    // What was sent is checked against what the provider declared, so a provider never has to.
+    /** @type {Record<string, string>} */
+    let checked;
+    try {
+      checked = checkInputs(provider, params);
+    } catch (err) {
+      if (err instanceof ProviderError) return send(res, err.status, { error: err.message });
+      throw err;
+    }
+    const cacheKey = `${id}?${new URLSearchParams(Object.entries(checked).sort())}`;
     const cached = cache.get(cacheKey);
     if (cached) return send(res, 200, cached);
 
     try {
-      const result = await provider.run(params, { env, fetch: fetchFn });
+      const result = await provider.run(checked, { env, fetch: fetchFn });
       cache.set(cacheKey, result);
       return send(res, 200, result);
     } catch (err) {

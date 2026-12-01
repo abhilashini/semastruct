@@ -3,14 +3,14 @@
 import { h } from '../../dom.js';
 import { resultPlaceholders } from '../hints.js';
 import { paramsByQuestion } from '../maps.js';
-import { removeQuestion, setIn, setProvider, useMatrix } from '../model.js';
+import { appIdFrom, removeQuestion, setIn, setProvider, useMatrix } from '../model.js';
 import { textField } from './field.js';
 const NEW = '__new';
 const MATRIX = '__matrix';
 /** Rebuild when the source changes. Typing a name must not rebuild, or the cursor would jump. */
 export const signature = (/** @type {any} */ config) => `${config.data_source?.type}|${config.data_source?.provider ?? ''}`;
-/** @param {ReturnType<typeof import('../state.js').createState>} state @param {{providers: Record<string, string[]>, info?: Record<string, any>}} ctx */
-export function renderIdea(state, { providers, info = {} }) {
+/** @param {ReturnType<typeof import('../state.js').createState>} state @param {{providers: Record<string, string[]>, info?: Record<string, any>, takenIds?: () => string[]}} ctx */
+export function renderIdea(state, { providers, info = {}, takenIds = () => [] }) {
   const { config } = state.get();
   const ds = config.data_source ?? {};
   const edit = (/** @type {string} */ key) => (/** @type {string} */ value) => state.update((s) => ({ ...s, config: setIn(s.config, [key], value) }), 'text');
@@ -62,10 +62,13 @@ export function renderIdea(state, { providers, info = {} }) {
   return h('section', { class: 'panel step-panel' },
     h('h2', {}, "What's your micro app about?"),
     h('p', { class: 'sub' }, "Say it the way you'd tell a friend."),
-    textField({ label: 'Give it a name', value: config.title, onInput: edit('title') }),
+    textField({ label: 'Give it a name', value: config.title, onInput: (v) => state.update((s) => {
+      // The app's id (its folder name) follows its name until the app is first saved or created, then stays put.
+      const follows = !s.from && s.config.id === appIdFrom(s.config.title, takenIds());
+      const named = setIn(s.config, ['title'], v);
+      return { ...s, config: follows ? setIn(named, ['id'], appIdFrom(v, takenIds())) : named };
+    }, 'text') }),
     textField({ label: 'What does it promise a visitor?', value: config.description ?? '', onInput: edit('description') }),
     h('div', { class: 'field' }, h('label', { for: 'source-select' }, 'Where will the answers come from?'), select, about),
-    addNote,
-    h('details', { class: 'more' }, h('summary', {}, 'App id'),
-      textField({ label: 'Id', value: config.id, hint: 'Lowercase letters, digits and dashes. Used for the folder name and the saved app.', onInput: edit('id') })));
+    addNote);
 }

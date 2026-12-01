@@ -12,20 +12,21 @@ import { getMode, setMode } from './modes.js';
 import { questionEditor, signature as questionsSig } from './questions.js';
 /** @typedef {ReturnType<typeof import('../state.js').createState>} State */
 export const signature = (/** @type {any} */ config) => `${config.id}|${config.data_source?.type}|${config.data_source?.provider}|${questionsSig(config)}`;
-const MODES = [['ask', 'Ask the visitor'], ['mix', 'Mix answers'], ['decide', "I'll decide"]];
+/** Who can fill a setting: combining answers only makes sense for free text. */
+const modesFor = (/** @type {any} */ p) => [['ask', 'Ask the visitor'], ...(p.type === 'text' ? [['mix', 'Combine answers']] : []), ['decide', "I'll decide"]];
 /** @param {State} state @param {{providers: Record<string, string[]>, info?: Record<string, any>}} ctx */
 export function renderSettings(state, ctx) {
   const { config } = state.get();
   const ds = config.data_source ?? {};
   if (ds.type !== 'api') return h('span', {});
-  const kit = ctx.info?.[ds.provider]?.params ? ctx.info[ds.provider] : undefined;
+  const kit = ctx.info?.[ds.provider]?.inputs ? ctx.info[ds.provider] : undefined;
   const label = ctx.info?.[ds.provider]?.label ?? ds.provider;
   /** @type {Set<string>} optional settings the author has added */
   const added = new Set();
   const box = h('div', { class: 'settings' });
   const section = h('section', { class: 'panel step-panel' }, h('h2', {}, 'What will you ask your visitors?'),
     h('p', { class: 'sub' }, kit ? `${label} understands the settings below. For each, decide who fills it in.` : `${label} details could not be loaded, so settings are shown as plain boxes.`),
-    h('div', { class: 'apihead' }, h('span', {}, "The API's setting"), h('span', {}, 'Who fills it in?')), box);
+    h('div', { class: 'apihead' }, h('span', {}, 'Setting'), h('span', {}, 'Who fills it in?')), box);
   const cur = () => state.get().config;
   const value = (/** @type {string} */ name) => cur().data_source?.params?.[name];
   const bound = (/** @type {string} */ name) => isBound(value(name));
@@ -79,9 +80,9 @@ export function renderSettings(state, ctx) {
     const mode = modeOf(p.name);
     const { flag, sync } = flagFor(p);
     const seg = h('span', { class: 'seg', role: 'group', 'aria-label': `Who fills in ${p.name}` },
-      MODES.map(([id, text]) => h('button', { type: 'button', class: mode === id ? 'on' : '', 'aria-pressed': String(mode === id), onclick: () => pickMode(p, id) }, text)));
+      modesFor(p).map(([id, text]) => h('button', { type: 'button', class: mode === id ? 'on' : '', 'aria-pressed': String(mode === id), onclick: () => pickMode(p, id) }, text)));
     const top = h('div', { class: 'top' },
-      h('div', {}, h('span', { class: 'pill' }, p.name), h('span', { class: `tag ${p.required ? '' : 'opt'}` }, p.required ? 'needed' : 'optional'), h('div', { class: 'hint' }, p.help ?? '')), seg);
+      h('div', {}, h('b', { class: 'setting-name' }, p.label ?? p.name), h('span', { class: `tag ${p.required ? '' : 'opt'}` }, p.required ? 'needed' : 'optional'), h('div', { class: 'hint' }, p.help ?? '')), seg);
     const inner = [];
     if (mode === 'ask') inner.push(askPart(p));
     else if (mode === 'mix') inner.push(mixPart(p, sync));
@@ -92,7 +93,7 @@ export function renderSettings(state, ctx) {
   function askPart(p) {
     const b = bindingOf(p.name, value(p.name));
     const i = b.kind === 'question' ? questionIndex(b.question) : -1;
-    if (i < 0) return h('p', { class: 'hint' }, `There is no question called "${b.kind === 'question' ? b.question : ''}". Choose "Mix answers" or create it in Other questions.`);
+    if (i < 0) return h('p', { class: 'hint' }, `There is no question called "${b.kind === 'question' ? b.question : ''}". Choose "Combine answers" or add it under Extra questions.`);
     const q = cur().questions[i];
     const parts = [h('div', { class: 'becomes' }, '→ Visitors will be asked:')];
     if (p.type === 'number' && Number.isFinite(p.min) && Number.isFinite(p.max)) {
@@ -125,7 +126,7 @@ export function renderSettings(state, ctx) {
   /** @param {any} p @param {() => void} sync */
   function mixPart(p, sync) {
     const input = /** @type {HTMLInputElement} */ (h('input', { type: 'text', id: `param-${p.name}`, autocomplete: 'off', value: String(value(p.name) ?? ''), placeholder: paramPlaceholder(p, cur()) }));
-    const hint = h('p', { class: 'hint' }, 'Words and answers together, like "{{energy}} {{goal}} workout". Click an answer below to put it in.');
+    const hint = h('p', { class: 'hint' }, 'Your own words and answers together, like "{{energy}} {{goal}} workout". Click an answer below to put it in.');
     input.addEventListener('input', () => {
       setValue(p.name, toValue(input.value));
       sync();
@@ -139,7 +140,7 @@ export function renderSettings(state, ctx) {
       input.focus();
       input.setSelectionRange(done.cursor, done.cursor);
     } }, `{{${q.id}}}`));
-    return h('div', { class: 'sub-form' }, h('label', { for: `param-${p.name}` }, 'The text'), input, h('div', { class: 'chips' }, chips.length ? chips : h('span', { class: 'muted' }, 'Add a question under Other questions to mix its answer in.')), hint);
+    return h('div', { class: 'sub-form' }, h('label', { for: `param-${p.name}` }, 'The text'), input, h('div', { class: 'chips' }, chips.length ? chips : h('span', { class: 'muted' }, 'Add a question under Extra questions to combine its answer in.')), hint);
   }
   /** @param {any} p @param {() => void} sync */
   function decidePart(p, sync) {
@@ -172,7 +173,7 @@ export function renderSettings(state, ctx) {
       parts.push(...g.optional.filter(shown).map(row));
       const rest = g.optional.filter((p) => !shown(p));
       if (rest.length) {
-        const pick = /** @type {HTMLSelectElement} */ (h('select', { id: 'add-setting' }, h('option', { value: '' }, 'Add an optional setting…'), rest.map((p) => h('option', { value: p.name }, `${p.name.replace(/_/g, ' ')}: ${p.help ?? ''}`))));
+        const pick = /** @type {HTMLSelectElement} */ (h('select', { id: 'add-setting' }, h('option', { value: '' }, 'Add an optional setting…'), rest.map((p) => h('option', { value: p.name }, `${p.label ?? p.name}: ${p.help ?? ''}`))));
         pick.addEventListener('change', () => { if (!pick.value) return; added.add(pick.value); setMode(cur(), pick.value, 'decide'); draw(); });
         parts.push(h('div', { class: 'field' }, h('label', { for: 'add-setting' }, "Anything else you'd like to control?"), pick));
       }

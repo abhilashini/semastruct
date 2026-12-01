@@ -1,6 +1,6 @@
 // Builds the STAR answer coach (a matrix app) from a blank app using only the admin, then generates it.
 //   npm run e2e:star                      in a temp copy of the repo; checks the result against the content below
-//   npm run e2e:star -- --into-repo       writes apps/star/ into THIS repo and lists it on the home page
+//   npm run e2e:star -- --into-repo       writes apps/star-answer-coach/ into THIS repo (apps/star is the committed copy)
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const INTO_REPO = process.argv.includes('--into-repo');
-const ID = 'star';
+const ID = 'star-answer-coach'; // made from the name
 // ---- what the app is: the questions, and what to say for which answers
 const text = (t) => ({ type: 'text', text: t });
 const QUESTIONS = [
@@ -76,18 +76,17 @@ try {
   console.log('1. the idea');
   await fill('[data-section=idea]', 'Give it a name', EXPECTED.config.title);
   await fill('[data-section=idea]', 'What does it promise a visitor?', EXPECTED.config.description);
-  await fill('[data-section=idea]', 'Id', ID);
   await set('#source-select', '__matrix', 'change'); await settle();
 
   console.log('2. the questions');
   await step('questions');
   const card = (n) => `[data-section=questions] .qcard:nth-of-type(${n})`;
-  for (let n = 0; n < QUESTIONS.length; n++) { await set('[data-section=questions] .add-row select', 'single', 'change'); await click('[data-section=questions] .add-row button', 'Add'); await settle(); }
+  // a question's id is made from the words it is created with; these short words give the ids the responses use
+  for (const qn of QUESTIONS) { await fill('[data-section=questions]', 'What do you want to ask?', qn.id); await set('[data-section=questions] .add-row select', 'single', 'change'); await click('[data-section=questions] .add-row button', 'Add'); await settle(); }
   await click('[data-section=questions] [aria-label="Remove question 1"]'); await settle(); // the starter question
   for (const [n, qn] of QUESTIONS.entries()) {
     const c = card(n + 1);
     await fill(c, 'Label', qn.label);
-    await ev(`(() => { const x = ${control(c, 'Id')}; x.value = ${J(qn.id)}; x.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await ev(`(() => { const x = ${control(c, 'Required')}; if (!x.checked) x.click(); })()`);
     for (let k = 2; k < qn.options.length; k++) { await click(`${c} .options button`, 'Add option'); await settle(); }
     for (const [k, o] of qn.options.entries()) {

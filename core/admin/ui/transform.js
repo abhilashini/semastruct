@@ -6,7 +6,7 @@ import { names } from '../../registry.js';
 import { directionLabels, distinctSample, fieldChoices, matchChoice, opLabel, refineChoices } from '../fields.js';
 import { refinePlaceholders } from '../hints.js';
 import { addFilter, removeFilter, setLimit, setSort, toValue, updateFilter } from '../model.js';
-import { textField } from './field.js';
+import { drawer, textField } from './field.js';
 /** Rebuild when rules are added or removed, or the examples change (source, first question). */
 export const signature = (/** @type {any} */ config) =>
   `${config.transform?.filter?.length ?? 0}|${config.data_source?.provider ?? ''}|${config.questions?.[0]?.id ?? ''}`;
@@ -43,7 +43,7 @@ export function renderTransform(state, ctx = {}) {
     ...orders,
   ], current, (v) => change((c) => setSort(c, v ? { path: v.slice(0, v.lastIndexOf('|')), dir: v.slice(v.lastIndexOf('|') + 1) } : undefined), 'structure'));
   const limit = textField({
-    label: 'How many should they see?', type: 'number', value: t.limit ?? '', hint: 'Fewer is kinder. Leave empty to show all of them.',
+    label: 'How many items should be shown?', type: 'number', value: t.limit ?? '', hint: 'Fewer is kinder. Leave empty to show all of them.',
     onInput: (v) => { const n = Number(v); change((c) => setLimit(c, v.trim() !== '' && Number.isInteger(n) && n > 0 ? n : undefined)); },
   });
   // ---- keep only some (folded away)
@@ -73,8 +73,9 @@ export function renderTransform(state, ctx = {}) {
       value,
       h('button', { type: 'button', class: 'mini danger', 'aria-label': `Remove rule ${i + 1}`, onclick: () => change((c) => removeFilter(c, i), 'structure') }, 'Remove'));
   });
-  return h('section', { class: 'panel step-panel' }, h('h2', {}, 'Order and amount'),
+  const keep = drawer('keep-some', 'Keep only some results', h('div', { class: 'stack' }, rules, h('button', { type: 'button', class: 'mini', onclick: () => change((c) => addFilter(c), 'structure') }, 'Add a rule')));
+  if (rules.length) keep.open = true;
+  return h('section', { class: 'panel step-panel' }, h('h2', {}, 'Order and number of items'),
     first, limit,
-    h('details', { class: 'more', open: rules.length > 0 }, h('summary', {}, 'Keep only some results'),
-      h('div', { class: 'stack' }, rules, h('button', { type: 'button', class: 'mini', onclick: () => change((c) => addFilter(c), 'structure') }, 'Add a rule'))));
+    keep);
 }

@@ -42,6 +42,25 @@ export function setIn(obj, path, value) {
   return copy;
 }
 
+/** Plain lowercase words: no accents, anything else becomes `sep`, trimmed. @param {string} text @param {string} sep */
+function words(text, sep) {
+  return String(text ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, sep).replace(new RegExp(`^${sep}+|${sep}+$`, 'g'), '');
+}
+/** An app id from a name: "Recipe Suggestor" becomes "recipe-suggestor". Never empty, never taken. @param {string} name @param {Iterable<string>} [taken] */
+export function appIdFrom(name, taken = []) {
+  const used = new Set(taken);
+  const base = words(name, '-').slice(0, 40).replace(/-+$/, '') || 'my-app';
+  if (!used.has(base)) return base;
+  for (let i = 2; ; i++) if (!used.has(`${base}-${i}`)) return `${base}-${i}`;
+}
+/** A question id from its wording: "How is your energy?" becomes "how_is_your_energy". Starts with a letter, never taken. @param {any} config @param {string} wording */
+export function questionIdFrom(config, wording) {
+  const used = new Set((config.questions ?? []).map((/** @type {any} */ q) => q.id));
+  let base = words(wording, '_').slice(0, 30).replace(/_+$/, '') || 'question';
+  if (!/^[a-z]/.test(base)) base = `q_${base}`;
+  if (!used.has(base)) return base;
+  for (let i = 2; ; i++) if (!used.has(`${base}_${i}`)) return `${base}_${i}`;
+}
 /** An id that is not used by another question, built from `base`. */
 export function uniqueId(/** @type {any} */ config, base = 'q') {
   const used = new Set((config.questions ?? []).map((/** @type {any} */ q) => q.id));

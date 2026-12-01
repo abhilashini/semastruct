@@ -27,16 +27,16 @@ try {
   console.log('a matrix app');
   await fill('[data-section=idea]', 'Give it a name', 'Calm helper');
   await set('#source-select', '__matrix', 'change'); await settle();
-  check('the Responses step appears, and the layout is the response layout', [await ev(`[...document.querySelectorAll('.stepper .step')].map(b => b.dataset.stepId).join()`), (JSON.parse(await ev('localStorage["semastruct.draft"]')).config.results)], ['idea,questions,notes,results,look,publish', { layout: 'response', fields: {} }]);
+  check('the Responses step appears, and the layout is the response layout', [await ev(`[...document.querySelectorAll('.stepper .step')].map(b => b.dataset.stepId).join()`), (JSON.parse(await ev('localStorage["semastruct.draft"]')).config.results)], ['idea,questions,notes,look,publish', { layout: 'response', fields: {} }]);
   await step('questions');
   const card = (n) => `[data-section=questions] .qcard:nth-of-type(${n})`;
-  const rename = (n, id) => ev(`(() => { const c = ${label(card(n), 'Id')}; c.value = ${J(id)}; c.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-  for (let n = 0; n < 2; n++) { await set('[data-section=questions] .add-row select', 'single', 'change'); await click('[data-section=questions] .add-row button', 'Add'); await settle(); }
+  // a question's id is made from the words it is created with; these short words give the ids the responses use
+  for (const word of ['mood', 'time']) { await fill('[data-section=questions]', 'What do you want to ask?', word); await set('[data-section=questions] .add-row select', 'single', 'change'); await click('[data-section=questions] .add-row button', 'Add'); await settle(); }
   await click('[data-section=questions] [aria-label="Remove question 1"]'); await settle(); // the starter question
-  await fill(card(1), 'Label', 'How are you feeling?'); await rename(1, 'mood');
+  await fill(card(1), 'Label', 'How are you feeling?');
   await fill(card(1), 'Option 1 label', 'Anxious'); await fill(card(1), 'Option 2 label', 'Tired');
   await click(`${card(1)} .options button`, 'Add option'); await fill(card(1), 'Option 3 label', 'Restless'); await fill(card(1), 'Maps to', 'wired', 2);
-  await fill(card(2), 'Label', 'How long have you got?'); await rename(2, 'time');
+  await fill(card(2), 'Label', 'How long have you got?');
   await fill(card(2), 'Option 1 label', 'Under 5 min'); await fill(card(2), 'Maps to', '5', 0);
   await fill(card(2), 'Option 2 label', '15 min'); await fill(card(2), 'Maps to', '15', 1);
   for (const n of [1, 2]) await ev(`(() => { const c = ${label(card(n), 'Required')}; if (!c.checked) c.click(); })()`);

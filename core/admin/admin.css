@@ -254,3 +254,10 @@ details.more > summary { cursor: pointer; color: var(--accent); }
 @media (max-width: 700px) { .cond { grid-template-columns: 1fr; } }
 .block { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 10px; background: var(--bg); }
 .note .gap { color: var(--error); }
+.setting-name { font-size: 1.05rem; }
+/* ---- Results step: one real result, with its parts ---- */
+.result-sample { border: 1px dashed var(--line); border-radius: var(--radius); padding: 16px; max-width: 460px; }
+.part { display: grid; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.part-switch { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.part-switch input { width: 1.1rem; height: 1.1rem; }
+.part:not(.on) > .field { opacity: .5; }

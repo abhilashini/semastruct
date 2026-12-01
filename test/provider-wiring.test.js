@@ -29,8 +29,8 @@ test('every provider declares its metadata', () => {
     assert.equal(p.id, id);
     assert.ok(p.label && p.quota, `${id} label and quota`);
     assert.ok(p.keyEnv === null || /^[A-Z][A-Z0-9_]+$/.test(p.keyEnv), `${id} keyEnv`);
-    for (const param of p.allowedParams) assert.ok(p.help[param], `${id}.${param} has help text`);
-    assert.deepEqual(Object.keys(p.help).sort(), [...p.allowedParams].sort(), `${id} help covers exactly the allowed params`);
+    for (const param of p.allowedInputs) assert.ok(p.help[param], `${id}.${param} has help text`);
+    assert.deepEqual(Object.keys(p.help).sort(), [...p.allowedInputs].sort(), `${id} help covers exactly the allowed params`);
   }
 });
 
@@ -78,15 +78,15 @@ test('provider-info serves the whole kit: params with required flags, calls, res
   const info = JSON.parse(body);
   for (const [id, p] of Object.entries(providers)) {
     const served = info[id];
-    assert.deepEqual(served.params, p.params, `${id} params`);
+    assert.deepEqual(served.inputs, p.inputs, `${id} params`);
     assert.deepEqual(served.oneOf, p.oneOf ?? [], `${id} oneOf`);
-    assert.deepEqual(served.calls, p.calls, `${id} calls`);
-    assert.deepEqual(served.resultFields, p.resultFields, `${id} result fields`);
+    assert.deepEqual(served.apiRequests, p.apiRequests, `${id} calls`);
+    assert.deepEqual(served.displayFields, p.displayFields, `${id} result fields`);
     assert.ok(served.sample.items.length >= 3, `${id} sample`);
-    assert.deepEqual(Object.keys(served.help).sort(), p.allowedParams.slice().sort(), `${id} help`);
+    assert.deepEqual(Object.keys(served.help).sort(), p.allowedInputs.slice().sort(), `${id} help`);
   }
-  assert.deepEqual(info.places.params.filter((x) => x.required).map((x) => x.name), ['city', 'tag']);
-  assert.equal(info.places.params.find((x) => x.name === 'tag').values.length >= 10, true);
+  assert.deepEqual(info.places.inputs.filter((x) => x.required).map((x) => x.name), ['city', 'tag']);
+  assert.equal(info.places.inputs.find((x) => x.name === 'tag').values.length >= 10, true);
 });
 
 test('Property 4: whatever the environment holds, the served kit never contains a key value', async () => {
@@ -97,6 +97,6 @@ test('Property 4: whatever the environment holds, the served kit never contains 
     if (value.length > 3) assert.ok(!body.includes(value), `a key of length ${value.length} leaked`);
     const info = JSON.parse(body);
     assert.deepEqual(info.youtube.key, { env: 'YT_DATA_KW', configured: true });
-    for (const call of info.youtube.calls) assert.ok(Object.values(call.query).includes('{{key}}'), 'the key stays a placeholder');
+    for (const call of info.youtube.apiRequests) assert.ok(Object.values(call.query).includes('{{key}}'), 'the key stays a placeholder');
   }
 });

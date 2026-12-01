@@ -14,7 +14,7 @@ import { fill, get, tokens } from '../template.js';
 export function fieldChoices(config, info) {
   const source = config?.data_source;
   if (source?.type === 'local_matrix') return [{ label: 'Text built by the matrix', kind: 'text', value: 'text' }];
-  const fields = source?.type === 'api' ? info?.[source.provider]?.resultFields : undefined;
+  const fields = source?.type === 'api' ? info?.[source.provider]?.displayFields : undefined;
   return (Array.isArray(fields) ? fields : []).map((/** @type {any} */ f) => ({ label: f.label, kind: f.kind, value: f.path ?? f.template ?? '' }));
 }
 

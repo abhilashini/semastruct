@@ -31,13 +31,13 @@ test('rank never invents or duplicates choices (random queries)', () => {
   }
 });
 test('checkMapsTo: listed values, custom values with a pattern, numbers in range', () => {
-  const tag = kits.places.params.find((p) => p.name === 'tag');
+  const tag = kits.places.inputs.find((p) => p.name === 'tag');
   assert.equal(checkMapsTo(tag, 'leisure=park'), '');
   assert.equal(checkMapsTo(tag, 'shop=bakery'), '');
   assert.match(checkMapsTo(tag, 'Bakery!'), /Not a valid tag/);
   const strict = { name: 'units', type: 'enum', values: [{ value: 'metric', label: 'Metric' }] };
   assert.match(checkMapsTo(strict, 'kelvin'), /only accepts/);
-  const n = kits.youtube.params.find((p) => p.name === 'maxResults');
+  const n = kits.youtube.inputs.find((p) => p.name === 'maxResults');
   assert.equal(checkMapsTo(n, '6'), '');
   assert.match(checkMapsTo(n, '13'), /at most 12/);
   assert.match(checkMapsTo(n, '0'), /at least 1/);
@@ -56,13 +56,13 @@ test('usedValues counts the label when there is no maps_to, and skips the option
   assert.deepEqual([...used].sort(), ['B', 'a1']);
 });
 test('choicesFor adds a custom current value once', () => {
-  const tag = kits.places.params.find((p) => p.name === 'tag');
+  const tag = kits.places.inputs.find((p) => p.name === 'tag');
   assert.equal(choicesFor(tag, 'shop=bakery')[0].value, 'shop=bakery');
   assert.equal(choicesFor(tag, 'leisure=park').length, tag.values.length);
 });
 test('a question made from any param of any kit is a valid question that satisfies the param', () => {
   for (const [provider, kit] of Object.entries(kits)) {
-    for (const p of kit.params) {
+    for (const p of kit.inputs) {
       const q = questionFromParam(p);
       let config = { ...blankConfig(), data_source: { type: 'api', provider, params: {} } };
       config = addQuestion(config, { id: p.name, ...q });
@@ -75,8 +75,8 @@ test('a question made from any param of any kit is a valid question that satisfi
   }
 });
 test('questionFromParam picks the type from the param', () => {
-  assert.equal(questionFromParam(kits.places.params.find((p) => p.name === 'tag')).type, 'single');
-  assert.equal(questionFromParam(kits.youtube.params.find((p) => p.name === 'maxResults')).type, 'slider');
-  assert.equal(questionFromParam(kits.youtube.params.find((p) => p.name === 'q')).type, 'text');
+  assert.equal(questionFromParam(kits.places.inputs.find((p) => p.name === 'tag')).type, 'single');
+  assert.equal(questionFromParam(kits.youtube.inputs.find((p) => p.name === 'maxResults')).type, 'slider');
+  assert.equal(questionFromParam(kits.youtube.inputs.find((p) => p.name === 'q')).type, 'text');
   assert.equal(uniqueId({ questions: [{ id: 'tag' }] }, 'tag'), 'tag2');
 });

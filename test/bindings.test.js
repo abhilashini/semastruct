@@ -38,7 +38,7 @@ function randomValue(r, param) {
 function randomConfig(r) {
   const [id, kit] = pick(r, Object.entries(providers));
   const params = {};
-  for (const p of kit.params) {
+  for (const p of kit.inputs) {
     const v = randomValue(r, p);
     if (v !== undefined) params[p.name] = v;
   }

@@ -14,7 +14,7 @@ import { canonical, checker, freePort, openBrowser, sleep, startServer } from '.
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const INTO_REPO = process.argv.includes('--into-repo');
 const SEARCH = process.argv.includes('--search');
-const APP = { id: 'workout-admin', title: 'Workout picker (Admin UI version)' };
+const APP = { id: 'workout-picker-admin-ui-version', title: 'Workout picker (Admin UI version)' }; // the id is made from the name
 
 const work = INTO_REPO ? ROOT : mkdtempSync(join(tmpdir(), 'semastruct-e2e-'));
 if (!INTO_REPO) {
@@ -53,37 +53,36 @@ try {
   await go(`${base}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
   await setf('[data-section=idea]', 'Give it a name', APP.title);
-  await setf('[data-section=idea]', 'Id', APP.id);
   await setf('[data-section=idea]', 'What does it promise a visitor?', 'Tell us how you feel and get workout videos that fit.');
 
-  for (const type of ['single', 'single', 'slider', 'single']) {
-    await setf('[data-section=questions]', 'Add a question', type);
+  // a question's id is made from the words it is created with, so these short words give the ids the real app uses
+  for (const [word, type] of [['energy', 'single'], ['goal', 'single'], ['minutes', 'slider'], ['equipment', 'single']]) {
+    await setf('[data-section=questions]', 'What do you want to ask?', word);
+    await setf('[data-section=questions]', 'How will they answer?', type);
     await press('[data-section=questions]', 'Add');
   }
-  await press('[data-section=settings] [data-param=q]', 'Mix answers'); // answers are mixed into the search text
+  await press('[data-section=settings] [data-param=q]', 'Combine answers'); // answers are mixed into the search text
   await sleep(200);
   await press('[data-section=questions]', 'Remove question 1'); // the starter "topic" question
   await sleep(200);
-  // an id is committed when you leave its box
-  const rename = (n, id) => ev(`(() => { const l = [...document.querySelectorAll(${JSON.stringify(card(n))} + ' label')].find(l => l.textContent === 'Id'); const i = document.getElementById(l.htmlFor); i.value = ${JSON.stringify(id)}; i.dispatchEvent(new Event('change', { bubbles: true })); })()`);
 
   // energy
-  await rename(1, 'energy'); await setf(card(1), 'Label', 'How is your energy?'); await setf(card(1), 'Required', true);
+  await setf(card(1), 'Label', 'How is your energy?'); await setf(card(1), 'Required', true);
   await press(card(1), 'Add option');
   for (const [i, [label, maps]] of [['Drained', 'gentle'], ['Okay', 'moderate'], ['Fired up', 'intense']].entries()) {
     await setf(card(1), `Option ${i + 1} label`, label); await setf(card(1), 'Maps to', maps, i);
   }
   // goal
-  await rename(2, 'goal'); await setf(card(2), 'Label', 'What do you want out of it?'); await setf(card(2), 'Required', true);
+  await setf(card(2), 'Label', 'What do you want out of it?'); await setf(card(2), 'Required', true);
   await press(card(2), 'Add option'); await press(card(2), 'Add option');
   for (const [i, [label, maps]] of [['Relax', 'relaxing'], ['Strength', 'strength'], ['Cardio', 'cardio'], ['Flexibility', 'stretching']].entries()) {
     await setf(card(2), `Option ${i + 1} label`, label); await setf(card(2), 'Maps to', maps, i);
   }
   // minutes
-  await rename(3, 'minutes'); await setf(card(3), 'Label', 'Minutes available');
+  await setf(card(3), 'Label', 'Minutes available');
   await setf(card(3), 'Min', '5'); await setf(card(3), 'Max', '60'); await setf(card(3), 'Step', '5'); await setf(card(3), 'Default', '20');
   // equipment
-  await rename(4, 'equipment'); await setf(card(4), 'Label', 'Equipment'); await setf(card(4), 'Default option', 'None');
+  await setf(card(4), 'Label', 'Equipment'); await setf(card(4), 'Default option', 'None');
   for (const [i, [label, maps]] of [['None', 'no equipment'], ['Dumbbells', 'dumbbell']].entries()) {
     await setf(card(4), `Option ${i + 1} label`, label); await setf(card(4), 'Maps to', maps, i);
   }

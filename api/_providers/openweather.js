@@ -25,23 +25,23 @@ export default defineProvider({
   quota: 'Each search counts against your OpenWeather free plan (60 calls per minute).',
   // Either a city, or a latitude with a longitude.
   oneOf: [['q'], ['lat', 'lon']],
-  params: [
-    { name: 'q', type: 'text', required: false, help: 'A city name, such as Bangalore.' },
-    { name: 'lat', type: 'number', required: false, min: -90, max: 90, help: 'Latitude. Used when no city is given.' },
-    { name: 'lon', type: 'number', required: false, min: -180, max: 180, help: 'Longitude. Used with lat.' },
+  inputs: [
+    { name: 'q', label: 'City name', type: 'text', required: false, help: 'A city name, such as Bangalore.' },
+    { name: 'lat', label: 'Latitude', type: 'number', required: false, min: -90, max: 90, help: 'Latitude. Used when no city is given.' },
+    { name: 'lon', label: 'Longitude', type: 'number', required: false, min: -180, max: 180, help: 'Longitude. Used with lat.' },
     {
-      name: 'units', type: 'enum', required: false, default: 'metric', help: 'metric (default) or imperial.',
+      name: 'units', label: 'Units', type: 'enum', required: false, default: 'metric', help: 'metric (default) or imperial.',
       values: [{ value: 'metric', label: 'Metric (°C, m/s)' }, { value: 'imperial', label: 'Imperial (°F, mph)' }],
     },
   ],
-  calls: [
+  apiRequests: [
     {
       label: 'Get the 5-day forecast', method: 'GET', url: 'https://api.openweathermap.org/data/2.5/forecast',
       query: { q: '{{q}}', lat: '{{lat}}', lon: '{{lon}}', units: '{{units}}', appid: '{{key}}' },
       note: 'A forecast slot every 3 hours. Send a city, or both lat and lon.',
     },
   ],
-  resultFields: [
+  displayFields: [
     { label: 'Time (city local)', kind: 'text', path: 'local_time' },
     { label: 'Sky', kind: 'text', path: 'weather[0].main' },
     { label: 'Sky detail', kind: 'text', path: 'weather[0].description' },

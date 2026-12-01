@@ -53,12 +53,12 @@ export function valueOf(binding) {
 /**
  * Every param of a kit, with how it is filled now, whether it is required, and which either-or groups it is in.
  * @param {any} config
- * @param {{params: {name: string, required?: boolean}[], oneOf?: string[][]}} kit
+ * @param {{inputs: {name: string, required?: boolean}[], oneOf?: string[][]}} kit
  * @returns {(Binding & {required: boolean, groups: number[]})[]}
  */
 export function readBindings(config, kit) {
   const values = config?.data_source?.type === 'api' && config.data_source.params && typeof config.data_source.params === 'object' ? config.data_source.params : {};
-  return kit.params.map((p) => ({
+  return kit.inputs.map((p) => ({
     ...bindingOf(p.name, Object.hasOwn(values, p.name) ? values[p.name] : undefined),
     required: Boolean(p.required),
     groups: (kit.oneOf ?? []).flatMap((g, i) => (g.includes(p.name) ? [i] : [])),

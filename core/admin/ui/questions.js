@@ -6,10 +6,10 @@ import { get, names } from '../../registry.js';
 import { bindingOf } from '../bindings.js';
 import { paramHint } from '../hints.js';
 import { checkMapsTo, choicesFor, paramsByQuestion, usedValues } from '../maps.js';
-import { addQuestion, moveQuestion, removeQuestion, renameQuestion, setIn, toValue, updateQuestion } from '../model.js';
+import { addQuestion, moveQuestion, questionIdFrom, removeQuestion, setIn, toValue, updateQuestion } from '../model.js';
 import { createCombobox } from './combobox.js';
 import { isMixed, mixedNames } from './modes.js';
-import { checkField, selectField, textField } from './field.js';
+import { checkField, drawer, selectField, textField } from './field.js';
 /** @typedef {ReturnType<typeof import('../state.js').createState>} State */
 /** @param {string} type */
 const editorOf = (type) => get('question', type)?.editor;
@@ -40,10 +40,6 @@ export function questionEditor(state, ctx, i, { param, inline = false } = {}) {
       h('button', { type: 'button', class: 'mini', disabled: i === last, 'aria-label': `Move question ${i + 1} down`, onclick: () => change((c) => moveQuestion(c, i, i + 1), 'structure') }, 'Down'),
       inline ? null : h('button', { type: 'button', class: 'mini danger', 'aria-label': `Remove question ${i + 1}`, onclick: () => change((c) => removeQuestion(c, i), 'structure') }, 'Remove')));
   if (!editor) return h('article', { class: 'qcard' }, head, jsonBox());
-  // The id is only committed when you leave the box, so the references to it are not rewritten on every key.
-  const idInput = /** @type {HTMLInputElement} */ (h('input', { type: 'text', id: `qid-${i}`, value: q.id, autocomplete: 'off' }));
-  idInput.addEventListener('change', () => change((c) => renameQuestion(c, i, idInput.value), 'structure'));
-  const idField = h('div', { class: 'field' }, h('label', { for: `qid-${i}` }, 'Id'), idInput, h('p', { class: 'hint' }, 'Used as {{id}} in templates. Renaming updates the places that use it.'));
   const body = [
     textField({ label: inline ? 'What should it ask?' : 'Label', value: q.label ?? '', onInput: (v) => change((c) => updateQuestion(c, i, { label: v })) }),
     checkField({ label: 'Required', checked: Boolean(q.required), onChange: (on) => change((c) => updateQuestion(c, i, { required: on ? true : undefined })) }),
@@ -51,9 +47,8 @@ export function questionEditor(state, ctx, i, { param, inline = false } = {}) {
   ];
   if (editor.options) {
     const opts = optionsEditor();
-    body.push(inline ? h('details', { class: 'more' }, h('summary', {}, 'Wording and values of the choices'), opts) : opts);
+    body.push(inline ? drawer(`choices-${q.id}`, 'Wording and values of the choices', opts) : opts);
   }
-  body.push(h('details', { class: 'more' }, h('summary', {}, 'Advanced'), idField));
   return h('article', { class: 'qcard' }, head, ...body);
   /** @param {{key: string, label: string, kind: string}} f */
   function extraField(f) {
@@ -122,15 +117,20 @@ export function renderQuestions(state, ctx = {}) {
   const change = (fn, kind = 'text') => state.update((s) => ({ ...s, config: fn(s.config) }), kind);
   const types = names('question').map((t) => ({ value: t, label: editorOf(t)?.name ?? t }));
   let chosen = types[0]?.value ?? 'text';
-  const add = selectField({ label: 'Add a question', value: chosen, options: types, onChange: (v) => (chosen = v) });
+  const wording = textField({ label: 'What do you want to ask?', value: '', placeholder: 'For example: How are you feeling?', onInput: () => {} });
+  const add = selectField({ label: 'How will they answer?', value: chosen, options: types, onChange: (v) => (chosen = v) });
   const addButton = h('button', { type: 'button', class: 'secondary', onclick: () => {
-    const blank = editorOf(chosen)?.blank?.() ?? { type: chosen, label: 'New question' };
-    change((c) => addQuestion(c, blank), 'structure');
+    const input = /** @type {HTMLInputElement} */ (wording.querySelector('input'));
+    const text = input.value.trim();
+    if (!text) return input.focus();
+    const blank = editorOf(chosen)?.blank?.() ?? { type: chosen };
+    // The id is made from the wording, once, and never shown. It is what templates and responses refer to.
+    change((c) => addQuestion(c, { ...blank, id: questionIdFrom(c, text), label: text }), 'structure');
   } }, 'Add');
   const cards = config.questions.flatMap((/** @type {any} */ q, /** @type {number} */ i) => (asked.has(q.id) ? [] : [questionEditor(state, ctx, i, { param: mixedIn(q.id) ? undefined : feeds[q.id] })]));
   return h('section', { class: 'panel step-panel' },
-    h('h2', {}, api ? 'Other questions' : 'What will you ask?'),
-    h('p', { class: 'sub' }, api ? 'Questions that are not a setting of their own, such as ones you mix into a text setting.' : "Each question's answers are what your notes can react to."),
+    h('h2', {}, api ? 'Extra questions' : 'What will you ask?'),
+    h('p', { class: 'sub' }, api ? 'Questions that are not a setting of their own, such as ones you combine into a text setting.' : 'Your visitors will answer these questions. Next you will write what to show for each combination of answers.'),
     cards.length ? cards : h('p', { class: 'hint' }, api ? 'None yet.' : 'No questions yet.'),
-    h('div', { class: 'add-row' }, add, addButton));
+    h('div', { class: 'add-row' }, wording, add, addButton));
 }

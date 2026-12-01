@@ -10,8 +10,8 @@ import youtube from './youtube.js';
 import mealdb from './mealdb.js';
 
 /** @typedef {{
- *   id: string, label: string, keyEnv: string | null, allowedParams: string[],
- *   params: any[], oneOf?: string[][], calls: any[], resultFields: any[], sample: {items: any[], meta: any},
+ *   id: string, label: string, keyEnv: string | null, allowedInputs: string[],
+ *   inputs: any[], oneOf?: string[][], apiRequests: any[], displayFields: any[], sample: {items: any[], meta?: any},
  *   help: Record<string, string>, quota: string,
  *   run: (params: Record<string, string>, ctx: {env: any, fetch: typeof fetch}) => Promise<{items: any[], meta: any}>,
  * }} Provider */
@@ -21,7 +21,7 @@ export const providers = { youtube, openweather, places, mealdb };
 
 /** Provider id -> allowed param names. */
 export function providerParams() {
-  return Object.fromEntries(Object.entries(providers).map(([id, p]) => [id, p.allowedParams]));
+  return Object.fromEntries(Object.entries(providers).map(([id, p]) => [id, p.allowedInputs]));
 }
 
 /**
@@ -32,7 +32,7 @@ export function providerSchema() {
   return Object.fromEntries(
     Object.entries(providers).map(([id, p]) => [
       id,
-      { params: p.allowedParams, required: p.params.filter((x) => x.required).map((x) => x.name), oneOf: p.oneOf ?? [] },
+      { params: p.allowedInputs, required: p.inputs.filter((x) => x.required).map((x) => x.name), oneOf: p.oneOf ?? [] },
     ]),
   );
 }
@@ -51,10 +51,10 @@ export function providerInfo(env) {
         quota: p.quota,
         key: p.keyEnv ? { env: p.keyEnv, configured: Boolean(env[p.keyEnv]) } : null,
         help: p.help,
-        params: p.params,
+        inputs: p.inputs,
         oneOf: p.oneOf ?? [],
-        calls: p.calls,
-        resultFields: p.resultFields,
+        apiRequests: p.apiRequests,
+        displayFields: p.displayFields,
         sample: p.sample,
       },
     ]),

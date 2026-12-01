@@ -135,3 +135,24 @@ test('addQuestion puts id first so exported configs read naturally', () => {
   const c = addQuestion(blankConfig(), { type: 'slider', label: 'Minutes', min: 0, max: 5 });
   assert.deepEqual(Object.keys(c.questions[1]), ['id', 'type', 'label', 'min', 'max']);
 });
+test('an app id is made from the name: lowercase, hyphens, no accents, never empty or taken', async () => {
+  const { appIdFrom } = await import('../core/admin/model.js');
+  assert.equal(appIdFrom('Recipe Suggestor'), 'recipe-suggestor');
+  assert.equal(appIdFrom('  Café  --  Crème Brûlée!  '), 'cafe-creme-brulee');
+  assert.equal(appIdFrom('???'), 'my-app');
+  assert.equal(appIdFrom(''), 'my-app');
+  assert.equal(appIdFrom('Recipe Suggestor', ['recipe-suggestor']), 'recipe-suggestor-2');
+  assert.equal(appIdFrom('Recipe Suggestor', ['recipe-suggestor', 'recipe-suggestor-2']), 'recipe-suggestor-3');
+  assert.ok(appIdFrom('x'.repeat(200)).length <= 40);
+  assert.match(appIdFrom('9 lives'), /^[a-z0-9][a-z0-9-]*$/);
+});
+test('a question id is made from its wording: lowercase, underscores, starts with a letter, never taken', async () => {
+  const { questionIdFrom } = await import('../core/admin/model.js');
+  const c = { questions: [{ id: 'how_is_your_energy' }] };
+  assert.equal(questionIdFrom(c, 'How is your energy?'), 'how_is_your_energy_2');
+  assert.equal(questionIdFrom(c, 'Which city are you in?'), 'which_city_are_you_in');
+  assert.equal(questionIdFrom(c, '2 weeks or 3?'), 'q_2_weeks_or_3');
+  assert.equal(questionIdFrom(c, '???'), 'question');
+  assert.match(questionIdFrom(c, 'Ça va très bien ?'), /^[a-z][a-z0-9_]*$/);
+  assert.ok(questionIdFrom(c, 'y'.repeat(200)).length <= 32);
+});

@@ -19,6 +19,7 @@ try {
   const settle = () => sleep(450);
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__proxy = []; const f = window.fetch; window.fetch = (u, ...r) => { if (String(u).startsWith('/api/proxy')) { window.__proxy.push(String(u)); return Promise.resolve(new Response(JSON.stringify({ items: [{ name: 'Live Result Cafe', distance_m: 42, osm: 'node/1', kind: 'amenity=cafe' }], meta: {} }), { status: 200 })); } return f(u, ...r); };` });
   const draft = () => ev('JSON.parse(localStorage["semastruct.draft"]).config');
+  let c;
   const q = (sel) => ev(`document.querySelector(${J(sel)})?.textContent ?? null`);
   const click = (sel) => ev(`document.querySelector(${J(sel)}).click()`);
   const set = (sel, value, event = 'input') => ev(`(() => { const c = document.querySelector(${J(sel)}); if (!c) throw new Error(${J('no ' + sel)}); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
@@ -35,22 +36,22 @@ try {
   check('sample results show before anything is searched, labelled as a sample', [await ev(`!!document.querySelector('#preview .sample-note')`), (await q('#preview .sample-note')).includes('Sample data')], [true, true]);
   check('the button invites a real search', await q('#preview button.primary'), 'Run live');
 
-  console.log('results: click a spot, then a value');
+  console.log('results: one real result, with its parts');
   await step('results');
-  await click('[data-slot=title]');
-  check('clicking a spot arms it, and says what to do', [await ev(`document.querySelector('[data-slot=title]').getAttribute('aria-pressed')`), await q('#results-sub')], ['true', 'Now click the value that should go in "Headline".']);
-  await click('[data-slot=image]');
-  check('values that do not fit the armed spot are dimmed (a name cannot be a picture)', await ev(`[...document.querySelectorAll('.val')].every(v => v.disabled)`), true);
-  await click('[data-slot=image]'); // disarm
-  await click('[data-slot=title]');
-  await click('.val[data-value=name]'); await settle();
-  let c = await draft();
-  check('clicking a value fills the spot, with a real example shown', [c.results.fields.title, (await q('[data-slot=title]')).includes('Name')], ['name', true]);
-  check('the preview already uses it', (await q('#preview .sample')) !== null && (await ev(`/Bird and Rabbit|Cubbon|Lalbagh/.test(document.querySelector('#preview .sample').textContent)`)), true);
-  await click('[data-slot=subtitle] button'); await settle();
-  check('a spot can be cleared', (await draft()).results.fields.subtitle, undefined);
-  await click('.val[data-value=distance_m]'); await settle();
-  check('with no spot armed, a value goes to the first empty spot that suits it', (await draft()).results.fields.subtitle, 'distance_m');
+  const first = sample[0];
+  check('one real result is drawn from the sample, in the chosen layout', [await ev(`document.querySelectorAll('.result-sample .card').length`), (await q('.result-sample')).includes(first.name)], [1, true]);
+  check('the headline is always shown; the other parts have a switch', [await ev(`document.getElementById('show-title').disabled`), await ev(`document.getElementById('show-link').disabled`)], [true, false]);
+  const part = (key, value) => set(`#part-${key}`, value, 'change');
+  await part('subtitle', 'distance_m'); await settle();
+  check('a part shows a value picked from the source, with a real example in the list', [(await draft()).results.fields.subtitle, await ev(`[...document.querySelectorAll('#part-subtitle option')].some(o => o.textContent.includes('${first.distance_m}'))`), (await q('.result-sample')).includes(String(first.distance_m))], ['distance_m', true, true]);
+  await click('#show-link'); await settle();
+  check('switching a part off removes it from the result and the card', [(await draft()).results.fields.link, await ev(`!!document.querySelector('.result-sample a[href*="openstreetmap"]')`)], [undefined, false]);
+  await click('#show-link'); await settle();
+  check('switching it on again brings back what it showed', [(await draft()).results.fields.link, await ev(`!!document.querySelector('.result-sample a[href*="openstreetmap"]')`)], ['https://www.openstreetmap.org/{{osm}}', true]);
+  await part('subtitle', '__own'); await settle();
+  await set('#own-subtitle', '{{distance_m}} m away');
+  check('a part can say its own words, with a result value in them', [(await draft()).results.fields.subtitle, (await q('.result-sample')).includes(`${first.distance_m} m away`)], ['{{distance_m}} m away', true]);
+  check('a part with no suitable value offers none (this source has no pictures)', [await ev(`document.querySelectorAll('#part-image option').length`), await ev(`document.getElementById('show-image').checked`)], [1, false]);
 
   console.log('order and amount');
   check('the order choice is plain words from the source\'s own fields', await ev(`[...document.querySelectorAll('[data-section=transform] select option')].map(o => o.textContent).filter(t => t.startsWith('Distance'))`), ['Distance in metres: lowest first', 'Distance in metres: highest first']);
@@ -70,6 +71,10 @@ try {
   console.log('look: start from a style');
   await step('look');
   const adminBg = await ev(`getComputedStyle(document.documentElement).backgroundColor`);
+  await ev(`document.querySelector('[data-section=look] details').open = true`); await settle();
+  await click('[data-key="density:dense"]'); await settle();
+  await click('[data-key="fields:tiles"]'); await settle();
+  check('the Adjust details drawer stays open while choices are made', await ev(`document.querySelector('[data-section=look] details').open`), true);
   await click('[data-key="preset:poster"]'); await settle();
   c = await draft();
   check('Poster sets the style, the answers, the surface and the layout', [c.theme.style, c.theme.fields, c.theme.surface, c.results.layout], ['poster', 'tiles', 'raised', 'list']);

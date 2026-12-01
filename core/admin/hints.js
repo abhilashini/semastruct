@@ -7,10 +7,10 @@
 
 /**
  * A kit's params in the order an author needs them: required first, then either-or groups, then the rest.
- * @param {{params?: KitParam[], oneOf?: string[][]} | undefined} kit
+ * @param {{inputs?: KitParam[], oneOf?: string[][]} | undefined} kit
  */
 export function groupParams(kit) {
-  const params = kit?.params ?? [];
+  const params = kit?.inputs ?? [];
   const byName = new Map(params.map((p) => [p.name, p]));
   const inGroup = new Set((kit?.oneOf ?? []).flat());
   return {
@@ -59,11 +59,11 @@ const valueOf = (f) => (f ? f.path ?? f.template ?? '' : '');
 
 /**
  * What to suggest in each result slot, from the provider's result fields.
- * @param {{resultFields?: KitField[]} | undefined} kit
+ * @param {{displayFields?: KitField[]} | undefined} kit
  * @returns {{title: string, subtitle: string, image: string, link: string, body: string}}
  */
 export function resultPlaceholders(kit) {
-  const fields = kit?.resultFields ?? [];
+  const fields = kit?.displayFields ?? [];
   const text = fields.filter((f) => f.kind === 'text');
   return {
     title: valueOf(text[0]),
@@ -76,11 +76,11 @@ export function resultPlaceholders(kit) {
 
 /**
  * Examples for the refine controls: a path from this provider's results, and one of the app's own answers.
- * @param {{resultFields?: KitField[]} | undefined} kit
+ * @param {{displayFields?: KitField[]} | undefined} kit
  * @param {any} config
  */
 export function refinePlaceholders(kit, config) {
-  const fields = (kit?.resultFields ?? []).filter((f) => f.path);
+  const fields = (kit?.displayFields ?? []).filter((f) => f.path);
   const path = (fields.find((f) => f.kind === 'number') ?? fields[0])?.path ?? '';
   return { path, answer: answer(config, 0) };
 }

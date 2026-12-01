@@ -1,4 +1,4 @@
-// Checks the Questions step: for each setting of an API, ask the visitor / mix answers / decide yourself,
+// Checks the Questions step: for each setting of an API, ask the visitor / combine answers / decide yourself,
 // the choices a visitor may pick, typed checks, and the "Responses" step that only a matrix has.
 // Makes no real searches and writes nothing.
 //   npm run e2e:questions
@@ -26,6 +26,9 @@ try {
   await go(`http://localhost:${port}/core/admin/`);
   await waitFor('document.querySelector("#preview form")');
 
+  console.log('the id follows the name');
+  await set('[data-section=idea] input', 'Recipe  Suggestor, v2!');
+  check('an app\'s id is made from its name, and is not asked for', [(await draft()).id, await ev(`[...document.querySelectorAll('[data-section=idea] label')].some(l => l.textContent === 'Id')`)], ['recipe-suggestor-v2', false]);
   console.log('a setting nobody has filled in yet');
   await set('#source-select', 'places', 'change'); await settle();
   await set('#source-select', 'youtube', 'change'); await settle(); // a fresh YouTube app: nothing filled in
@@ -46,14 +49,15 @@ try {
   c = await draft();
   check('a typed value is a fixed value for everyone', [c.data_source.params.q, await flagShown('q')], ['gentle yoga', false]);
 
-  console.log('mix answers');
-  await set('[data-section=questions] select', 'text', 'change');
+  console.log('combine answers');
+  await set('[data-section=questions] .add-row input', 'text');
+  await set('[data-section=questions] .add-row select', 'text', 'change');
   await click('[data-section=questions] .add-row button', 'Add'); await settle();
-  await click(`${row('q')} > .top .seg button`, 'Mix answers'); await settle();
+  await click(`${row('q')} > .top .seg button`, 'Combine answers'); await settle();
   await click(`${row('q')} .chips .chip`, '{{text}}'); await settle();
   c = await draft();
   check('mixing keeps the text that was there, and clicking an answer puts it in', [c.questions.length, c.data_source.params.q], [1, '{{text}} gentle yoga']);
-  check('the setting stays on "Mix answers", and the question stays in the list to edit', [await pressed('q'), await ev(`document.querySelectorAll('[data-section=questions] .qcard').length`)], [['Mix answers'], 1]);
+  check('the setting stays on "Combine answers", and the question stays in the list to edit', [await pressed('q'), await ev(`document.querySelectorAll('[data-section=questions] .qcard').length`)], [['Combine answers'], 1]);
 
   console.log('a setting with a list of allowed values');
   await step('idea'); await set('#source-select', 'places', 'change'); await settle();
@@ -71,7 +75,7 @@ try {
   await set('#add-setting', 'radius_m', 'change'); await settle();
   await click(`${row('radius_m')} > .top .seg button`, 'Ask the visitor'); await settle();
   c = await draft();
-  check('a setting with a range becomes a slider with that range', c.questions.at(-1), { id: 'radius_m', type: 'slider', label: 'Radius m', min: 200, max: 20000, step: 1, default: 2000 });
+  check('a setting with a range becomes a slider with that range', c.questions.at(-1), { id: 'radius_m', type: 'slider', label: 'Search radius in metres', min: 200, max: 20000, step: 1, default: 2000 });
   await click(`${row('radius_m')} .seg button`, 'A few choices'); await settle();
   await set(`${row('radius_m')} .opt-row:nth-of-type(1) input[placeholder="same as label"]`, '99');
   check('a typed value is checked against the setting\'s range', await q(`${row('radius_m')} .opt-row:nth-of-type(1) .flag`), 'radius_m must be at least 200.');

@@ -27,7 +27,7 @@ export function renderNotes(state) {
   const file = textField({ label: 'Matrix file name', value: ds.file ?? 'matrix.json', hint: 'A plain .json name. Generated apps write the matrix to this file.', onInput: (v) => state.update((s) => ({ ...s, config: setIn(s.config, ['data_source', 'file'], v) }), 'text') });
   const toggle = h('span', { class: 'seg', role: 'group', 'aria-label': 'How to write responses' });
   const section = h('section', { class: 'panel step-panel' }, h('h2', {}, 'What should it show?'),
-    h('p', { class: 'sub' }, `You've asked ${questions.length ? questions.map((q) => `"${q.label}"`).join(', ') : 'nothing yet'}. Now write what to show for the answers that matter.`),
+    h('p', { class: 'sub' }, questions.length ? 'Write what to show when visitors give particular answers. Each response can apply to one answer, several, or all.' : 'Add questions first. Responses are written for the answers to them.'),
     toggle, body, live, file);
   /** Change the matrix. `redraw` rebuilds the builder (for adding, removing or moving things); typing does not. @param {(m: any) => void} fn @param {boolean} [redraw] */
   function edit(fn, redraw = false) {

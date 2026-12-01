@@ -8,8 +8,11 @@ export const STEPS = [
   { id: 'look', label: 'Look', hint: 'Choose a style for the app.' },
   { id: 'publish', label: 'Share', hint: 'Check it, save it, and share it.' },
 ];
-/** The steps this app needs: "Responses" only for a matrix. @param {any} config */
-export const stepsFor = (config) => STEPS.filter((s) => s.id !== 'notes' || config?.data_source?.type === 'local_matrix');
+/** The steps this app needs: "Responses" for a matrix, and Results for everything else. @param {any} config */
+export const stepsFor = (config) => {
+  const matrix = config?.data_source?.type === 'local_matrix';
+  return STEPS.filter((s) => (s.id !== 'notes' || matrix) && (s.id !== 'results' || !matrix)); // a matrix app shows its responses, so it has no Results step
+};
 /** Which step each editor section lives in. */
 export const STEP_OF_SECTION = /** @type {Record<string, string>} */ ({
   idea: 'idea',

@@ -24,10 +24,10 @@ export default defineProvider({
   label: 'Places (OpenStreetMap)',
   keyEnv: null,
   quota: 'Uses free OpenStreetMap servers and needs no key. Please keep test searches light.',
-  params: [
-    { name: 'city', type: 'text', required: true, help: 'The city or town to search around.' },
+  inputs: [
+    { name: 'city', label: 'City', type: 'text', required: true, help: 'The city or town to search around.' },
     {
-      name: 'tag', type: 'enum', required: true, allowCustom: true, pattern: '^[a-z_]{1,30}=[a-z_]{1,30}$',
+      name: 'tag', label: 'Kind of place', type: 'enum', required: true, allowCustom: true, pattern: '^[a-z_]{1,30}=[a-z_]{1,30}$',
       help: 'What to look for, as an OpenStreetMap tag (key=value), such as amenity=pub.',
       values: [
         { value: 'leisure=park', label: 'Park' }, { value: 'leisure=garden', label: 'Garden' },
@@ -38,9 +38,9 @@ export default defineProvider({
         { value: 'tourism=attraction', label: 'Attraction' }, { value: 'historic=monument', label: 'Monument' },
       ],
     },
-    { name: 'radius_m', type: 'number', required: false, min: 200, max: 20000, default: 2000, help: 'Search radius in metres, 200 to 20000 (default 2000).' },
+    { name: 'radius_m', label: 'Search radius in metres', type: 'number', required: false, min: 200, max: 20000, default: 2000, help: 'Search radius in metres, 200 to 20000 (default 2000).' },
   ],
-  calls: [
+  apiRequests: [
     { label: '1. Find the city', method: 'GET', url: 'https://nominatim.openstreetmap.org/search', query: { q: '{{city}}', format: 'jsonv2', limit: '1' } },
     {
       label: '2. Find places nearby', method: 'POST', url: 'https://overpass-api.de/api/interpreter',
@@ -48,7 +48,7 @@ export default defineProvider({
       note: 'If this server is busy, a Nominatim search in a box around the city is used instead.',
     },
   ],
-  resultFields: [
+  displayFields: [
     { label: 'Name', kind: 'text', path: 'name' },
     { label: 'Distance in metres', kind: 'number', path: 'distance_m' },
     { label: 'Type (the tag searched)', kind: 'text', path: 'kind' },

@@ -4,7 +4,7 @@
 //   npm run e2e:adventure
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { canonicalIds, checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const port = await freePort();
 const server = startServer({ cwd: ROOT, port });
@@ -42,7 +42,6 @@ try {
   await fill('[data-section=idea]', 'Give it a name', target.title);
   await fill('[data-section=idea]', 'What does it promise a visitor?', target.description);
   await fill('[data-section=idea]', 'Where will the answers come from?', 'places');
-  await fill('[data-section=idea]', 'Id', target.id);
   await settle();
   check('switching source took the starter question away', (await draft()).questions, []);
 
@@ -61,7 +60,6 @@ try {
   await chip('tag', 'Viewpoint'); await settle();
   await fill(row('tag'), 'What should it ask?', 'What kind of outing?');
   for (const [i, label] of ['Calm', 'Foodie', 'Cultural', 'Scenic'].entries()) await fill(row('tag'), `Option ${i + 1} label`, label);
-  await change(row('tag'), 'Id', 'vibe'); await settle(); // renaming moves the {{tag}} reference with it
   check('the vibe options map to the four tags', (await draft()).questions[1].options, target.questions[1].options);
   await fill('[data-section=settings]', 'Anything else you\'d like to control?', 'radius_m'); await settle();
   await mode('radius_m', 'Ask the visitor'); await settle();
@@ -73,19 +71,18 @@ try {
     await fill(row('radius_m'), `Option ${i + 1} label`, label);
     await fill(row('radius_m'), 'Maps to', metres, i);
   }
-  await change(row('radius_m'), 'Id', 'time'); await settle();
   const mid = await draft();
-  check('the three questions and the connections match the real app', [mid.questions, mid.data_source], [target.questions, target.data_source]);
+  // ids are made for the author (`tag`, `radius_m`), so the two are compared by position, not by name
+  check('the three questions and the connections match the real app', [canonicalIds(mid).questions, canonicalIds(mid).data_source], [canonicalIds(target).questions, canonicalIds(target).data_source]);
 
   console.log('Results: what each result shows, then refine');
   await step('results');
-  const give = async (key, value) => { await ev(`document.querySelector('[data-section=results] [data-slot=${key}]').click()`); await ev(`document.querySelector(${J(`[data-section=results] .val[data-value=${J(value)}]`)}).click()`); };
-  await give('title', 'name');
-  await fill('[data-section=results]', 'Small print (your own path or template)', '{{distance_m}} m away');
-  await give('link', 'https://www.openstreetmap.org/{{osm}}');
+  // switching to Places already pointed the headline at the name and the link at the map; the small print is the author's own words
+  await ev(`(() => { const s = document.getElementById('part-subtitle'); s.value = '__own'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await fill('[data-section=results]', 'Small print text', '{{distance_m}} m away');
   await settle();
   await fill('[data-section=transform]', 'Which results first?', 'distance_m|asc');
-  await fill('[data-section=transform]', 'How many should they see?', '8');
+  await fill('[data-section=transform]', 'How many items should be shown?', '8');
   await settle();
 
   console.log('Look');
@@ -97,7 +94,7 @@ try {
   console.log('Publish: checks, then compare with apps/adventure');
   await step('publish');
   const built = await draft();
-  check('the form built exactly apps/adventure', built, target);
+  check('the form built apps/adventure (its id comes from its name, and its questions are compared by position)', canonicalIds({ ...built, id: target.id }), canonicalIds(target));
   check('the checklist says everything checks out', await ev('document.querySelector(".checklist .sub")?.textContent'), 'Everything checks out.');
   check('live validation says valid', await ev('document.getElementById("validity").textContent'), '✔ Valid');
   check('the preview asks the three questions', await ev('document.querySelectorAll("#preview .field").length'), 3);
