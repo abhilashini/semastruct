@@ -6,7 +6,7 @@
 - After each slice, build a real app with it. What confuses the builder decides the next slice.
 - Say what could not be verified. Never claim a Kiro feature we did not use.
 ## Done so far
-- The admin follows intent: Idea, Questions, Responses, Results, Look, Share. Spec: `guided-editor`.
+- The admin follows intent: Idea, Questions, Replies, Results, Look, Share. Spec: `guided-editor`.
 - Looks are names (style, answer style, spacing, panel, flow), with CSS in `core/looks.css`.
 - Visitors see what they chose, can change an answer, and can share a link.
 - Matrix v2: entries, content blocks, a builder with a coverage check. The STAR coach was built in the admin.

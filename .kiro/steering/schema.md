@@ -24,8 +24,8 @@ Source of truth: `core/validate.js` and `core/matrix.js`. Check with `npm run va
 - `results.layout`: `grid`, `list`, `highlight`, `timeline`, or `response` (matrix apps only).
 - `results.fields`: `title`, `subtitle`, `image`, `link`, `body`. A value is a path (`snippet.title`) or a template (`{{id.videoId}}`). A `response` app uses `{}`.
 ## The matrix file
-- `{"entries": [{"match": {...}, "content": [...]}]}`. Every matching entry contributes its content, in file order. The older `{"parts": [...]}` still works.
+- `{"entries": [{"match": {...}, "content": [...]}], "words": {...}}`. Every matching entry contributes its content, in file order. The older `{"parts": [...]}` still works.
 - `match`: `"k": "v"` exact; `"k": ["a", "b"]` any of; `"k": {"min": 1, "max": 5}` a range; several keys must all hold; `{}` always.
-- Content blocks: `text` (`text`), `recommendation` (`title`, `description`), `steps` (`items`), `warning` (`text`). Strings may use `{{answers}}`.
-- With the app's questions, a match must name a real question and one of its answers. A typo is an error, not a silent miss.
-- At most 500 entries and 20 blocks per entry.
+- Blocks: `text` (`text`, optional `heading`), `recommendation` (`title`, `description`), `steps` (`items`), `warning` (`text`). `text` may be a list of ways to say it; one is picked each time.
+- `words`: `{"verb": {"by": ["role", "gain"], "table": {"Engineering": {"Speed": ["Streamlined"]}}, "fallback": ["Improved"]}}`. Text uses `{{verb}}`. The pick is stable for a `seed` (carried in the share link as `&seed=`).
+- A match must name a real question and answer, and a `{{name}}` must be a question or a word. A typo is an error. At most 500 entries and 20 blocks per entry.

@@ -62,3 +62,6 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 - Costs: errors from a made `run` are generic, an API that sends an error inside a 200 answer is not noticed, and numbers outside their range are now moved to the nearest value for every provider, which is a behaviour change.
 - Costs: the rename touched about thirty files and many tests, and one wrinkle stays: a config says `data_source.params` while a provider says `inputs`. Rule of thumb: one GET with a list in the answer, write no code; otherwise write `run`.
 
+## Matrix replies: the mock decided the model
+- A one-file mock (`mock/matrix/`) replaced the first builder before any real code. The author found it "still confusing" twice. Each round added a live "Reads:" line and a paste-JSON check, and the real step was ported from the frozen mock.
+- A rule I wrote (unknown `{{names}}` are errors) broke the author's own `STAR.json` the first time it ran, which showed it was a useful rule. Not verified: the Replies step has had no test by someone other than the author.

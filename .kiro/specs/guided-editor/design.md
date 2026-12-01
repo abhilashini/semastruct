@@ -1,6 +1,6 @@
 # Design Document
 ## Overview
-- The admin turns intent into a config: Idea, Questions, Responses, Results, Look, Share.
+- The admin turns intent into a config: Idea, Questions, Replies, Results, Look, Share.
 - It reads provider kits and the app's own questions, and writes the same small config as before. The core runtime and the config format stay simple.
 - The look is a few names with CSS in `core/looks.css`. The matrix gains a second file shape with content blocks.
 ## Architecture
@@ -21,7 +21,7 @@ flowchart LR
 - `ui/idea.js`: name, promise, and the source list. Switching source removes the questions made for the old one and resets result fields.
 - `ui/settings.js`, `ui/questions.js`: one card per API setting (ask, mix, decide) and the question editor shown inside it. `maps.js`, `bindings.js`, `search.js`, `ui/combobox.js` do the work.
 - `ui/results.js`, `ui/transform.js`: click-to-assign spots, order and amount. `fields.js` lists real values from the sample.
-- `ui/look.js`, `looks.js`: presets and details. `ui/notes.js`, `coverage.js`: the matrix builder and its coverage count.
+- `ui/look.js`, `looks.js`: presets and details. `ui/notes.js` holds four tabs: `ui/replies.js` (a table of replies), `ui/words.js`, `ui/combinations.js`, `ui/matrix-json.js`. `replies.js` and `coverage.js` hold their logic.
 ### Core (`core/`)
 - `themes.js` lists the look names. `looks.css` styles each. `boot.js` shows one question at a time when `flow` is `one`.
 - `answers.js`: says answers in words, and reads and writes the share link, keeping only values a question could produce.
@@ -33,6 +33,7 @@ flowchart LR
 { "entries": [ { "match": { "mood": ["Anxious", "Tired"], "time": 5 }, "content": [ { "type": "steps", "items": ["Sit down."] } ] } ] }
 ```
 - A theme value equal to its default is left out. A match key is a question id; a value is an answer, a list of answers, or `{min, max}`; `{}` always applies.
+- `text` may be a list (ways to say it). `words` tables pick by up to two answers; the pick is `hash(seed|key)`, so a link with `&seed=` reads the same. Unknown `{{names}}` are errors.
 - Items made from a matrix carry `type`, the block's fields, `entry` (its index), and `because` (the answers, in words).
 ## Correctness Properties
 ### Property 1: Bindings round trip

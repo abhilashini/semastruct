@@ -18,8 +18,8 @@
 - The look is names only (`style`, `fields`, `density`, `surface`, `flow`). Never free colours or CSS. The admin's own look does not change with the app's.
 - Never commit keys, and never gitignore `.kiro/`. Keep the core small; a new feature must justify its size.
 ## The admin
-- It follows the author's intent, not the API: Idea, Questions, Responses (matrix only), Results, Look, Share.
-- Words are plain: say "style", "answers", "response", not internal names. Implementation details (the API call, the query) stay out of the main flow.
+- It follows the author's intent, not the API: Idea, Questions, Replies (matrix only), Results, Look, Share.
+- Words are plain: say "style", "answers", "reply", not internal names. Implementation details (the API call, the query) stay out of the main flow.
 - Each API setting is filled one of three ways: ask the visitor, mix answers into text, or decide it.
 - Visitors see what they chose, can change one answer, and can share a link that carries the answers.
 ## Current stage

@@ -12,7 +12,7 @@
 ### Requirement 1: Steps that follow intent
 **User Story:** As an app author, I want to answer a few plain questions in order, so that I never need to know how the API works.
 #### Acceptance Criteria
-1. The editor SHALL guide the author through Idea, Questions, Responses (matrix apps only), Results, Look, and Share, with a count of problems on each step.
+1. The editor SHALL guide the author through Idea, Questions, Replies (matrix apps only), Results, Look, and Share, with a count of problems on each step.
 2. The top bar SHALL hold only the title, Home, and the status. New app and Import SHALL sit in the library. Save, Export, and Create the app folder SHALL sit in Share.
 3. Narrow screens SHALL switch to tabs: Build, Preview, Library. The unsaved-changes and overwrite guards SHALL keep working.
 4. The source list SHALL show what is ready, what needs a key, the author's own matrix, and a note on adding a new source.
@@ -41,11 +41,11 @@
 3. Every combination of look choices SHALL validate, and every look name SHALL have CSS.
 4. After a search, visitors SHALL see their answers as buttons that jump back to the question, and a link that carries the answers.
 5. A link SHALL be treated as untrusted: only values the question could produce are kept.
-### Requirement 5: Matrix responses
+### Requirement 5: Matrix replies
 **User Story:** As an app author, I want to write what to show for which answers, so that expert knowledge becomes a guided tool.
 #### Acceptance Criteria
-1. A matrix SHALL be a list of entries. Each has a match (equals, any of, a range, several keys together, or always) and content blocks. Every matching entry SHALL contribute, in file order.
+1. A matrix SHALL be a list of entries. Each has a match (equals, any of, a range, several keys together, or always) and content blocks. Every matching entry SHALL contribute, in file order, and say which answers it came from.
 2. Blocks SHALL be text, recommendation, steps, and warning, and a new block type SHALL register without editing the core. The older `parts` file SHALL keep working.
-3. The builder SHALL offer questions and answers from a list, so a key cannot silently miss. Validation SHALL name a question or answer that does not exist.
-4. The builder SHALL show which answer combinations have no response of their own.
-5. Each response SHALL say which answers it came from.
+3. The builder SHALL offer questions and answers from a list. Validation SHALL name a question, answer or `{{name}}` that does not exist.
+4. The builder SHALL show which answer combinations have no reply of their own.
+5. Text MAY have several ways to say it, and words MAY be swapped by the answers. The pick SHALL stay the same for a given link, and change on a new search.
