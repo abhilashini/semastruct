@@ -1,7 +1,7 @@
 # Add a data source
 Worked example: TheMealDB recipes. Any JSON API that answers a GET works the same way.
 ## What you will touch
-- A new file `api/_providers/mealdb.js` (the provider, which also describes itself to the admin).
+- A new file `api/_providers/mealdb.js` (the provider, which describes the API to the admin).
 - A new sample `api/_providers/samples/mealdb.json`.
 - Two lines in `api/_providers/index.js`.
 - Nothing in `core/`, `core/admin/`, or `test/`. If one of those shows up in `git status`, something is wrong.
@@ -12,12 +12,12 @@ Worked example: TheMealDB recipes. Any JSON API that answers a GET works the sam
 - The API takes one filter at a time (category, area, or ingredient). Use `category` only. How many results show is chosen later in the Results step, not in the provider.
 ## 2. Write the provider
 - Copy `api/_providers/youtube.js` as a starting point. `docs/provider-fields.md` explains every field, and `docs/examples/mealdb.js` is a finished version to compare with. A mistake fails at once, with a plain message.
-- Fill in: `id`, `label`, `keyEnv: null` (no key), `quota` (one sentence), `params`, `calls`, `resultFields`, `sample`, and `run`.
-- `params`: one setting, `{ name: 'category', type: 'enum', required: true, help: '…', values: [{ value: 'Seafood', label: 'Seafood' }, …] }`. The values are the 14 categories from step 1.
-- `calls`: the request you make, written once: method, url, and `query: { c: '{{category}}' }`. A test compares it with the request `run` really sends.
-- `run(params, { fetch })`: reject a category that is not in the list, build the URL with `c=` set to it, call `getJson(fetch, 'TheMealDB', url.href)` from `../_lib/provider.js`, and return `{ items: body.meals ?? [], meta: {} }`.
+- Fill in: `id`, `label`, `keyEnv: null` (no key), `quota` (one sentence), `inputs`, `apiRequests`, `itemsPath`, `displayFields`, and `sample`. There is no `run` to write: one GET request and an `itemsPath` are enough.
+- `inputs`: one setting, `{ name: 'category', label: 'Kind of dish', type: 'enum', required: true, help: '…', values: [{ value: 'Seafood', label: 'Seafood' }, …] }`. The values are the 14 categories from step 1.
+- `apiRequests`: the request you make, written once: method, url, and `query: { c: '{{category}}' }`. The API calls it `c`; your input is `category`. This is where the two meet.
+- `itemsPath: 'meals'` says where the list sits in the answer. A category outside your list is refused for you before anything is sent.
 ## 3. Sample and register
-- `api/_providers/samples/mealdb.json` is `{ "items": [ six meals ], "meta": {} }`. Take the meals from the real answer's `meals` list. Do not paste the whole answer, which has `meals` at the top. `docs/examples/mealdb.sample.json` shows the shape.
+- `api/_providers/samples/mealdb.json` is `{ "items": [ six meals ] }`. Take the meals from the real answer's `meals` list. Do not paste the whole answer, which has `meals` at the top. `docs/examples/mealdb.sample.json` shows the shape.
 - In `api/_providers/index.js`, import it and add it to the `providers` object.
 - A key would also go in `.env.example`, `.env.local`, and Vercel. This one has none.
 ## 4. Check

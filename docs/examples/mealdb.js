@@ -1,51 +1,51 @@
 // @ts-check
 // REFERENCE for api/_providers/mealdb.js. Copy it there to use it (the import paths are written for that folder),
-// or diff your file against it. The comments say what each part is for; the full list is in docs/provider-fields.md.
-import { ProviderError, getJson } from '../_lib/provider.js';
+// or diff your file against it. The full list of fields is in docs/provider-fields.md.
 import { defineProvider } from '../_lib/kit.js';
 import sample from './samples/mealdb.json' with { type: 'json' };
 
-// The kinds of dish the API knows. It lists them at https://www.themealdb.com/api/json/v1/1/list.php?c=list
-const CATEGORIES = ['Beef', 'Breakfast', 'Chicken', 'Dessert', 'Goat', 'Lamb', 'Miscellaneous', 'Pasta', 'Pork', 'Seafood', 'Side', 'Starter', 'Vegan', 'Vegetarian'];
-
+// This provider needs no `run`. It has one GET request and says where the list sits in the answer (`itemsPath`),
+// so the request is made for it, and every input is checked before that: a missing or unlisted category is refused.
 export default defineProvider({
   // The name an app's config uses: "data_source": { "provider": "mealdb", ... }
   id: 'mealdb',
   // What the author sees in the admin's source list.
-  label: 'TheMealDB recipes',
-  // The name of an env var that holds an API key, or null. TheMealDB's test key is "1", written into the URL, so there is no secret.
+  label: 'TheMealDB',
+  // The name of an env var holding an API key, or null. TheMealDB's test key is "1", written into the URL, so there is no secret.
   keyEnv: null,
   // One sentence shown to the author about limits or terms.
   quota: 'Free for development and education, using the public test key. Not for a commercial product.',
 
-  // PARAMS: what an author can set. These are the questions the admin will offer, and the only names a config may use.
-  // The API wants a category in the "c" part of the address. We name our setting "category" because that is what it means
-  // to a person. The link between the two is the `calls` below and the `run` function.
-  params: [
+  // INPUTS: what an author can set. Each becomes a question the admin offers, and is the only kind of value a config may give.
+  // `name` is for configs, `label` is for people. The API's own name for this ("c") appears only in apiRequests below.
+  inputs: [
     {
       name: 'category',
-      type: 'enum', // a choice from a fixed list. The admin shows these values as chips and as a searchable list.
-      required: true, // an app cannot be saved until this is filled in (asked, or decided)
+      label: 'Kind of dish',
+      type: 'enum', // a choice from a fixed list; the admin offers these values as chips and a searchable list
+      required: true, // an app cannot be saved until it is filled in (asked, or decided)
       help: 'The kind of dish to look for.',
-      values: CATEGORIES.map((c) => ({ value: c, label: c })), // value is what is sent; label is what a person reads
+      // `value` is what is sent, `label` is what a person reads. The list is published at .../list.php?c=list
+      values: ['Beef', 'Breakfast', 'Chicken', 'Dessert', 'Goat', 'Lamb', 'Miscellaneous', 'Pasta', 'Pork', 'Seafood', 'Side', 'Starter', 'Vegan', 'Vegetarian'].map((c) => ({ value: c, label: c })),
     },
   ],
 
-  // CALLS: a description of the request run() makes, for the admin and for a test. Nothing here sends anything.
-  // {{category}} stands for the param of that name. A test compares this with the request run() really sends.
-  calls: [
+  // API REQUESTS: the real request to the API, written once. {{category}} stands for the input of that name.
+  apiRequests: [
     {
       label: 'List recipes in a category',
       method: 'GET',
       url: 'https://www.themealdb.com/api/json/v1/1/filter.php',
-      query: { c: '{{category}}' },
+      query: { c: '{{category}}' }, // the API calls it "c"; we call it "category"
     },
   ],
+  // Where the list of results sits in the API's answer: { "meals": [ ... ] }, or { "meals": null } when nothing matches.
+  itemsPath: 'meals',
 
-  // RESULT FIELDS: the parts of one result worth showing. The admin lists them with a real example next to each,
-  // and the author clicks one to fill a spot (headline, picture, link). A field is a `path` into the result, or a `template`.
+  // DISPLAY FIELDS: the parts of one result worth showing. The admin lists them with a real example from `sample`,
+  // and the author chooses which to show. A field is a `path` into the item, or a `template`.
   // kind is one of: text, number, image, link.
-  resultFields: [
+  displayFields: [
     { label: 'Recipe name', kind: 'text', path: 'strMeal' },
     { label: 'Picture', kind: 'image', path: 'strMealThumb' },
     { label: 'Country', kind: 'text', path: 'strCountry' },
@@ -53,17 +53,9 @@ export default defineProvider({
   ],
 
   // SAMPLE: a saved answer, shown in the admin's preview so nothing has to be searched while building.
-  // The shape is { items: [...], meta: {} }, where items are what run() returns. At least three items.
+  // The shape is { items: [...] }, where items are what the provider returns. At least three.
   sample,
 
-  // RUN: does the real work. `params` holds the values the visitor's answers filled in, always as text.
-  // The proxy only passes the names listed in `params` above. It does not check the values, so run() must.
-  async run(params, { fetch }) {
-    if (!CATEGORIES.includes(params.category)) throw new ProviderError(400, 'category must be one of the listed kinds of dish');
-    const url = new URL('https://www.themealdb.com/api/json/v1/1/filter.php');
-    url.search = new URLSearchParams({ c: params.category }).toString(); // this is where the param meets the API's own name, "c"
-    const body = await getJson(fetch, 'TheMealDB', url.href);
-    // The API answers { "meals": [ ... ] }, or { "meals": null } when nothing matches. We return the list as `items`.
-    return { items: body.meals ?? [], meta: {} };
-  },
+  // A provider that needs more than one request, or some tidying of the answer, writes its own `run(inputs, { env, fetch })`.
+  // See api/_providers/places.js. This one does not.
 });

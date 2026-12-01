@@ -10,7 +10,7 @@
 - Mapping: answers fill API params through templates (`{{mood}} {{duration}}`), or match entries in a matrix.
 - Source: a provider (`/api/proxy`) or a `local_matrix` file.
 - Results: a layout from config. API results use field paths. Matrix results are content blocks, each saying which answers it came from.
-- Provider kit: each provider describes its params, which are required, allowed values, a sample response, and quota. The admin reads it to guide the author.
+- Provider: one file describes an API: its inputs (what an author can set, with allowed values), the real requests, how a result looks, a sample, and quota. The admin reads it to guide the author, and inputs are checked once for every provider.
 ## Guardrails
 - No code in JSON. Matching is declarative only: equals, any-of, numeric range, joined by AND. No OR, no nesting, no expressions. A `transform` uses a fixed operator set.
 - Configs never contain URLs or secrets. They name a provider; the provider owns host, key, and allowed params. Keys never go through the admin.

@@ -50,3 +50,4 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 - Trying a fifth source in a throwaway copy found seven tests tied to the first three providers. They are now data-driven.
 - With that fixed, a new source passes all tests with one new file, one sample, and two lines in a registry.
 - Two tests passed in my piped runs but failed in a real terminal: Node colours numbers a child process prints when the terminal supports colour, and the tests read those numbers back. Found by the author running npm test by hand, which an agent running through a pipe never sees.
+- The author writing a provider by hand found what the tests could not: `params` and `calls` read as the same thing, and `run` repeated the URL. The fields were renamed (`inputs`, `apiRequests`, `displayFields`), and a simple API now needs no `run`.

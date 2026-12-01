@@ -4,7 +4,7 @@
 - No runtime dependencies unless clearly justified. Node >= 22.9.
 - Browser code lives in `core/` (the runtime, plus `core/admin/`, the admin UI) and `apps/`. Server code lives in `api/` as plain `(req, res)` Node handlers that run on Vercel and on `server.js`.
 - `core/looks.css` holds the CSS for every look name. A name without CSS fails a test.
-- Providers live in `api/_providers/`. A new one is a file there plus one line in `index.js`.
+- Providers live in `api/_providers/`, shaped by `api/_lib/provider-types.js`. A new one is a file there, a sample, and two lines in `index.js`. A simple API needs no code.
 ## Run and test
 - `npm run dev` serves on http://localhost:3000. The admin is at `/core/admin/`. `npm test` runs `node:test`; tests live in `test/`.
 - `npm run validate` checks every `apps/*/config.json` and its matrix file. Hooks in `.kiro/hooks/` run it on save and block `.env` access.
