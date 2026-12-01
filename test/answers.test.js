@@ -52,3 +52,16 @@ test('describeAnswers joins several choices and shows a slider as its number', (
   const multi = [{ id: 'm', type: 'multi', label: 'M', options: [{ label: 'A' }, { label: 'B', maps_to: 'b' }] }, { id: 's', type: 'slider', label: 'S', min: 0, max: 9 }];
   assert.deepEqual(describeAnswers(multi, { m: ['A', 'b'], s: 4 }).map((s) => s.text), ['A, B', '4']);
 });
+import { decodeSeed } from '../core/answers.js';
+test('a link carries the seed that chose between wordings, and nothing else rides along', () => {
+  const answers = { city: 'Pune', vibe: 'leisure=park', time: 1500 };
+  const link = encodeAnswers(answers, '48151623');
+  assert.deepEqual(decodeAnswers(`#${link}`, qs), answers);
+  assert.equal(decodeSeed(`#${link}`), '48151623');
+  assert.equal(decodeSeed(encodeAnswers(answers)), undefined);
+});
+test('a seed must be a plain short number, and a link with a bad seed still gives its answers', () => {
+  for (const bad of ['seed=abc', 'seed=', 'seed=1234567890123', 'seed=-5', 'seed=1.5', 'seed=%3Cb%3E']) assert.equal(decodeSeed(`#answers=%7B%7D&${bad}`), undefined, bad);
+  assert.deepEqual(decodeAnswers(`#${encodeAnswers({ city: 'X' })}&seed=abc`, qs), { city: 'X' });
+  assert.equal(decodeSeed('#answers=%7B%7D&seed=12'), '12');
+});

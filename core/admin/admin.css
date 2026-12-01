@@ -261,3 +261,27 @@ details.more > summary { cursor: pointer; color: var(--accent); }
 .part-switch { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
 .part-switch input { width: 1.1rem; height: 1.1rem; }
 .part:not(.on) > .field { opacity: .5; }
+/* ---- Replies step: table, word swaps, tabs ---- */
+.reply-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.reply-tabs button { padding: 6px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+.reply-tabs button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+.grid-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.grid-table th, .grid-table td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.grid-table th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.grid-table tr.open td { background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+.grid-table tr.picker td { background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+.grid-table tr.clickable { cursor: pointer; }
+.grid-table tr.clickable:hover td { background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+.grid-table td.num { color: var(--muted); }
+.grid-table td.acts { white-space: nowrap; display: flex; gap: 4px; border: 0; }
+.grid-table td.gap { color: var(--error); }
+.cellbtn { background: none; border: 1px dashed transparent; border-radius: 8px; padding: 2px 6px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cellbtn:hover { border-color: var(--accent); }
+.cellbtn.any { color: var(--muted); }
+.cell.editing .cellbtn { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.words td { min-width: 150px; }
+.words textarea { width: 100%; min-height: 4.2em; font-size: .85rem; }
+.inline { display: inline-flex; gap: 8px; align-items: center; margin-right: 16px; }
+.ways, .way { display: grid; gap: 6px; }
+.reads { margin: 0; padding: 6px 10px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--card)); border-radius: 0 8px 8px 0; font-size: .9rem; }
+#matrix-json { width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: .8rem; }

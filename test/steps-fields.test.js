@@ -11,7 +11,7 @@ const info = JSON.parse(JSON.stringify(providerInfo({})));
 const api = (provider) => ({ ...blankConfig(), data_source: { type: 'api', provider, params: {} } });
 
 // ---------- steps ----------
-test('there are six steps, in order, each with a hint; "Responses" is only for a matrix', () => {
+test('there are six steps, in order, each with a hint; "Replies" is only for a matrix', () => {
   assert.deepEqual(STEPS.map((s) => s.id), ['idea', 'questions', 'notes', 'results', 'look', 'publish']);
   assert.deepEqual(stepsFor(api('places')).map((s) => s.id), ['idea', 'questions', 'results', 'look', 'publish']);
   assert.deepEqual(stepsFor({ data_source: { type: 'local_matrix' } }).map((s) => s.id), ['idea', 'questions', 'notes', 'look', 'publish']); // a matrix app has no Results step

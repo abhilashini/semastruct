@@ -4,8 +4,10 @@
 import { answerOf } from './questions/shared.js';
 /** The longest link fragment we will read. */
 export const MAX_LINK = 2000;
-/** The text of a link fragment (no #) that holds these answers. @param {Record<string, any>} answers */
-export const encodeAnswers = (answers) => `answers=${encodeURIComponent(JSON.stringify(answers))}`;
+/** The text of a link fragment (no #) that holds these answers, and the seed that chose between wordings. @param {Record<string, any>} answers @param {string} [seed] */
+export const encodeAnswers = (answers, seed) => `answers=${encodeURIComponent(JSON.stringify(answers))}${seed ? `&seed=${seed}` : ''}`;
+/** The seed in a link, if it is a plain number. @param {string} fragment */
+export const decodeSeed = (fragment) => /[#&]seed=(\d{1,12})(?:&|$)/.exec(`&${String(fragment ?? '').replace(/^#/, '')}`)?.[1];
 /** @param {any} v */
 const plain = (v) => typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v));
 /**
@@ -21,7 +23,7 @@ export function decodeAnswers(fragment, questions) {
   /** @type {any} */
   let raw;
   try {
-    raw = JSON.parse(decodeURIComponent(text.slice('answers='.length)));
+    raw = JSON.parse(decodeURIComponent(text.slice('answers='.length).split('&')[0]));
   } catch {
     return {};
   }

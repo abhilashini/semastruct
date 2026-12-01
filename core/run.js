@@ -17,10 +17,10 @@ export function buildParams(params, answers) {
 /**
  * @param {any} config a validated config
  * @param {Record<string, any>} answers
- * @param {{fetch?: typeof fetch, proxyUrl?: string, configUrl?: string, matrix?: any}} [opts] `matrix` is used instead of fetching the file
+ * @param {{fetch?: typeof fetch, proxyUrl?: string, configUrl?: string, matrix?: any, seed?: string}} [opts] `matrix` is used instead of fetching the file
  * @returns {Promise<any[]>}
  */
-export async function runApp(config, answers, { fetch: fetchFn = globalThis.fetch, proxyUrl = '/api/proxy', configUrl = '', matrix } = {}) {
+export async function runApp(config, answers, { fetch: fetchFn = globalThis.fetch, proxyUrl = '/api/proxy', configUrl = '', matrix, seed = '' } = {}) {
   const source = config.data_source;
   let items;
   if (source.type === 'api') {
@@ -30,11 +30,11 @@ export async function runApp(config, answers, { fetch: fetchFn = globalThis.fetc
     if (!res.ok) throw new Error(body.error || 'The search failed. Please try again.');
     items = body.items ?? [];
   } else if (matrix !== undefined) {
-    items = buildMatrix(matrix, answers, config.questions);
+    items = buildMatrix(matrix, answers, config.questions, seed);
   } else {
     const res = await fetchFn(new URL(source.file, configUrl).href);
     if (!res.ok) throw new Error('Could not load the data file.');
-    items = buildMatrix(await res.json(), answers, config.questions);
+    items = buildMatrix(await res.json(), answers, config.questions, seed);
   }
   return applyTransform(items, config.transform, answers);
 }

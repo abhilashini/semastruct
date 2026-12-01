@@ -3,12 +3,12 @@
 export const STEPS = [
   { id: 'idea', label: 'Idea', hint: 'Say what this app is for and where its answers come from.' },
   { id: 'questions', label: 'Questions', hint: 'Decide what visitors are asked, and what you settle yourself.' },
-  { id: 'notes', label: 'Responses', hint: 'Write what to show for each combination of answers.' },
+  { id: 'notes', label: 'Replies', hint: 'Write what to show for each combination of answers.' },
   { id: 'results', label: 'Results', hint: 'Choose what each result shows, and how many.' },
   { id: 'look', label: 'Look', hint: 'Choose a style for the app.' },
   { id: 'publish', label: 'Share', hint: 'Check it, save it, and share it.' },
 ];
-/** The steps this app needs: "Responses" for a matrix, and Results for everything else. @param {any} config */
+/** The steps this app needs: "Replies" for a matrix, and Results for everything else. @param {any} config */
 export const stepsFor = (config) => {
   const matrix = config?.data_source?.type === 'local_matrix';
   return STEPS.filter((s) => (s.id !== 'notes' || matrix) && (s.id !== 'results' || !matrix)); // a matrix app shows its responses, so it has no Results step

@@ -8,7 +8,7 @@ import { handleDev } from './scripts/lib/dev-endpoint.js';
 import { isMain } from './scripts/lib/is-main.js';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
-const PUBLIC_DIRS = ['core', 'apps'];
+const PUBLIC_DIRS = ['core', 'apps', 'mock']; // 'mock' holds throwaway design mocks, served on this machine only
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',

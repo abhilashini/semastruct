@@ -2,7 +2,7 @@
 // Browser entry. boot() loads a config; mount() renders one (the admin preview calls mount directly).
 import './builtins.js';
 import { h } from './dom.js';
-import { decodeAnswers, describeAnswers, encodeAnswers } from './answers.js';
+import { decodeAnswers, decodeSeed, describeAnswers, encodeAnswers } from './answers.js';
 import { get, register } from './registry.js';
 import { runApp } from './run.js';
 import { applyTheme } from './themes.js';
@@ -86,6 +86,9 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
     stepwise ? [bar, ...controls.map((/** @type {any} */ c) => c.ui.el), h('div', { class: 'flow-actions' }, back, next, submit)] : [...controls.map((/** @type {any} */ c) => c.ui.el), submit]);
   if (stepwise) show(0);
   let latest = 0;
+  const usesSeed = config.data_source?.type === 'local_matrix';
+  /** @type {string | null} */
+  let pendingSeed = null;
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -107,13 +110,16 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
     results.setAttribute('aria-busy', 'true');
     results.replaceChildren(h('p', { class: 'status' }, 'Searching…'));
     try {
-      const items = await runApp(config, answers, { configUrl, matrix });
+      // A matrix chooses between wordings by a seed. A new search gets a new one; a link brings back the one it was made with.
+      const seed = pendingSeed ?? String(Math.floor(Math.random() * 1e9));
+      pendingSeed = null;
+      const items = await runApp(config, answers, { configUrl, matrix, seed });
       if (mine !== latest) return;
       results.replaceChildren(
-        chosenBar(answers),
+        chosenBar(answers, seed),
         items.length ? layout.render(items, config.results.fields) : h('p', { class: 'status' }, 'No results. Try different answers.'),
       );
-      if (share) history.replaceState(null, '', `#${encodeAnswers(answers)}`);
+      if (share) history.replaceState(null, '', `#${encodeAnswers(answers, usesSeed ? seed : undefined)}`);
     } catch (err) {
       if (mine !== latest) return;
       results.replaceChildren(h('p', { class: 'status error', role: 'alert' }, err instanceof Error ? err.message : 'Something went wrong.'));
@@ -134,16 +140,16 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
     }
   }
   /** "What you chose": each answer as a button that jumps back to its question, plus a Copy link button. @param {Record<string, any>} answers */
-  function chosenBar(answers) {
+  function chosenBar(answers, seed) {
     const said = describeAnswers(config.questions, answers);
     if (!said.length) return h('span', {});
     const chips = said.map((a) => h('button', { type: 'button', class: 'pick', 'aria-label': `${a.question} ${a.text}. Change this answer`, onclick: () => goTo(config.questions.findIndex((/** @type {any} */ q) => q.id === a.id)) }, a.text));
-    const copy = share ? h('button', { type: 'button', class: 'link', onclick: () => copyLink(copy, answers) }, 'Copy a link to these results') : null;
+    const copy = share ? h('button', { type: 'button', class: 'link', onclick: () => copyLink(copy, answers, seed) }, 'Copy a link to these results') : null;
     return h('div', { class: 'chosen' }, h('span', { class: 'muted' }, 'What you chose:'), chips, copy);
   }
   /** @param {HTMLElement} button @param {Record<string, any>} answers */
-  async function copyLink(button, answers) {
-    const url = `${location.origin}${location.pathname}${location.search}#${encodeAnswers(answers)}`;
+  async function copyLink(button, answers, seed) {
+    const url = `${location.origin}${location.pathname}${location.search}#${encodeAnswers(answers, usesSeed ? seed : undefined)}`;
     try {
       await navigator.clipboard.writeText(url);
       button.textContent = 'Link copied';
@@ -163,6 +169,7 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
   if (share) {
     // A link carries answers. Put them in the form and search, as if the visitor had answered.
     const saved = decodeAnswers(location.hash, config.questions);
+    pendingSeed = decodeSeed(location.hash) ?? null;
     if (Object.keys(saved).length) {
       for (const { q, ui } of controls) if (Object.hasOwn(saved, q.id)) ui.write?.(saved[q.id]);
       if (stepwise) show(last);

@@ -10,7 +10,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Automated {{action}} to resolve {{situation}}, cutting turnaround time by {{metric}} {{timeframe}}."
+          "text": "Automated {{text2}} to resolve {{text}}, cutting turnaround time by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -29,22 +29,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "We were dealing with {{situation}}."
+          "text": "We were dealing with {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to cut turnaround time by {{metric}}."
+          "text": "My goal was to cut turnaround time by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I engineered and automated {{action}}."
+          "text": "I engineered and automated {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This reduced turnaround time by {{metric}} {{timeframe}}."
+          "text": "This reduced turnaround time by {{text3}} {{text4}}."
         }
       ]
     },
@@ -58,12 +58,12 @@
         {
           "type": "text",
           "heading": "Technical Delivery",
-          "text": "Automated {{action}} to eliminate {{situation}}."
+          "text": "Automated {{text2}} to eliminate {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Speed)",
-          "text": "Delivered a {{metric}} turnaround-time improvement {{timeframe}}."
+          "text": "Delivered a {{text3}} turnaround-time improvement {{text4}}."
         }
       ]
     },
@@ -77,7 +77,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Consolidated {{action}} to resolve {{situation}}, cutting operational Cost Savingss by {{metric}} {{timeframe}}."
+          "text": "Consolidated {{text2}} to resolve {{text}}, cutting operational Cost Savingss by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -96,22 +96,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "We were dealing with {{situation}}."
+          "text": "We were dealing with {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to reduce operational Cost Savingss by {{metric}}."
+          "text": "My goal was to reduce operational Cost Savingss by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I refactored and consolidated {{action}}."
+          "text": "I refactored and consolidated {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This cut operational Cost Savingss by {{metric}} {{timeframe}}."
+          "text": "This cut operational Cost Savingss by {{text3}} {{text4}}."
         }
       ]
     },
@@ -125,12 +125,12 @@
         {
           "type": "text",
           "heading": "Technical Delivery",
-          "text": "Consolidated and right-sized {{action}} to resolve {{situation}}."
+          "text": "Consolidated and right-sized {{text2}} to resolve {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Cost Savings)",
-          "text": "Delivered {{metric}} in operational Cost Savings savings {{timeframe}}."
+          "text": "Delivered {{text3}} in operational Cost Savings savings {{text4}}."
         }
       ]
     },
@@ -144,7 +144,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Hardened {{action}} to eliminate {{situation}}, lowering error rates by {{metric}} {{timeframe}}."
+          "text": "Hardened {{text2}} to eliminate {{text}}, lowering error rates by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -163,22 +163,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "We were dealing with {{situation}}."
+          "text": "We were dealing with {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to lower error and incident rates by {{metric}}."
+          "text": "My goal was to lower error and incident rates by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I hardened and instrumented {{action}}."
+          "text": "I hardened and instrumented {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This reduced errors and incidents by {{metric}} {{timeframe}}."
+          "text": "This reduced errors and incidents by {{text3}} {{text4}}."
         }
       ]
     },
@@ -192,12 +192,12 @@
         {
           "type": "text",
           "heading": "Technical Delivery",
-          "text": "Hardened and stabilized {{action}} to eliminate {{situation}}."
+          "text": "Hardened and stabilized {{text2}} to eliminate {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Reliability)",
-          "text": "Reduced incident and error rates by {{metric}} {{timeframe}}."
+          "text": "Reduced incident and error rates by {{text3}} {{text4}}."
         }
       ]
     },
@@ -211,7 +211,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Scaled {{action}} to overcome {{situation}}, increasing throughput by {{metric}} {{timeframe}}."
+          "text": "Scaled {{text2}} to overcome {{text}}, increasing throughput by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -230,22 +230,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "We were dealing with {{situation}}."
+          "text": "We were dealing with {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to grow system capacity and throughput by {{metric}}."
+          "text": "My goal was to grow system capacity and throughput by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I architected and Scaled {{action}}."
+          "text": "I architected and Scaled {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This expanded capacity and throughput by {{metric}} {{timeframe}}."
+          "text": "This expanded capacity and throughput by {{text3}} {{text4}}."
         }
       ]
     },
@@ -259,12 +259,12 @@
         {
           "type": "text",
           "heading": "Technical Delivery",
-          "text": "Scaled and distributed {{action}} to overcome {{situation}}."
+          "text": "Scaled and distributed {{text2}} to overcome {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Scale)",
-          "text": "Increased system capacity and throughput by {{metric}} {{timeframe}}."
+          "text": "Increased system capacity and throughput by {{text3}} {{text4}}."
         }
       ]
     },
@@ -278,7 +278,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Streamlined {{action}} to fix {{situation}}, cutting turnaround time by {{metric}} {{timeframe}}."
+          "text": "Streamlined {{text2}} to fix {{text}}, cutting turnaround time by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -297,22 +297,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "Our workflow was slowed down by {{situation}}."
+          "text": "Our workflow was slowed down by {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to cut turnaround time by {{metric}}."
+          "text": "My goal was to cut turnaround time by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I restructured and streamlined {{action}}."
+          "text": "I restructured and streamlined {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This shortened turnaround time by {{metric}} {{timeframe}}."
+          "text": "This shortened turnaround time by {{text3}} {{text4}}."
         }
       ]
     },
@@ -326,12 +326,12 @@
         {
           "type": "text",
           "heading": "Operational Execution",
-          "text": "Streamlined {{action}} to remove bottlenecks from {{situation}}."
+          "text": "Streamlined {{text2}} to remove bottlenecks from {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Speed)",
-          "text": "Delivered a {{metric}} turnaround-time improvement {{timeframe}}."
+          "text": "Delivered a {{text3}} turnaround-time improvement {{text4}}."
         }
       ]
     },
@@ -345,7 +345,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Audited {{action}} to resolve {{situation}}, cutting operational Cost Savingss by {{metric}} {{timeframe}}."
+          "text": "Audited {{text2}} to resolve {{text}}, cutting operational Cost Savingss by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -364,22 +364,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "Our budget was strained by {{situation}}."
+          "text": "Our budget was strained by {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to cut operational spend by {{metric}}."
+          "text": "My goal was to cut operational spend by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I audited and renegotiated {{action}}."
+          "text": "I audited and renegotiated {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This reduced operational Cost Savingss by {{metric}} {{timeframe}}."
+          "text": "This reduced operational Cost Savingss by {{text3}} {{text4}}."
         }
       ]
     },
@@ -393,12 +393,12 @@
         {
           "type": "text",
           "heading": "Operational Execution",
-          "text": "Audited and reallocated {{action}} to resolve {{situation}}."
+          "text": "Audited and reallocated {{text2}} to resolve {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Cost Savings)",
-          "text": "Achieved {{metric}} in Cost Savings savings {{timeframe}}."
+          "text": "Achieved {{text3}} in Cost Savings savings {{text4}}."
         }
       ]
     },
@@ -412,7 +412,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Standardized {{action}} to eliminate {{situation}}, lowering error rates by {{metric}} {{timeframe}}."
+          "text": "Standardized {{text2}} to eliminate {{text}}, lowering error rates by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -431,22 +431,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "Our processes were disrupted by {{situation}}."
+          "text": "Our processes were disrupted by {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to reduce operational errors by {{metric}}."
+          "text": "My goal was to reduce operational errors by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I documented and standardized {{action}}."
+          "text": "I documented and standardized {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This lowered process errors by {{metric}} {{timeframe}}."
+          "text": "This lowered process errors by {{text3}} {{text4}}."
         }
       ]
     },
@@ -460,12 +460,12 @@
         {
           "type": "text",
           "heading": "Operational Execution",
-          "text": "Standardized and enforced {{action}} to eliminate {{situation}}."
+          "text": "Standardized and enforced {{text2}} to eliminate {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Reliability)",
-          "text": "Lowered operational error rates by {{metric}} {{timeframe}}."
+          "text": "Lowered operational error rates by {{text3}} {{text4}}."
         }
       ]
     },
@@ -479,7 +479,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Expanded {{action}} to overcome {{situation}}, increasing operational capacity by {{metric}} {{timeframe}}."
+          "text": "Expanded {{text2}} to overcome {{text}}, increasing operational capacity by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -498,22 +498,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "Our Operations hit a ceiling due to {{situation}}."
+          "text": "Our Operations hit a ceiling due to {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to expand operational capacity by {{metric}}."
+          "text": "My goal was to expand operational capacity by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I coordinated and rolled out {{action}}."
+          "text": "I coordinated and rolled out {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This increased operational capacity by {{metric}} {{timeframe}}."
+          "text": "This increased operational capacity by {{text3}} {{text4}}."
         }
       ]
     },
@@ -527,12 +527,12 @@
         {
           "type": "text",
           "heading": "Operational Execution",
-          "text": "Expanded and rolled out {{action}} to overcome {{situation}}."
+          "text": "Expanded and rolled out {{text2}} to overcome {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Scale)",
-          "text": "Increased operational capacity by {{metric}} {{timeframe}}."
+          "text": "Increased operational capacity by {{text3}} {{text4}}."
         }
       ]
     },
@@ -546,7 +546,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Directed {{action}} to unblock {{situation}}, cutting turnaround time by {{metric}} {{timeframe}}."
+          "text": "Directed {{text2}} to unblock {{text}}, cutting turnaround time by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -565,22 +565,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "The team was stalled by {{situation}}."
+          "text": "The team was stalled by {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to align stakeholders and cut delivery time by {{metric}}."
+          "text": "My goal was to align stakeholders and cut delivery time by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I reprioritized roadmaps and directed {{action}}."
+          "text": "I reprioritized roadmaps and directed {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "The team cut turnaround time by {{metric}} {{timeframe}}."
+          "text": "The team cut turnaround time by {{text3}} {{text4}}."
         }
       ]
     },
@@ -594,12 +594,12 @@
         {
           "type": "text",
           "heading": "Leadership & Alignment",
-          "text": "Aligned cross-functional teams and directed {{action}} to unblock {{situation}}."
+          "text": "Aligned cross-functional teams and directed {{text2}} to unblock {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Speed)",
-          "text": "Drove a {{metric}} turnaround-time improvement {{timeframe}}."
+          "text": "Drove a {{text3}} turnaround-time improvement {{text4}}."
         }
       ]
     },
@@ -613,7 +613,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Rebalanced {{action}} to resolve {{situation}}, cutting operational Cost Savingss by {{metric}} {{timeframe}}."
+          "text": "Rebalanced {{text2}} to resolve {{text}}, cutting operational Cost Savingss by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -632,22 +632,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "The organization was absorbing rising Cost Savingss from {{situation}}."
+          "text": "The organization was absorbing rising Cost Savingss from {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to reduce departmental spend by {{metric}}."
+          "text": "My goal was to reduce departmental spend by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I aligned budget owners and rebalanced {{action}}."
+          "text": "I aligned budget owners and rebalanced {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This reduced operational spend by {{metric}} {{timeframe}}."
+          "text": "This reduced operational spend by {{text3}} {{text4}}."
         }
       ]
     },
@@ -661,12 +661,12 @@
         {
           "type": "text",
           "heading": "Leadership & Alignment",
-          "text": "Governed resource trade-offs and rebalanced {{action}} to resolve {{situation}}."
+          "text": "Governed resource trade-offs and rebalanced {{text2}} to resolve {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Cost Savings)",
-          "text": "Delivered {{metric}} in Cost Savings reductions {{timeframe}}."
+          "text": "Delivered {{text3}} in Cost Savings reductions {{text4}}."
         }
       ]
     },
@@ -680,7 +680,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Instituted {{action}} to address {{situation}}, lowering incident rates by {{metric}} {{timeframe}}."
+          "text": "Instituted {{text2}} to address {{text}}, lowering incident rates by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -699,22 +699,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "The organization faced recurring disruptions from {{situation}}."
+          "text": "The organization faced recurring disruptions from {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to lower incident frequency by {{metric}}."
+          "text": "My goal was to lower incident frequency by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I set clear ownership and instituted {{action}}."
+          "text": "I set clear ownership and instituted {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This cut incident rates by {{metric}} {{timeframe}}."
+          "text": "This cut incident rates by {{text3}} {{text4}}."
         }
       ]
     },
@@ -728,12 +728,12 @@
         {
           "type": "text",
           "heading": "Leadership & Alignment",
-          "text": "Established accountability and instituted {{action}} to resolve {{situation}}."
+          "text": "Established accountability and instituted {{text2}} to resolve {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Reliability)",
-          "text": "Reduced incident rates by {{metric}} {{timeframe}}."
+          "text": "Reduced incident rates by {{text3}} {{text4}}."
         }
       ]
     },
@@ -747,7 +747,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Spearheaded {{action}} to overcome {{situation}}, increasing team capacity by {{metric}} {{timeframe}}."
+          "text": "Spearheaded {{text2}} to overcome {{text}}, increasing team capacity by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -766,22 +766,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "Team growth was constrained by {{situation}}."
+          "text": "Team growth was constrained by {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to Scale team output and capacity by {{metric}}."
+          "text": "My goal was to Scale team output and capacity by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I aligned Leadership and spearheaded {{action}}."
+          "text": "I aligned Leadership and spearheaded {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This grew team capacity by {{metric}} {{timeframe}}."
+          "text": "This grew team capacity by {{text3}} {{text4}}."
         }
       ]
     },
@@ -795,12 +795,12 @@
         {
           "type": "text",
           "heading": "Leadership & Alignment",
-          "text": "Spearheaded and orchestrated {{action}} to overcome {{situation}}."
+          "text": "Spearheaded and orchestrated {{text2}} to overcome {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Scale)",
-          "text": "Expanded team capacity by {{metric}} {{timeframe}}."
+          "text": "Expanded team capacity by {{text3}} {{text4}}."
         }
       ]
     },
@@ -814,7 +814,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Introduced {{action}} to fix {{situation}}, cutting response time by {{metric}} {{timeframe}}."
+          "text": "Introduced {{text2}} to fix {{text}}, cutting response time by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -833,22 +833,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "Customers were experiencing delays due to {{situation}}."
+          "text": "Customers were experiencing delays due to {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to cut response and resolution time by {{metric}}."
+          "text": "My goal was to cut response and resolution time by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I built and introduced {{action}}."
+          "text": "I built and introduced {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This shortened customer response time by {{metric}} {{timeframe}}."
+          "text": "This shortened customer response time by {{text3}} {{text4}}."
         }
       ]
     },
@@ -862,12 +862,12 @@
         {
           "type": "text",
           "heading": "Customer multi",
-          "text": "Introduced {{action}} to resolve {{situation}}."
+          "text": "Introduced {{text2}} to resolve {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Speed)",
-          "text": "Cut customer response time by {{metric}} {{timeframe}}."
+          "text": "Cut customer response time by {{text3}} {{text4}}."
         }
       ]
     },
@@ -881,7 +881,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Implemented {{action}} to curb {{situation}}, reducing Customer Support Cost Savingss by {{metric}} {{timeframe}}."
+          "text": "Implemented {{text2}} to curb {{text}}, reducing Customer Support Cost Savingss by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -900,22 +900,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "Customer Support volume and Cost Savingss were rising from {{situation}}."
+          "text": "Customer Support volume and Cost Savingss were rising from {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to cut Customer Support Cost Savingss by {{metric}}."
+          "text": "My goal was to cut Customer Support Cost Savingss by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I designed and implemented {{action}}."
+          "text": "I designed and implemented {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This lowered Customer Support Cost Savingss by {{metric}} {{timeframe}}."
+          "text": "This lowered Customer Support Cost Savingss by {{text3}} {{text4}}."
         }
       ]
     },
@@ -929,12 +929,12 @@
         {
           "type": "text",
           "heading": "Customer multi",
-          "text": "Implemented {{action}} to deflect ticket volume from {{situation}}."
+          "text": "Implemented {{text2}} to deflect ticket volume from {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Cost Savings)",
-          "text": "Reduced Customer Support Cost Savingss by {{metric}} {{timeframe}}."
+          "text": "Reduced Customer Support Cost Savingss by {{text3}} {{text4}}."
         }
       ]
     },
@@ -948,7 +948,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Standardized {{action}} to fix {{situation}}, lowering repeat tickets by {{metric}} {{timeframe}}."
+          "text": "Standardized {{text2}} to fix {{text}}, lowering repeat tickets by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -967,22 +967,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "Customers were repeatedly hitting {{situation}}."
+          "text": "Customers were repeatedly hitting {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to cut repeat escalations by {{metric}}."
+          "text": "My goal was to cut repeat escalations by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I diagnosed the root pattern and standardized {{action}}."
+          "text": "I diagnosed the root pattern and standardized {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This reduced repeat tickets by {{metric}} {{timeframe}}."
+          "text": "This reduced repeat tickets by {{text3}} {{text4}}."
         }
       ]
     },
@@ -996,12 +996,12 @@
         {
           "type": "text",
           "heading": "Customer multi",
-          "text": "Diagnosed and standardized {{action}} to fix {{situation}}."
+          "text": "Diagnosed and standardized {{text2}} to fix {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Reliability)",
-          "text": "Lowered repeat ticket volume by {{metric}} {{timeframe}}."
+          "text": "Lowered repeat ticket volume by {{text3}} {{text4}}."
         }
       ]
     },
@@ -1015,7 +1015,7 @@
         {
           "type": "text",
           "heading": "Resume Bullet Bullet",
-          "text": "Rolled out {{action}} to handle {{situation}}, expanding Customer Support capacity by {{metric}} {{timeframe}}."
+          "text": "Rolled out {{text2}} to handle {{text}}, expanding Customer Support capacity by {{text3}} {{text4}}."
         },
         {
           "type": "text",
@@ -1034,22 +1034,22 @@
         {
           "type": "text",
           "heading": "Situation",
-          "text": "Our Customer Support queue was overwhelmed by {{situation}}."
+          "text": "Our Customer Support queue was overwhelmed by {{text}}."
         },
         {
           "type": "text",
           "heading": "Task",
-          "text": "My goal was to expand Customer Support coverage and capacity by {{metric}}."
+          "text": "My goal was to expand Customer Support coverage and capacity by {{text3}}."
         },
         {
           "type": "text",
           "heading": "Action",
-          "text": "I enabled the team and rolled out {{action}}."
+          "text": "I enabled the team and rolled out {{text2}}."
         },
         {
           "type": "text",
           "heading": "Result",
-          "text": "This expanded Customer Support capacity by {{metric}} {{timeframe}}."
+          "text": "This expanded Customer Support capacity by {{text3}} {{text4}}."
         }
       ]
     },
@@ -1063,12 +1063,12 @@
         {
           "type": "text",
           "heading": "Customer multi",
-          "text": "Enabled the team and rolled out {{action}} to handle {{situation}}."
+          "text": "Enabled the team and rolled out {{text2}} to handle {{text}}."
         },
         {
           "type": "text",
           "heading": "Measured Outcome (Scale)",
-          "text": "Expanded Customer Support coverage and capacity by {{metric}} {{timeframe}}."
+          "text": "Expanded Customer Support coverage and capacity by {{text3}} {{text4}}."
         }
       ]
     },
@@ -1093,7 +1093,7 @@
         {
           "type": "text",
           "heading": "Fact Check",
-          "text": "Verify that {{metric}} reflects your direct contribution rather than the entire organization's total."
+          "text": "Verify that {{text3}} reflects your direct contribution rather than the entire organization's total."
         }
       ]
     }

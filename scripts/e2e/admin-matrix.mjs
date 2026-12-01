@@ -1,4 +1,4 @@
-// Checks the matrix builder (the Responses step): build a small response set from the form, see it in the preview
+// Checks the matrix builder (the Replies step): build a small response set from the form, see it in the preview
 // with the reason for each response, and see typos and missing combinations called out. Writes nothing.
 //   npm run e2e:matrix
 import { fileURLToPath } from 'node:url';
@@ -27,7 +27,7 @@ try {
   console.log('a matrix app');
   await fill('[data-section=idea]', 'Give it a name', 'Calm helper');
   await set('#source-select', '__matrix', 'change'); await settle();
-  check('the Responses step appears, and the layout is the response layout', [await ev(`[...document.querySelectorAll('.stepper .step')].map(b => b.dataset.stepId).join()`), (JSON.parse(await ev('localStorage["semastruct.draft"]')).config.results)], ['idea,questions,notes,look,publish', { layout: 'response', fields: {} }]);
+  check('the Replies step appears, and the layout is the response layout', [await ev(`[...document.querySelectorAll('.stepper .step')].map(b => b.dataset.stepId).join()`), (JSON.parse(await ev('localStorage["semastruct.draft"]')).config.results)], ['idea,questions,notes,look,publish', { layout: 'response', fields: {} }]);
   await step('questions');
   const card = (n) => `[data-section=questions] .qcard:nth-of-type(${n})`;
   // a question's id is made from the words it is created with; these short words give the ids the responses use
@@ -42,34 +42,38 @@ try {
   for (const n of [1, 2]) await ev(`(() => { const c = ${label(card(n), 'Required')}; if (!c.checked) c.click(); })()`);
   await settle();
 
-  console.log('write the responses');
+  console.log('write the replies');
   await step('notes');
-  check('before anything is written, nothing is covered, and it says what is missing', (await q('[data-coverage]')).startsWith('Coverage: 0 of 6'), true);
-  const entry = (n) => `[data-entry="${n}"]`;
+  check('before anything is written, nothing is covered, and it says what is missing', (await q('[data-coverage]')).startsWith('6 answer combinations'), true);
+  const row = (n) => `tr[data-reply="${n}"]`;
+  const editor = (n) => `[data-editor="${n}"]`;
+  const pickAnswer = async (n, qid, ...values) => { await click(`[data-cell="${n}.${qid}"] button`); await settle(); for (const v of values) { await click(`tr.picker .chip[data-value="${v}"]`); await settle(); } };
+  const addBlock = async (type) => { await click(`[data-add-block="${type}"]`); await settle(); };
+  const dropFirstBlock = async (n) => { await click(`${editor(n)} [data-block="${n}.0"] button.danger`); await settle(); };
+  const type = (sel, text) => set(sel, text);
   // 1: always, a list of steps
-  await click('[data-section=notes] > section > div:nth-of-type(2) button, [data-section=notes] button.secondary', '+ Add a response'); await settle();
-  await ev(`(() => { const s = document.querySelector('${entry(0)} select[aria-label^="Content 1"]'); s.value = 'steps'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`); await settle();
-  await fill(entry(0), 'Steps: One step per line', 'Sit down.\nBreathe slowly.');
+  await click('#add-reply'); await settle();
+  await addBlock('steps'); await dropFirstBlock(0);
+  await fill(editor(0), 'Steps: One step per line', 'Sit down.\nBreathe slowly.');
   // 2: when mood is Anxious, a recommendation
-  await click('[data-section=notes] button.secondary', '+ Add a response'); await settle();
-  await click(`${entry(1)} .when button`, '+ Only when…'); await settle();
-  await ev(`(() => { const s = document.querySelector('${entry(1)} select[aria-label^="Content 1"]'); s.value = 'recommendation'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`); await settle();
-  await fill(entry(1), 'Recommendation: Title', 'Box breathing'); await fill(entry(1), 'Recommendation: Description', 'Spend {{time}} minutes on it.');
+  await click('#add-reply'); await settle();
+  await pickAnswer(1, 'mood', 'Anxious');
+  await addBlock('recommendation'); await dropFirstBlock(1);
+  await fill(editor(1), 'Recommendation: Title', 'Box breathing'); await fill(editor(1), 'Recommendation: Description', 'Spend {{time}} minutes on it.');
   // 3: when mood is Anxious or Tired, and time is the first answer; text and a warning
-  await click('[data-section=notes] button.secondary', '+ Add a response'); await settle();
-  await click(`${entry(2)} .when button`, '+ Only when…'); await settle();
-  await click(`${entry(2)} .cond .chip`, 'Tired'); await settle();
-  await click(`${entry(2)} .when button`, '+ and another condition'); await settle();
-  await fill(entry(2), 'Text: Text', 'Quick one.');
-  await click(`${entry(2)} .then .chips button`, 'Warning'); await settle();
-  await fill(entry(2), 'Warning: Text', 'Stop if dizzy.');
+  await click('#add-reply'); await settle();
+  await pickAnswer(2, 'mood', 'Anxious', 'Tired');
+  await pickAnswer(2, 'time', '5');
+  await type('[data-way="2.0.0"]', 'Quick one.');
+  await addBlock('warning');
+  await type('[data-way="2.1.0"]', 'Stop if dizzy.');
   const m = await matrix();
   check('the builder wrote the matrix file', m, { entries: [
     { match: {}, content: [{ type: 'steps', items: ['Sit down.', 'Breathe slowly.'] }] },
     { match: { mood: 'Anxious' }, content: [{ type: 'recommendation', title: 'Box breathing', description: 'Spend {{time}} minutes on it.' }] },
     { match: { mood: ['Anxious', 'Tired'], time: 5 }, content: [{ type: 'text', text: 'Quick one.' }, { type: 'warning', text: 'Stop if dizzy.' }] },
   ] });
-  check('3 of 6 are covered, and the missing ones start with the first uncovered combination', [(await q('[data-coverage]')).includes('3 of 6'), (await q('[data-coverage] .gap')).includes('Tired + 15 min')], [true, true]);
+  check('3 of 6 are covered, and the missing ones say which', [(await q('[data-coverage]')).includes('3 have a reply'), (await q('[data-coverage] .gap')).includes('Tired + 15 min')], [true, true]);
 
   console.log('what a visitor sees');
   await settle();
@@ -79,11 +83,33 @@ try {
   check('a recommendation is filled with the answers, and each group says why', [await q('#preview .block-reco p'), await ev(`[...document.querySelectorAll('#preview .because')].map(e => e.textContent)`)], ['Spend 5 minutes on it.', ['Because you chose Anxious', 'Because you chose Anxious, Under 5 min']]);
 
   console.log('mistakes are caught');
-  await ev(`(() => { [...document.querySelectorAll('[data-section=notes] .seg button')].find(b => b.textContent === 'Paste JSON').click(); })()`); await settle();
-  await ev(`(() => { const t = document.querySelector('[data-section=notes] textarea'); t.value = t.value.replace('"Anxious"', '"Anxous"'); t.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle();
-  check('a typo in an answer is named', (await q('[data-section=notes] .issues')).includes('"Anxous" is not one of the answers to "mood"'), true);
+  await click('[data-tab=json]'); await settle();
+  await ev(`(() => { const t = document.querySelector('#matrix-json'); t.value = t.value.replace('"Anxious"', '"Anxous"'); t.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle();
+  check('a typo in an answer is named, and "Use this" is off', [(await q('[data-json-result]')).includes('"Anxous" is not one of the answers to "mood"'), await ev(`document.querySelector('#matrix-use').disabled`)], [true, true]);
+  await ev(`(() => { const t = document.querySelector('#matrix-json'); t.value = '{ nope'; t.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle();
+  check('bad JSON is said plainly', (await q('[data-json-result]')).includes('not valid JSON'), true);
+  await click('#matrix-restore'); await settle();
+  check('starting again restores a matrix that fits', (await q('[data-json-result]')).startsWith('This fits.'), true);
+  console.log('pasting a matrix with ways and a word swap');
+  const pasted = { words: { verb: { by: ['mood', 'time'], table: { Anxious: { '5': ['Slow'] } }, fallback: ['Ease'] } }, entries: [{ match: { mood: 'Anxious' }, content: [{ type: 'text', text: ['{{verb}} down for {{time}} minutes.', 'Try to {{verb}} for {{time}} minutes.'] }] }] };
+  await set('#matrix-json', JSON.stringify(pasted));
+  await settle();
+  await click('#matrix-use'); await settle();
+  check('Use this stores it as it was pasted', await matrix(), pasted);
+  await click('[data-tab=replies]'); await settle();
+  check('the two ways are shown, each with how it reads', [await ev(`document.querySelectorAll('[data-way^="0.0."]').length`), (await q('[data-editor="0"] .reads')).startsWith('Reads: ')], [2, true]);
+  await click('[data-tab=words]'); await settle();
+  check('the word swap is listed by name', await ev(`document.querySelector('[data-word=verb] h3')?.textContent`), '{{verb}}');
+  await click('[data-tab=combos]'); await settle();
+  await click('#only-missing'); await settle();
+  check('All combinations can show only the ones with no reply of their own', await ev(`document.querySelectorAll('tr[data-combo]').length`), 4);
+  await ev(`document.querySelector('tr[data-combo]').click()`); await settle();
+  check('clicking a combination goes back to the replies', await ev(`document.querySelector('[data-tab=replies]').classList.contains('on')`), true);
+  await ev(`(() => { const t = document.querySelector('[data-tab=json]'); t.click(); const a = document.querySelector('#matrix-json'); a.value = a.value.replace('{{verb}} down', '{{nope}} down'); a.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle();
+  check('a name that is not a question or word is named', (await q('[data-json-result]')).includes('nope'), true);
+  await ev(`document.querySelector('#matrix-restore').click()`); await settle();
   await step('publish');
-  check('and it blocks the Share step until fixed', (await q('.checklist-rows li.bad')).includes('Responses'), true);
+  check('and the Share step is not blocked once it fits', (await q('.checklist-rows li.bad')) === null || !(await q('.checklist-rows li.bad')).includes('Replies'), true);
 } catch (err) {
   console.error('FAILED', err instanceof Error ? err.message : err);
   crashed = true;

@@ -97,35 +97,28 @@ try {
   await settle();
   check('the questions are as written', (await draftAll()).config.questions, EXPECTED.config.questions);
 
-  console.log('3. the responses');
+  console.log('3. the replies');
   await step('notes');
+  const editor = (n) => `[data-editor="${n}"]`;
   for (const [n, r] of RESPONSES.entries()) {
-    const e = `[data-entry="${n}"]`;
-    await click('[data-section=notes] button.secondary', '+ Add a response'); await settle();
-    let first = true;
+    await click('#add-reply'); await settle();
     for (const [key, value] of Object.entries(r.when)) {
-      await click(`${e} .when button`, first ? '+ Only when…' : '+ and another condition'); await settle();
-      first = false;
-      if ((await ev(`document.querySelector('${e} .cond:last-of-type select, ${e} .cond select')?.value`)) !== key) { /* only one condition is used per response here */ }
-      await ev(`(() => { const s = [...document.querySelectorAll('${e} .cond select')].pop(); if (s.value !== ${J(key)}) { s.value = ${J(key)}; s.dispatchEvent(new Event('change', { bubbles: true })); } })()`); await settle();
-      const qn = QUESTIONS.find((x) => x.id === key);
-      const wanted = qn.options.find((o) => (typeof o === 'string' ? o : o[0]) === (typeof value === 'string' && !/^\d+$/.test(value) ? value : qn.options.find((o2) => typeof o2 !== 'string' && o2[1] === value)?.[0]) || (typeof o !== 'string' && o[1] === value));
-      const chipLabel = typeof wanted === 'string' ? wanted : wanted[0];
-      const on = await ev(`[...document.querySelectorAll('${e} .cond[data-key="${key}"] .chip')].filter(c => c.classList.contains('on')).map(c => c.textContent.replace(/^✓ /, ''))`);
-      if (!on.includes(chipLabel)) { await click(`${e} .cond[data-key="${key}"] .chip`, chipLabel); await settle(); for (const other of on) { await click(`${e} .cond[data-key="${key}"] .chip`, other); await settle(); } }
+      await click(`[data-cell="${n}.${key}"] button`); await settle();
+      await click(`tr.picker .chip[data-value="${value}"]`); await settle();
     }
     for (const [j, blk] of r.blocks.entries()) {
-      if (j > 0) { await click(`${e} .then .chips button`, { text: 'Text', warning: 'Warning', steps: 'Steps', recommendation: 'Recommendation' }[blk.type]); await settle(); }
-      else if (blk.type !== 'text') { await ev(`(() => { const s = document.querySelector('${e} select[aria-label^="Content 1"]'); s.value = ${J(blk.type)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`); await settle(); }
-      const at = `${e} [data-block="${n}.${j}"]`;
-      if (blk.type === 'text' || blk.type === 'warning') await fill(at, `${blk.type === 'text' ? 'Text' : 'Warning'}: Text`, blk.text);
+      const first = j === 0 && blk.type === 'text'; // a new reply starts with one text block
+      if (!first) { await click(`[data-add-block="${blk.type}"]`); await settle(); }
+      if (j === 0 && !first) { await click(`${editor(n)} [data-block="${n}.0"] button.danger`); await settle(); }
+      const at = `${editor(n)} [data-block="${n}.${j}"]`;
+      if (blk.type === 'text' || blk.type === 'warning') await set(`[data-way="${n}.${j}.0"]`, blk.text);
       if (blk.type === 'recommendation') { await fill(at, 'Recommendation: Title', blk.title); await fill(at, 'Recommendation: Description', blk.description); }
       if (blk.type === 'steps') await fill(at, 'Steps: One step per line', blk.items.join('\n'));
     }
   }
   await settle();
-  check('the responses are as written', (await draftAll()).matrix, EXPECTED.matrix);
-  check('every combination of answers has a response of its own', (await q('[data-coverage]')).includes('30 of 30'), true);
+  check('the replies are as written', (await draftAll()).matrix, EXPECTED.matrix);
+  check('every combination of answers has a reply of its own', (await q('[data-coverage]')).includes('30 have a reply'), true);
 
   console.log('4. the look');
   await step('look');
