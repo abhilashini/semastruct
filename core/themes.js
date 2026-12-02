@@ -2,18 +2,23 @@
 // Theme presets: names only, never free colors or CSS. The look of each name lives in core/style.css
 // and core/looks.css. An app's extend.js can register more names.
 import { register } from './registry.js';
-export const ACCENTS = ['violet', 'teal', 'blue', 'green', 'orange', 'rose'];
+export const ACCENTS = ['lagoon', 'tangerine', 'blush', 'mist'];
 export const MODES = ['auto', 'light', 'dark'];
 /** The look is a few small choices. Each is a name. */
 export const LOOKS = /** @type {Record<string, string[]>} */ ({
-  style: ['plain', 'poster', 'fieldguide', 'midnight', 'terminal', 'pocket'], // the overall character
-  fields: ['pills', 'tiles', 'list', 'chat', 'segmented'], // how a choice question is answered
-  density: ['spacious', 'balanced', 'dense'],
-  surface: ['card', 'flat', 'raised', 'outlined'],
-  flow: ['all', 'one'], // all questions at once, or one at a time
+  structure: ['index', 'sentence', 'stepper', 'strip'], // how the questions are asked
+  layout: ['stack', 'beside', 'cover-left', 'cover-right', 'duotone'], // where the questions, the picture and the results sit
+  voice: ['sans', 'serif', 'mono', 'studio', 'marker'], // type, corners, and how boxes and headings are marked
+  backdrop: ['plain', 'wash', 'dots', 'zigzag', 'waves'], // what sits behind the page
+  cover: ['orbit', 'rings', 'quote', 'stripes', 'running', 'meditating', 'jumping'], // the picture beside the questions, or before results arrive
 });
 /** What a config that says nothing gets. */
-export const DEFAULT_LOOK = /** @type {Record<string, string>} */ ({ style: 'plain', fields: 'pills', density: 'balanced', surface: 'card', flow: 'all' });
+export const DEFAULT_LOOK = /** @type {Record<string, string>} */ ({ structure: 'index', layout: 'stack', voice: 'sans', backdrop: 'plain', cover: 'orbit' });
+export const DEFAULT_ACCENT = 'lagoon';
+/** The covers that are drawings (files in core/covers/), as opposed to patterns drawn in CSS. */
+export const DOODLES = ['running', 'meditating', 'jumping'];
+/** The question types a sentence can hold inline. Others (multiple choice) stay as a normal field under the sentence. */
+export const SENTENCE_TYPES = ['single', 'slider', 'text'];
 /** The keys a config's `theme` may hold. */
 export const THEME_KEYS = ['accent', 'mode', ...Object.keys(LOOKS)];
 for (const name of ACCENTS) register('accent', name, {});
@@ -25,7 +30,7 @@ for (const [kind, list] of Object.entries(LOOKS)) for (const name of list) regis
  * @param {Record<string, string | undefined>} [theme]
  */
 export function applyTheme(target, theme = {}) {
-  target.dataset.accent = theme.accent ?? 'violet';
+  target.dataset.accent = theme.accent ?? DEFAULT_ACCENT;
   target.dataset.mode = theme.mode ?? 'auto';
   for (const kind of Object.keys(LOOKS)) target.dataset[kind] = theme[kind] ?? DEFAULT_LOOK[kind];
 }

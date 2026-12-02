@@ -1,8 +1,8 @@
-// Checks the look system on a real app (apps/adventure): every style looks different, every way of answering
-// looks different, density and surface change the layout, and "one question at a time" works.
+// Checks the look system on real apps: the voices, the four ways of asking, the five layouts, the backdrops and the covers all look
+// different; the stepper moves on by itself; the sentence reads and writes real answers; the results sit beside the questions and follow them.
 // Makes no real searches and writes nothing.
 //   npm run e2e:looks              checks only
-//   npm run e2e:looks -- --shots /tmp/looks   also saves a screenshot per style and per fields style
+//   npm run e2e:looks -- --shots /tmp/looks   also saves a screenshot per look
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
@@ -12,65 +12,167 @@ if (shots) mkdirSync(shots, { recursive: true });
 const port = await freePort();
 const server = startServer({ cwd: ROOT, port });
 const { check, failures } = checker();
+const PHRASES = ['I am in', 'and I want', 'with'];
 let b;
 let crashed = false;
 try {
-  b = await openBrowser({ width: 900, height: 1000 });
+  b = await openBrowser({ width: 1200, height: 900 });
   const { ev, go, waitFor, send } = b;
-  // The page reads its theme from the URL hash, so one app can be shown in every look.
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const f = window.fetch; window.fetch = async (u, ...r) => { const res = await f(u, ...r); if (!String(u).endsWith('config.json') || !location.hash) return res; const c = await res.json(); c.theme = JSON.parse(decodeURIComponent(location.hash.slice(1))); if (c.theme.layout) { c.results.layout = c.theme.layout; delete c.theme.layout; } return new Response(JSON.stringify(c), { status: 200 }); }; })();` });
-  const open = async (theme, name) => {
-    await go(`http://localhost:${port}/apps/adventure/#${encodeURIComponent(JSON.stringify(theme))}`, 300);
+  // The page reads its theme from the URL hash, so one app can be shown in every look. Keys starting with __ change the app itself.
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const f = window.fetch; window.fetch = async (u, ...r) => { const res = await f(u, ...r); if (!String(u).endsWith('config.json') || !location.hash) return res; const c = await res.json(); const t = JSON.parse(decodeURIComponent(location.hash.slice(1))); if (t.__results) c.results.layout = t.__results; if (t.__phrases) c.questions.forEach((q, i) => { q.phrase = t.__phrases[i]; }); if (t.__quote) c.quote = t.__quote; for (const k of Object.keys(t)) if (k.startsWith('__')) delete t[k]; c.theme = t; return new Response(JSON.stringify(c), { status: 200 }); }; })();` });
+  const open = async (theme, name, app = 'adventure', width = 1200) => {
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+    await go(`http://localhost:${port}/apps/${app}/#${encodeURIComponent(JSON.stringify(theme))}`, 300);
     await send('Page.reload'); await sleep(700);
     await waitFor('document.querySelector("form")');
     if (shots && name) await b.screenshot(`${shots}/${name}.png`);
   };
-  /** What a look does to the page, as plain numbers and words, so two looks can be compared. */
-  const fingerprint = () => ev(`(() => { const cs = (e, p) => getComputedStyle(e)[p]; const root = document.documentElement; const form = document.querySelector('.form'); const choice = document.querySelector('.choice span'); const choices = document.querySelector('.choices'); const legend = document.querySelector('.field > legend, .field > label'); const h1 = document.querySelector('h1');
-    return JSON.stringify([cs(root, 'backgroundImage') !== 'none' ? 'gradient' : cs(root, 'backgroundColor'), cs(root, 'fontFamily').slice(0, 24), cs(form, 'borderTopStyle') + cs(form, 'borderTopWidth'), cs(form, 'borderTopLeftRadius'), cs(choice, 'borderTopLeftRadius'), cs(choice, 'backgroundColor'), cs(choices, 'display'), cs(choice, 'display'), getComputedStyle(choice, '::before').content, getComputedStyle(legend, '::before').content, getComputedStyle(h1, '::before').content, cs(form, 'boxShadow'), cs(form, 'rowGap')]); })()`);
-  const base = { accent: 'orange' };
-  console.log('styles');
-  const prints = {};
-  for (const style of ['plain', 'poster', 'fieldguide', 'midnight', 'terminal', 'pocket']) {
-    await open({ ...base, style, mode: 'light' }, `style-${style}`);
-    prints[style] = await fingerprint();
+  /** What a look does to the page, as plain words and numbers, so two looks can be compared. */
+  const fingerprint = () => ev(`(() => { const cs = (e, p, pseudo) => getComputedStyle(e, pseudo)[p]; const root = document.documentElement; const h1 = document.querySelector('h1'); const btn = document.querySelector('button.primary'); const span = document.querySelector('.choice span');
+    return JSON.stringify([cs(h1, 'fontFamily').slice(0, 30), cs(h1, 'fontWeight'), cs(h1, 'color'), cs(btn, 'borderTopLeftRadius'), cs(btn, 'textTransform'), span ? cs(span, 'borderTopWidth') + cs(span, 'borderTopLeftRadius') : '', cs(root, 'backgroundColor')]); })()`);
+  const base = { accent: 'lagoon', mode: 'light' };
+  const pairwise = (prints) => { const keys = Object.keys(prints), same = []; for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) if (prints[keys[i]] === prints[keys[j]]) same.push(`${keys[i]}=${keys[j]}`); return same; };
+
+  console.log('voices');
+  const voices = {};
+  for (const voice of ['sans', 'serif', 'mono', 'studio', 'marker']) { await open({ ...base, voice }, `voice-${voice}`); voices[voice] = await fingerprint(); }
+  check('no two voices look the same', pairwise(voices), []);
+  check('the headings use the voice, not one font', await (async () => { await open({ ...base, voice: 'serif' }); const a = await ev(`getComputedStyle(document.querySelector('h1')).fontFamily`); await open({ ...base, voice: 'mono' }); const m = await ev(`getComputedStyle(document.querySelector('h1')).fontFamily`); return [/Georgia|Iowan|Palatino/.test(a), /mono|Menlo|Consolas/i.test(m)]; })(), [true, true]);
+  await open({ ...base, voice: 'marker' });
+  check('marker draws a highlighter under headings, the other voices do not', [await ev(`getComputedStyle(document.querySelector('h1 .hl')).backgroundImage !== 'none'`), await (async () => { await open({ ...base, voice: 'sans' }); return ev(`getComputedStyle(document.querySelector('h1 .hl')).backgroundImage === 'none'`); })()], [true, true]);
+
+  console.log('four ways of asking');
+  const asks = {};
+  for (const structure of ['index', 'strip', 'stepper', 'sentence']) {
+    await open({ ...base, structure, __phrases: PHRASES }, `ask-${structure}`);
+    asks[structure] = structure === 'sentence' ? await ev(`document.querySelectorAll('.sentence .blank').length + ':' + !!document.querySelector('.form .field:not([hidden])')`)
+      : await ev(`(() => { const s = document.querySelector('.choice span'); const c = (p) => getComputedStyle(s, p); const row = getComputedStyle(s.closest('.choices')); return [c().display, c().textAlign, c().opacity, c().fontSize, c('::before').content, row.display, row.backgroundColor].join('|'); })()`);
   }
-  const styles = Object.keys(prints);
-  const same = [];
-  for (let i = 0; i < styles.length; i++) for (let j = i + 1; j < styles.length; j++) if (prints[styles[i]] === prints[styles[j]]) same.push(`${styles[i]}=${styles[j]}`);
-  check('no two styles look the same', same, []);
-  const differing = (a, c) => JSON.parse(prints[a]).filter((v, i) => v !== JSON.parse(prints[c])[i]).length;
-  check('each style differs from the plain one in at least 5 ways', styles.slice(1).map((v) => differing('plain', v) >= 5), [true, true, true, true, true]);
-  check('the terminal is dark, the field guide is paper', await (async () => { await open({ ...base, style: 'terminal' }); const t = await ev('getComputedStyle(document.documentElement).backgroundColor'); await open({ ...base, style: 'fieldguide' }); const f = await ev('getComputedStyle(document.documentElement).backgroundColor'); return [t, f]; })(), ['rgb(4, 8, 10)', 'rgb(239, 229, 203)']);
-  console.log('ways of answering');
-  const fp = {};
-  for (const fields of ['pills', 'tiles', 'list', 'chat', 'segmented']) { await open({ ...base, fields, mode: 'light' }, `fields-${fields}`); fp[fields] = await ev(`(() => { const c = document.querySelector('.choice span'); const s = getComputedStyle(c); const ch = getComputedStyle(document.querySelector('.choices')); const l = getComputedStyle(document.querySelector('.field > legend')); return JSON.stringify([ch.display, s.display, s.borderTopLeftRadius, s.borderTopWidth, getComputedStyle(c, '::before').content, l.display === 'inline-block' ? 'bubble' : 'plain', ch.justifyContent]); })()`); }
-  check('five ways of answering, all different', new Set(Object.values(fp)).size, 5);
-  console.log('density, surface, results layout');
-  await open({ ...base, density: 'spacious' }); const gapS = await ev(`parseFloat(getComputedStyle(document.querySelector('.form')).rowGap)`);
-  await open({ ...base, density: 'dense' }); const gapD = await ev(`parseFloat(getComputedStyle(document.querySelector('.form')).rowGap)`);
-  check('spacious has more room than dense', gapS > gapD, true);
-  await open({ ...base, surface: 'flat' }); const flat = await ev(`getComputedStyle(document.querySelector('.form')).borderTopColor`);
-  await open({ ...base, surface: 'outlined' }); const outlined = await ev(`getComputedStyle(document.querySelector('.form')).borderTopWidth`);
-  check('flat has no visible edge, outlined has a thick one', [flat, outlined], ['rgba(0, 0, 0, 0)', '2px']);
+  check('index, strip, stepper and sentence all look different', pairwise(asks), []);
+  await open({ ...base, structure: 'index' });
+  check('index numbers its choices and ticks the chosen one', await ev(`(() => { const s = document.querySelector('.choice span'); return [getComputedStyle(s, '::before').content, getComputedStyle(s, '::after').content]; })()`), ['counter(opt)', '"\u2713"']);
+
+  console.log('five layouts');
+  const lay = {};
+  for (const layout of ['stack', 'beside', 'cover-left', 'cover-right', 'duotone']) {
+    await open({ ...base, layout, cover: 'meditating' }, `layout-${layout}`);
+    lay[layout] = await ev(`JSON.stringify({ beside: !!document.querySelector('.l-beside .aside'), frame: document.querySelector('.l-frame')?.className ?? '', cover: document.querySelector('.cover')?.dataset.art ?? '', duo: !!document.querySelector('.l-duo .duo-res'), w: Math.round(document.querySelector('.app').getBoundingClientRect().width), cols: getComputedStyle(document.querySelector('.l-beside, .l-frame, .l-duo') ?? document.body).gridTemplateColumns.split(' ').length })`);
+  }
+  const L = Object.fromEntries(Object.entries(lay).map(([k, v]) => [k, JSON.parse(v)]));
+  check('stack is one column; beside, cover and duotone are two', [L.stack.cols, L.beside.cols, L['cover-left'].cols, L['cover-right'].cols, L.duotone.cols], [1, 2, 2, 2, 2]);
+  check('the cover goes on the side that was asked for', [L['cover-left'].frame, L['cover-right'].frame, L['cover-left'].cover], ['l-frame left', 'l-frame right', 'meditating']);
+  check('beside and duotone have a results pane, with the drawing shown before there are results', [L.beside.beside, L.duo ?? L.duotone.duo, await (async () => { await open({ ...base, layout: 'beside', cover: 'running' }); return ev(`document.querySelectorAll('.aside .empty-art img').length`); })()], [true, true, 1]);
+  check('stack stays narrow and the wide layouts use more of the page', L.stack.w < L.beside.w && L.beside.w <= 1080 + 2, true);
+  await open({ ...base, layout: 'cover-left' }, 'phone-cover', 'adventure', 390);
+  check('on a phone every layout is one column and the picture becomes a banner', [await ev(`getComputedStyle(document.querySelector('.l-frame')).gridTemplateColumns.split(' ').length`), await ev(`Math.round(document.querySelector('.cover').getBoundingClientRect().height)`) < 260], [1, true]);
+  await open({ ...base, layout: 'duotone' }, null, 'adventure', 390);
+  check('the two tones stack on a phone', await ev(`getComputedStyle(document.querySelector('.l-duo')).gridTemplateColumns.split(' ').length`), 1);
+
+  console.log('backdrops');
+  const back = {};
+  for (const backdrop of ['plain', 'wash', 'dots', 'zigzag', 'waves']) {
+    await open({ ...base, backdrop }, `backdrop-${backdrop}`);
+    back[backdrop] = await ev(`(() => { const bd = document.querySelector('body > .backdrop'); const b = getComputedStyle(bd, '::before'), a = getComputedStyle(bd, '::after'); return JSON.stringify([!!bd, b.backgroundImage.slice(0, 30), b.backgroundColor, b.top, b.left, a.backgroundImage.slice(0, 30), a.maskImage !== 'none' && a.maskImage !== undefined ? 'mask' : '', getComputedStyle(document.querySelector('.backdrop i')).display]); })()`);
+  }
+  check('five backdrops, all different', pairwise(back), []);
+  await open({ ...base, backdrop: 'zigzag' });
+  check('zigzag leaves room above and below its edge, so the pattern stands out', await ev(`(() => { const b = getComputedStyle(document.querySelector('body > .backdrop'), '::before'); return [parseFloat(b.top) >= 60, parseFloat(b.bottom) >= 60]; })()`), [true, true]);
+  await open({ ...base, backdrop: 'waves' });
+  check('waves run down the left and right, not along the top', await ev(`(() => { const b = getComputedStyle(document.querySelector('body > .backdrop'), '::before'); return [parseFloat(b.left) >= 60, parseFloat(b.right) >= 60, parseFloat(b.top) === 0]; })()`), [true, true, true]);
+  check('the little shapes sit in the margins, not on the content', await ev(`(() => { const app = document.querySelector('.app').getBoundingClientRect(); return [...document.querySelectorAll('body > .backdrop i')].every((i) => { const r = i.getBoundingClientRect(); return r.right <= app.left + 2 || r.left >= app.right - 2; }); })()`), true);
+
+  console.log('covers');
+  for (const cover of ['orbit', 'rings', 'quote', 'stripes', 'running', 'meditating', 'jumping']) {
+    await open({ ...base, layout: 'cover-left', cover, __quote: { text: 'It just shows me one.', by: 'Priya Nair', role: 'Weekend runner' } }, `cover-${cover}`);
+    const ok = await ev(`(() => { const c = document.querySelector('.cover'); const bg = getComputedStyle(c).backgroundImage; return JSON.stringify([c.dataset.art, c.getBoundingClientRect().height > 300, c.querySelector('.quote p')?.textContent ?? '', document.querySelector('.cover img') ? 'img' : '']); })()`);
+    const want = { quote: ['quote', true, 'It just shows me one.', ''], running: ['running', true, '', 'img'], meditating: ['meditating', true, '', 'img'], jumping: ['jumping', true, '', 'img'] }[cover] ?? [cover, true, '', ''];
+    check(`cover ${cover} is drawn`, JSON.parse(ok), want);
+  }
+  await open({ ...base, layout: 'cover-left', cover: 'running' });
+  check('the drawing is a real picture that loads', await ev(`new Promise((r) => { const i = document.querySelector('.cover img'); i.complete ? r(i.naturalWidth > 0) : (i.onload = () => r(i.naturalWidth > 0), i.onerror = () => r(false)); })`), true);
+  await open({ ...base, layout: 'cover-left', cover: 'stripes' });
+  check('stripes are a pattern, with no label on it', await ev(`[document.querySelector('.cover').textContent.trim(), getComputedStyle(document.querySelector('.cover')).backgroundImage.startsWith('repeating-linear-gradient')]`), ['', true]);
+  await open({ ...base, layout: 'cover-left', cover: 'quote' });
+  check('a quote cover with no quote falls back to the description', await ev(`document.querySelector('.cover .quote p').textContent.length > 5`), true);
+
+  console.log('the accents');
+  const accents = {};
+  for (const accent of ['lagoon', 'tangerine', 'blush', 'mist']) { await open({ accent, mode: 'light', layout: 'duotone' }, `accent-${accent}`); accents[accent] = await ev(`JSON.stringify([getComputedStyle(document.querySelector('.duo-form')).backgroundImage.slice(0, 40), getComputedStyle(document.documentElement).backgroundColor])`); }
+  check('four accents, all different', pairwise(accents), []);
+  check('text colours stay readable on every accent', await (async () => {
+    const out = [];
+    for (const mode of ['light', 'dark']) for (const accent of ['lagoon', 'tangerine', 'blush', 'mist']) {
+      await open({ accent, mode });
+      out.push(await ev(`(() => { const lum = (c) => { const k = c.startsWith('color(') ? 255 : 1; const [r, g, bl] = c.match(/[\\d.]+/g).slice(0, 3).map(Number).map((v) => { v = (v * k) / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * bl; }; const ratio = (a, c) => { const [x, y] = [lum(a), lum(c)].sort((m, n) => n - m); return (x + .05) / (y + .05); }; const probe = document.createElement('i'); document.body.append(probe); const get = (p, v) => { probe.style.cssText = p + ':' + v; return getComputedStyle(probe)[p === 'color' ? 'color' : 'backgroundColor']; }; return [ratio(get('color', 'var(--ink)'), get('background-color', 'var(--bg)')), ratio(get('color', 'var(--accent-text)'), get('background-color', 'var(--accent)'))].every((r) => r >= 4.5); })()`));
+    }
+    return out;
+  })(), Array(8).fill(true));
+
   console.log('one question at a time');
-  await open({ ...base, flow: 'one' }, 'flow-one');
-  const visible = () => ev(`[...document.querySelectorAll('.form .field')].filter(f => !f.hidden).map(f => (f.querySelector('legend, label')?.textContent ?? '').replace(/\\s*\\*$/, ''))`);
+  await open({ ...base, structure: 'stepper' }, 'stepper');
+  const visible = () => ev(`[...document.querySelectorAll('.form .field')].filter((f) => !f.hidden).map((f) => (f.querySelector('legend, label')?.textContent ?? '').replace(/\\s*\\*$/, ''))`);
   const shown = (sel) => ev(`!!document.querySelector(${JSON.stringify(sel)}) && !document.querySelector(${JSON.stringify(sel)}).hidden`);
-  check('only the first question shows, with Next and no submit', [await visible(), await shown('.flow-actions .primary'), await ev(`[...document.querySelectorAll('.flow-actions button')].filter(b => !b.hidden).map(b => b.textContent)`)], [['Which city are you in?'], true, ['Next']]);
-  await ev(`document.querySelector('.flow-actions .primary').click()`);
+  const buttons = () => ev(`[...document.querySelectorAll('.step-actions button')].filter((x) => !x.hidden).map((x) => x.textContent)`);
+  check('only the first question shows, with a count, Next and no submit', [await visible(), await ev(`document.querySelector('.step-top span').textContent`), await buttons()], [['Which city are you in?'], '1 / 3', ['Next']]);
+  await ev(`document.querySelector('.step-actions .primary').click()`);
   check('Next without an answer stays and says why', [await visible(), await ev(`document.querySelector('.field:not([hidden]) .error').textContent`)], [['Which city are you in?'], 'Please answer this question.']);
   await ev(`(() => { const i = document.querySelector('input[type=text]'); i.value = 'Bengaluru'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await ev(`document.querySelector('input[type=text]').form.requestSubmit()`); // Enter in the box
-  check('Enter in the box moves on', await visible(), ['What kind of outing?']);
-  await ev(`document.querySelector('.flow-actions .secondary').click()`);
-  check('Back returns, keeping the answer', [await visible(), await ev(`document.querySelector('input[type=text]').value`)], [['Which city are you in?'], 'Bengaluru']);
-  await ev(`document.querySelector('.flow-actions .primary').click()`);
-  await ev(`document.querySelector('.choice input').click(); document.querySelector('.flow-actions .primary').click()`);
+  check('Enter in the box moves on, and the answer shows in the trail', [await visible(), await ev(`[...document.querySelectorAll('.trail button')].map((x) => x.textContent)`)], [['What kind of outing?'], ['Bengaluru']]);
+  check('the hint says which keys choose', await ev(`document.querySelector('.step-hint').textContent`), 'Press 1\u20134 to choose');
   await ev(`document.querySelector('.field:not([hidden]) .choice input').click()`);
-  check('on the last question the submit button replaces Next', [await visible(), await ev(`[...document.querySelectorAll('.flow-actions button')].filter(b => !b.hidden).map(b => b.textContent)`)], [['How much time do you have?'], ['Back', 'Show results']]);
+  await sleep(450);
+  check('choosing an answer moves on by itself', [await visible(), await ev(`document.querySelector('.step-top span').textContent`)], [['How much time do you have?'], '3 / 3']);
+  check('on the last question the submit button replaces Next', await buttons(), ['Show results']);
+  await ev(`document.querySelector('.step-top .link').click()`);
+  check('Back returns, keeping the answer', [await visible(), await ev(`document.querySelector('.field:not([hidden]) .choice input:checked') !== null`)], [['What kind of outing?'], true]);
+  await ev(`document.querySelector('.trail button').click()`);
+  check('a name in the trail jumps back to that question', await visible(), ['Which city are you in?']);
+  await ev(`document.querySelector('.step-actions .primary').click()`);
+  await ev(`document.querySelector('.form').dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }))`);
+  await sleep(450);
+  check('a number key picks that choice and moves on', [await visible(), await ev(`document.querySelectorAll('.field')[1].querySelectorAll('input')[1].checked`)], [['How much time do you have?'], true]);
+  await ev(`document.querySelector('.step-top .link').click()`);
+  await ev(`(() => { const e = document.querySelector('.field:not([hidden]) .choice input'); e.focus(); e.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await sleep(450);
+  check('the arrow keys only move the selection, they never skip ahead', await visible(), ['What kind of outing?']);
+
+  console.log('the sentence');
+  await open({ ...base, structure: 'sentence', __phrases: PHRASES }, 'sentence');
+  const blanks = () => ev(`[...document.querySelectorAll('.sentence .blank > *')].map((x) => (x.tagName === 'INPUT' ? x.value : x.textContent))`);
+  check('three blanks in one paragraph, with the words between them', [await ev(`document.querySelector('.sentence').textContent.replace(/\\s+/g, ' ').trim().startsWith('I am in')`), (await blanks()).length, await ev(`document.querySelectorAll('.form .field:not([hidden])').length`)], [true, 3, 0]);
+  await ev(`document.querySelector('.sentence .blank:nth-of-type(2) > button').click()`);
+  check('a blank opens a list of the choices', [await ev(`document.querySelectorAll('.pop button').length`), await ev(`document.querySelector('.sentence .blank > button[aria-expanded="true"]') !== null`)], [4, true]);
+  await ev(`document.querySelectorAll('.pop button')[2].click()`);
+  const chosen = await ev(`document.querySelectorAll('.field')[1].querySelector('input:checked')?.nextElementSibling.textContent`);
+  check('choosing from it sets the real answer and closes the list', [chosen, await ev(`document.querySelector('.pop') === null`), (await blanks())[1].toLowerCase()], [chosen, true, chosen.toLowerCase()]);
+  await ev(`document.querySelector('.sentence .blank:nth-of-type(2) > button').click(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.querySelector('.sentence .blank:nth-of-type(2)').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  check('Escape closes the list', await ev(`document.querySelector('.pop') === null`), true);
+  await ev(`document.querySelector('.form').requestSubmit()`);
+  check('submitting with a required blank empty marks it and says so', [await ev(`document.querySelectorAll('.sentence .invalid').length`), await ev(`document.querySelector('.sentence-error').textContent`)], [2, 'Please fill in the highlighted blanks.']);
+  await ev(`(() => { const i = document.querySelector('.sentence .blank > input'); i.value = 'Mysuru'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  check('typing in a blank writes the real text answer', await ev(`document.querySelector('.field input[type=text]').value`), 'Mysuru');
+  await ev(`document.querySelectorAll('.field')[2].querySelector('input').click(); document.querySelectorAll('.field')[2].querySelector('input').dispatchEvent(new Event('change', { bubbles: true }))`);
+  check('answers written from outside show in the blanks', (await blanks()).every((t) => t && t !== '\u2026'), true);
+
+  console.log('results beside the questions');
+  await open({ ...base, layout: 'beside', structure: 'index', cover: 'running' }, 'beside-star', 'star');
+  check('a matrix app with results beside has nothing to press', await ev(`document.querySelector('button.primary').hidden`), true);
+  await ev(`for (const f of document.querySelectorAll('.field')) { const i = f.querySelector('input'); i.click(); }`);
+  await waitFor(`document.querySelector('.aside .response')`, 5000);
+  check('results appear beside the questions as soon as they are answered', await ev(`[document.querySelectorAll('.aside .response > *').length > 0, document.querySelector('.empty-art') === null]`), [true, true]);
+  await open({ ...base, layout: 'duotone', structure: 'strip', voice: 'sans' }, 'duotone-star', 'star');
+  await ev(`for (const f of document.querySelectorAll('.field')) f.querySelector('input').click()`);
+  await waitFor(`document.querySelector('.duo-res .response')`, 5000);
+  check('and on the plain half of the two tones', await ev(`getComputedStyle(document.querySelector('.duo-res')).backgroundColor !== getComputedStyle(document.querySelector('.duo-form')).backgroundColor`), true);
+  console.log('results follow the voice');
+  await open({ ...base, voice: 'studio', __results: 'list' });
+  const rowStudio = await ev(`(() => { const s = document.createElement('li'); s.className = 'row'; document.querySelector('.results').append(s); const c = getComputedStyle(s); return [c.borderTopWidth, c.borderTopLeftRadius]; })()`);
+  await open({ ...base, voice: 'sans', __results: 'list' });
+  const rowSans = await ev(`(() => { const s = document.createElement('li'); s.className = 'row'; document.querySelector('.results').append(s); const c = getComputedStyle(s); return [c.borderTopWidth, c.borderBottomWidth, c.borderTopLeftRadius]; })()`);
+  check('a studio result is an outlined box; a sans one is a hairline row', [rowStudio, rowSans], [['2px', '12px'], ['0px', '1px', '0px']]);
   console.log('the timeline layout');
-  await open({ ...base, style: 'plain', layout: 'timeline' });
+  await open({ ...base, __results: 'timeline' });
   check('the timeline is registered and the app still starts', await ev(`!!document.querySelector('form')`), true);
 } catch (err) {
   console.error('FAILED', err instanceof Error ? err.message : err);

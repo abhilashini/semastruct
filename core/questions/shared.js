@@ -12,6 +12,7 @@ export function checkOptions(/** @type {any} */ q, /** @type {(m: string) => voi
     else if (o.maps_to !== undefined && !['string', 'number'].includes(typeof o.maps_to)) {
       bad(`options[${i}].maps_to must be a string or number`);
     }
+    if (o && o.say !== undefined && (typeof o.say !== 'string' || o.say.length > 40)) bad(`options[${i}].say must be text, at most 40 characters`);
   });
 }
 
@@ -24,7 +25,8 @@ export function checkOptions(/** @type {any} */ q, /** @type {(m: string) => voi
 export function shell(q, { group = false, forId } = {}, ...controls) {
   const mark = q.required ? h('span', { class: 'req', 'aria-hidden': 'true' }, ' *') : null;
   const error = h('p', { class: 'error', role: 'alert', hidden: true });
-  const caption = group ? h('legend', {}, q.label, mark) : h('label', { for: forId }, q.label, mark);
+  const words = h('span', { class: 'hl' }, q.label);
+  const caption = group ? h('legend', {}, words, mark) : h('label', { for: forId }, words, mark);
   const el = h(group ? 'fieldset' : 'div', { class: 'field' }, caption, ...controls, error);
   return {
     el,

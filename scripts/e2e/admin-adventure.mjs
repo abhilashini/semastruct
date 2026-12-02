@@ -87,8 +87,8 @@ try {
 
   console.log('Look');
   await step('look');
-  await press('[data-section=look]', 'Accent green');
-  await ev(`document.querySelector('[data-section=look] [data-key="layout:list"]').click()`);
+  await press('[data-section=look]', 'Accent mist');
+  await ev(`document.querySelector('[data-section=look] [data-key="results:list"]').click()`);
   await settle();
 
   console.log('Publish: checks, then compare with apps/adventure');

@@ -2,7 +2,7 @@
 // Config validator. Runs in the browser, in Node, and from the save hook.
 // Question types, layouts, and operators come from the registry; providers are passed in.
 import './operators.js';
-import { THEME_KEYS } from './themes.js';
+import { SENTENCE_TYPES, THEME_KEYS } from './themes.js';
 import { get, has, names } from './registry.js';
 import { tokens } from './template.js';
 
@@ -48,7 +48,7 @@ export function validateConfig(config, { providers = {} } = {}) {
   };
 
   if (!isObj(config)) return [{ path: '$', message: 'Config must be an object' }];
-  onlyKeys(config, ['id', 'title', 'description', 'theme', 'questions', 'data_source', 'transform', 'results'], '$');
+  onlyKeys(config, ['id', 'title', 'description', 'theme', 'quote', 'questions', 'data_source', 'transform', 'results'], '$');
 
   if (typeof config.id !== 'string' || !APP_ID.test(config.id)) bad('$.id', 'Use lowercase letters, digits, and dashes');
   if (typeof config.title !== 'string' || !config.title.trim()) bad('$.title', 'Title is required');
@@ -65,6 +65,17 @@ export function validateConfig(config, { providers = {} } = {}) {
     }
   }
 
+  // quote: the words shown beside the questions when the cover is "quote". Content, not look, so it lives next to the title.
+  if (config.quote !== undefined) {
+    if (!isObj(config.quote)) bad('$.quote', 'quote must be an object with text, by and role');
+    else {
+      onlyKeys(config.quote, ['text', 'by', 'role'], '$.quote');
+      const q = config.quote;
+      if (typeof q.text !== 'string' || !q.text.trim()) bad('$.quote.text', 'The quote needs some words');
+      else if (q.text.length > 280) bad('$.quote.text', 'Keep the quote under 280 characters');
+      for (const key of ['by', 'role']) if (q[key] !== undefined && (typeof q[key] !== 'string' || q[key].length > 60)) bad(`$.quote.${key}`, `${key} must be text, at most 60 characters`);
+    }
+  }
   // questions
   const ids = new Set();
   if (!Array.isArray(config.questions) || config.questions.length === 0) {
@@ -77,6 +88,11 @@ export function validateConfig(config, { providers = {} } = {}) {
       else if (ids.has(q.id)) bad(`${p}.id`, `Duplicate question id "${q.id}"`);
       else ids.add(q.id);
       if (typeof q.label !== 'string' || !q.label.trim()) bad(`${p}.label`, 'Label is required');
+      // The words before an answer when the questions are asked as a sentence ("I'm feeling ..."). Multiple choice stays outside the sentence.
+      if (q.phrase !== undefined && (typeof q.phrase !== 'string' || q.phrase.length > 60)) bad(`${p}.phrase`, 'phrase must be text, at most 60 characters');
+      else if (config.theme?.structure === 'sentence' && SENTENCE_TYPES.includes(q.type) && !(typeof q.phrase === 'string' && q.phrase.trim())) {
+        bad(`${p}.phrase`, 'Write the words that come before this answer, for example "I am feeling"');
+      }
       if (!has('question', q.type)) {
         bad(`${p}.type`, `Unknown question type "${q.type}" (known: ${names('question').join(', ') || 'none'})`);
       } else {

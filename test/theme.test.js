@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import '../core/builtins.js';
-import { ACCENTS, DEFAULT_LOOK, LOOKS, MODES, THEME_KEYS, applyTheme } from '../core/themes.js';
+import { ACCENTS, DEFAULT_ACCENT, DEFAULT_LOOK, DOODLES, LOOKS, MODES, THEME_KEYS, applyTheme } from '../core/themes.js';
 import { names, register } from '../core/registry.js';
 import { validateConfig } from '../core/validate.js';
 import { validateMatrix } from '../core/matrix.js';
@@ -12,10 +12,10 @@ import { providerParams } from '../api/_providers/index.js';
 const workout = () => JSON.parse(readFileSync(new URL('../apps/workout/config.json', import.meta.url), 'utf8'));
 const check = (c) => validateConfig(c, { providers: providerParams() });
 
-test('presets are registered: 6 accents and 3 modes', () => {
+test('presets are registered: 4 accents and 3 modes', () => {
   assert.deepEqual(names('accent'), ACCENTS);
   assert.deepEqual(names('mode'), MODES);
-  assert.equal(ACCENTS.length * MODES.length * 3, 54); // x 3 layouts
+  assert.equal(ACCENTS.length, 4);
 });
 
 test('every preset combination validates', () => {
@@ -28,7 +28,7 @@ test('every preset combination validates', () => {
 
 test('theme accepts partial settings and rejects free colors and unknown keys', () => {
   const c = workout();
-  c.theme = { accent: 'teal' };
+  c.theme = { accent: 'blush' };
   assert.deepEqual(check(c), []);
   c.theme = { accent: '#ff0000', mode: 'sepia', css: 'body{}' };
   assert.deepEqual(check(c).map((i) => i.path).sort(), ['$.theme.accent', '$.theme.css', '$.theme.mode']);
@@ -45,11 +45,11 @@ test('an extension can register a new accent that then validates', () => {
 
 test('applyTheme sets data attributes with defaults', () => {
   const el = { dataset: {} };
-  applyTheme(el, { accent: 'rose', mode: 'dark' });
-  assert.equal(el.dataset.accent, 'rose');
+  applyTheme(el, { accent: 'mist', mode: 'dark' });
+  assert.equal(el.dataset.accent, 'mist');
   assert.equal(el.dataset.mode, 'dark');
   applyTheme(el, undefined);
-  assert.deepEqual(el.dataset, { accent: 'violet', mode: 'auto', ...DEFAULT_LOOK });
+  assert.deepEqual(el.dataset, { accent: DEFAULT_ACCENT, mode: 'auto', ...DEFAULT_LOOK });
 });
 
 test('runApp uses an inline matrix and never fetches the file', async () => {
@@ -68,19 +68,28 @@ test('validateMatrix reports shape problems', () => {
   const msgs = validateMatrix({ parts: [{ text: 'x' }, { id: 'b', text: { y: 'z' } }, { id: 'c', by: 'k', text: { y: 1 } }, { id: 'd', text: 5 }] });
   assert.equal(msgs.length, 4);
 });
-// ---------- the look: style, fields, density, surface, flow ----------
-test('every combination of the look choices validates, with every layout', () => {
-  const layouts = names('layout').filter((l) => l !== 'response'); // the response layout is for matrix apps only
-  assert.ok(layouts.includes('timeline'));
+// ---------- the look: structure, layout, voice, backdrop, cover ----------
+/** A workout app whose questions can be read as a sentence. */
+const sentenceReady = (c) => { c.questions.forEach((q, n) => { q.phrase = `words ${n}`; }); return c; };
+test('every combination of the look choices validates', () => {
   let count = 0;
-  for (const style of LOOKS.style) for (const fields of LOOKS.fields) for (const density of LOOKS.density) for (const surface of LOOKS.surface) for (const flow of LOOKS.flow) for (const layout of layouts) {
-    const c = workout();
-    c.theme = { style, fields, density, surface, flow };
-    c.results.layout = layout;
-    assert.deepEqual(check(c), [], `${style}/${fields}/${density}/${surface}/${flow}/${layout}`);
+  for (const structure of LOOKS.structure) for (const layout of LOOKS.layout) for (const voice of LOOKS.voice) for (const backdrop of LOOKS.backdrop) for (const cover of LOOKS.cover) {
+    const c = sentenceReady(workout());
+    c.theme = { structure, layout, voice, backdrop, cover };
+    assert.deepEqual(check(c), [], `${structure}/${layout}/${voice}/${backdrop}/${cover}`);
     count++;
   }
-  assert.equal(count, 6 * 5 * 3 * 4 * 2 * layouts.length);
+  assert.equal(count, 4 * 5 * 5 * 5 * 7);
+});
+test('every results layout works with every page layout', () => {
+  const layouts = names('layout').filter((l) => l !== 'response'); // the response layout is for matrix apps only
+  assert.ok(layouts.includes('timeline'));
+  for (const results of layouts) for (const layout of LOOKS.layout) {
+    const c = workout();
+    c.theme = { layout };
+    c.results.layout = results;
+    assert.deepEqual(check(c), [], `${layout}/${results}`);
+  }
 });
 test('an unknown look name is refused with the known ones listed', () => {
   for (const key of Object.keys(LOOKS)) {
@@ -92,22 +101,41 @@ test('an unknown look name is refused with the known ones listed', () => {
     assert.match(issues[0].message, new RegExp(LOOKS[key][0]));
   }
 });
+test('the old look names are gone', () => {
+  for (const [key, name] of [['style', 'poster'], ['fields', 'tiles'], ['density', 'dense'], ['surface', 'flat'], ['flow', 'one']]) {
+    const c = workout();
+    c.theme = { [key]: name };
+    assert.deepEqual(check(c).map((i) => i.path), [`$.theme.${key}`], key);
+  }
+});
 test('every look has a default, and the default is one of its names', () => {
   assert.deepEqual(Object.keys(DEFAULT_LOOK).sort(), Object.keys(LOOKS).sort());
   for (const [key, name] of Object.entries(DEFAULT_LOOK)) assert.ok(LOOKS[key].includes(name), key);
+  assert.ok(ACCENTS.includes(DEFAULT_ACCENT));
   assert.deepEqual(THEME_KEYS, ['accent', 'mode', ...Object.keys(LOOKS)]);
 });
 test('applyTheme marks the page with every choice, and fills in the defaults', () => {
   const target = { dataset: {} };
-  applyTheme(target, { style: 'terminal', flow: 'one' });
-  assert.deepEqual(target.dataset, { accent: 'violet', mode: 'auto', style: 'terminal', fields: 'pills', density: 'balanced', surface: 'card', flow: 'one' });
+  applyTheme(target, { voice: 'studio', structure: 'stepper' });
+  assert.deepEqual(target.dataset, { accent: DEFAULT_ACCENT, mode: 'auto', ...DEFAULT_LOOK, voice: 'studio', structure: 'stepper' });
 });
 test('every look name has CSS (so a name cannot exist without a look)', () => {
   const css = readFileSync(new URL('../core/looks.css', import.meta.url), 'utf8');
   for (const [key, list] of Object.entries(LOOKS)) {
     for (const name of list) {
-      if (DEFAULT_LOOK[key] === name || key === 'flow') continue; // flow is behaviour, done in boot.js // the default is the base style in style.css
-      assert.ok(css.includes(`[data-${key}="${name}"]`), `${key}="${name}" has no rule in looks.css`);
+      if (DEFAULT_LOOK[key] === name && ['layout', 'backdrop'].includes(key)) continue; // the plain page is the base style
+      const attr = key === 'cover' ? 'data-art' : `data-${key}`; // a cover is drawn by the panel, which carries its name as data-art
+      assert.ok(css.includes(`[${attr}="${name}"]`), `${key}="${name}" has no rule in looks.css`);
     }
+  }
+});
+test('every cover drawing is a real file', () => {
+  for (const name of DOODLES) {
+    assert.ok(LOOKS.cover.includes(name), name);
+    const file = new URL(`../core/covers/${name}.svg`, import.meta.url);
+    assert.ok(existsSync(file), `${name}.svg is missing`);
+    const text = readFileSync(file, 'utf8');
+    assert.match(text, /^<\?xml|^<svg/, name);
+    assert.doesNotMatch(text, /<script|\son\w+=|javascript:|<foreignObject|href="http/i, `${name}.svg must not carry anything active`);
   }
 });

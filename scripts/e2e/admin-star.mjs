@@ -39,7 +39,7 @@ const EXPECTED = {
     questions: QUESTIONS.map((q) => ({ id: q.id, type: 'single', label: q.label, required: true, options: q.options.map((o) => (typeof o === 'string' ? { label: o } : { label: o[0], maps_to: Number(o[1]) })) })),
     data_source: { type: 'local_matrix', file: 'matrix.json' },
     results: { layout: 'response', fields: {} },
-    theme: { accent: 'teal', style: 'fieldguide', fields: 'list', density: 'spacious', surface: 'flat' },
+    theme: { accent: 'blush', voice: 'serif' },
   },
   matrix: { entries: ROWS.map((r) => ({ match: Object.fromEntries(Object.entries(r.when).map(([k, v]) => [k, /^\d+$/.test(v) ? Number(v) : v])), content: [r.block] })) },
 };
@@ -113,8 +113,8 @@ try {
 
   console.log('4. the look');
   await step('look');
-  await click('[data-key="preset:guide"]'); await settle();
-  await click('[data-key="accent:teal"]'); await settle();
+  await click('[data-key="preset:quiet-notebook"]'); await settle();
+  await click('[data-key="accent:blush"]'); await settle();
   const built = (await draftAll()).config;
   check('the app is as written', built, EXPECTED.config);
 
@@ -135,7 +135,7 @@ try {
   check('npm run validate passes on the result', spawnSync('node', ['scripts/validate-config.js'], { cwd: work, encoding: 'utf8' }).status, 0);
   console.log('7. open the generated app');
   await go(`http://localhost:${port}/apps/${ID}/`); await waitFor('document.querySelector("form")');
-  check('it asks three questions in the chosen style, with no search to run', [await ev(`document.querySelectorAll('.form .field').length`), await ev(`document.documentElement.dataset.style`)], [3, 'fieldguide']);
+  check('it asks three questions in the chosen style, with no search to run', [await ev(`document.querySelectorAll('.form .field').length`), await ev(`document.documentElement.dataset.voice`)], [3, 'serif']);
   await ev(`(() => { const r = document.querySelectorAll('.choice input'); r[0].click(); r[5].click(); r[8].click(); document.querySelector('form').requestSubmit(); })()`);
   await waitFor('document.querySelector(".response")');
   check('it answers from the matrix file', await q('.block-reco h3'), 'Show how you moved other people');

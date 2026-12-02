@@ -11,6 +11,8 @@ export default {
       { key: 'max', label: 'Max', kind: 'number' },
       { key: 'step', label: 'Step', kind: 'number' },
       { key: 'default', label: 'Default', kind: 'number' },
+      { key: 'phrase', label: 'Words before it in a sentence', kind: 'text' },
+      { key: 'unit', label: 'Unit in a sentence (such as minutes)', kind: 'text' },
     ],
     blank: () => ({ type: 'slider', label: 'New slider', min: 0, max: 10, step: 1, default: 5 }),
   },
@@ -19,6 +21,7 @@ export default {
     if (!Number.isFinite(q.min) || !Number.isFinite(q.max) || q.min >= q.max) return bad('min and max must be numbers with min < max');
     if (q.step !== undefined && !(q.step > 0)) bad('step must be greater than 0');
     if (q.default !== undefined && !(q.default >= q.min && q.default <= q.max)) bad('default must be between min and max');
+    if (q.unit !== undefined && (typeof q.unit !== 'string' || q.unit.length > 20)) bad('unit must be text, at most 20 characters');
   },
   /** @param {any} q */
   render(q) {

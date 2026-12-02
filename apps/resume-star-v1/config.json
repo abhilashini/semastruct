@@ -101,11 +101,7 @@
     }
   },
   "theme": {
-    "style": "midnight",
-    "fields": "segmented",
-    "density": "spacious",
-    "mode": "light",
-    "accent": "blue",
-    "surface": "raised"
+    "accent": "mist",
+    "mode": "light"
   }
 }

@@ -6,7 +6,7 @@ export default {
   editor: {
     name: 'Single choice',
     options: true,
-    fields: [{ key: 'default', label: 'Default option', kind: 'text' }],
+    fields: [{ key: 'default', label: 'Default option', kind: 'text' }, { key: 'phrase', label: 'Words before it in a sentence', kind: 'text' }],
     blank: () => ({ type: 'single', label: 'New question', options: [{ label: 'Option 1' }, { label: 'Option 2' }] }),
   },
   /** @param {any} q @param {(m: string) => void} bad */

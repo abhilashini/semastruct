@@ -10,6 +10,7 @@ export default {
       { key: 'placeholder', label: 'Placeholder', kind: 'text' },
       { key: 'maxLength', label: 'Max length', kind: 'number' },
       { key: 'default', label: 'Default', kind: 'text' },
+      { key: 'phrase', label: 'Words before it in a sentence', kind: 'text' },
     ],
     blank: () => ({ type: 'text', label: 'New question' }),
   },

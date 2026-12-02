@@ -74,6 +74,7 @@ input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid var(--
 .qhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .options, .rule { display: grid; gap: 8px; }
 .opt-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
+.opt-row.with-say { grid-template-columns: 1fr 1fr 1fr auto; }
 @media (max-width: 600px) { .opt-row { grid-template-columns: 1fr; } }
 .rule { border: 1px dashed var(--line); border-radius: 10px; padding: 10px; }
 .add-row { display: flex; gap: 8px; align-items: end; }

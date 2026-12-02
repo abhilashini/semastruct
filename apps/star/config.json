@@ -69,10 +69,7 @@
     "fields": {}
   },
   "theme": {
-    "style": "fieldguide",
-    "fields": "list",
-    "density": "spacious",
-    "surface": "flat",
-    "accent": "teal"
+    "accent": "blush",
+    "voice": "serif"
   }
 }

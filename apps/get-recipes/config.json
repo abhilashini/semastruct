@@ -92,9 +92,7 @@
     "limit": 10
   },
   "theme": {
-    "accent": "orange",
-    "mode": "light",
-    "density": "dense",
-    "surface": "flat"
+    "accent": "tangerine",
+    "mode": "light"
   }
 }

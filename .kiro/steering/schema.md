@@ -7,8 +7,10 @@ Source of truth: `core/validate.js` and `core/matrix.js`. Check with `npm run va
 ## Top level
 - Keys: `id`, `title`, `description`, `theme`, `questions`, `data_source`, `transform`, `results`. Others are rejected.
 - `id` is lowercase letters, digits, and dashes. `theme` and `transform` are optional.
-- `theme` is names only: `accent` (`violet`, `teal`, `blue`, `green`, `orange`, `rose`), `mode` (`auto`, `light`, `dark`).
-- `theme` also takes `style` (`plain`, `poster`, `fieldguide`, `midnight`, `terminal`, `pocket`), `fields` (`pills`, `tiles`, `list`, `chat`, `segmented`), `density` (`spacious`, `balanced`, `dense`), `surface` (`card`, `flat`, `raised`, `outlined`), `flow` (`all`, `one`). A default can be left out.
+- `theme` is names only: `accent` (`lagoon`, `tangerine`, `blush`, `mist`), `mode` (`auto`, `light`, `dark`).
+- `theme` also takes `structure` (`index`, `sentence`, `stepper`, `strip`), `layout` (`stack`, `beside`, `cover-left`, `cover-right`, `duotone`), `voice` (`sans`, `serif`, `mono`, `studio`, `marker`), `backdrop` (`plain`, `wash`, `dots`, `zigzag`, `waves`), `cover` (`orbit`, `rings`, `quote`, `stripes`, `running`, `meditating`, `jumping`). A default can be left out.
+- `quote`: `{text, by, role}`, shown by the `quote` cover (text up to 280 characters). Without it the cover shows the description.
+- With `structure: sentence`, every single, slider and text question needs `phrase` (the words before its answer). A choice may have `say` (how it reads), a slider a `unit`.
 - Placeholders `{{question_id}}` must name a question.
 ## Questions
 - Types: `single`, `multi` (options with `label` and optional `maps_to`), `slider` (`min`, `max`, `step`), `text`.

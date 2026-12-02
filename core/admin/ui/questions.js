@@ -19,7 +19,7 @@ export const askedIds = (config, kit) => Object.entries(paramsByQuestion(config,
 export const signature = (/** @type {any} */ config) => {
   const params = config.data_source?.type === 'api' ? config.data_source.params ?? {} : {};
   const fed = Object.entries(params).filter(([name, v]) => bindingOf(name, v).kind === 'question' && !isMixed(config, name)).map(([name, v]) => `${name}=${v}`).join(',');
-  return `${config.data_source?.provider ?? ''}~${fed}~${mixedNames(config)}~${(config.questions ?? []).map((/** @type {any} */ q) => `${q.id}:${q.type}:${Array.isArray(q.options) ? q.options.length : '-'}`).join('|')}`;
+  return `${config.data_source?.provider ?? ''}~${config.theme?.structure ?? ''}~${fed}~${mixedNames(config)}~${(config.questions ?? []).map((/** @type {any} */ q) => `${q.id}:${q.type}:${Array.isArray(q.options) ? q.options.length : '-'}`).join('|')}`;
 };
 /**
  * One question's editor.
@@ -82,7 +82,9 @@ export function questionEditor(state, ctx, i, { param, inline = false } = {}) {
       } else {
         maps = textField({ label: 'Maps to', value: o.maps_to ?? '', placeholder: 'same as label', onInput: (v) => setMaps(j, v) });
       }
-      return h('div', { class: 'opt-row' }, label, maps,
+      const sentenceMode = state.get().config.theme?.structure === 'sentence' && q.type === 'single';
+      const say = sentenceMode ? textField({ label: 'In a sentence', value: o.say ?? '', placeholder: String(o.label ?? '').toLowerCase(), onInput: (v) => edit((l) => { if (v === '') delete l[j].say; else l[j].say = v; return l; }) }) : null;
+      return h('div', { class: say ? 'opt-row with-say' : 'opt-row' }, label, maps, say,
         h('button', { type: 'button', class: 'mini danger', disabled: options.length <= 1, 'aria-label': `Remove option ${j + 1} of question ${i + 1}`, onclick: () => edit((l) => l.filter((/** @type {any} */ _, /** @type {number} */ k) => k !== j), 'structure') }, 'Remove'));
     });
     return h('div', { class: 'options' }, h('p', { class: 'hint' }, param ? `"Maps to" is the ${param.name} value sent to the API${param.type === 'enum' ? '. Type to search the list' : ''}.` : '"Maps to" is the value used in the query; it defaults to the label.'), rows,

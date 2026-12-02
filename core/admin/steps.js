@@ -27,7 +27,7 @@ export function stepOfPath(path) {
   if (path.startsWith('$.questions') || path.startsWith('$.data_source.params')) return 'questions';
   if (path.startsWith('$.matrix')) return 'notes';
   if (path.startsWith('$.data_source')) return 'idea';
-  if (path === '$.results.layout' || path.startsWith('$.theme')) return 'look';
+  if (path === '$.results.layout' || path.startsWith('$.theme') || path.startsWith('$.quote')) return 'look';
   if (path.startsWith('$.transform') || path.startsWith('$.results')) return 'results';
   return 'publish'; // anything else (an unknown key) is fixed in the JSON editor, which lives in the last step
 }
