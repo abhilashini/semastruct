@@ -7,7 +7,7 @@
 - Say what could not be verified. Never claim a Kiro feature we did not use.
 ## Done so far
 - The admin follows intent: Idea, Questions, Replies, Results, Look, Share. Spec: `guided-editor`. It has two screens (My apps, the editor), its own plain look, and a preview that is a window of its own (an iframe), so the app's look never touches the admin's.
-- Looks are names (structure, layout, voice, backdrop, cover), with CSS in `core/looks.css`. Four ways to ask, five layouts, five voices, four accents.
+- Looks are names (structure, layout, voice, backdrop, cover), with CSS in `core/looks.css`. Five ways to ask (one is a dropdown), five layouts, five voices, four accents.
 - Visitors see what they chose, can change an answer, and can share a link. The front door and My apps show each app as a card; an app with no picture has a blank thumbnail.
 - Matrix v2: entries, content blocks, a builder with a coverage check. The STAR coach was built in the admin.
 ## Next

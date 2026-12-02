@@ -79,7 +79,7 @@ test('every combination of the look choices validates', () => {
     assert.deepEqual(check(c), [], `${structure}/${layout}/${voice}/${backdrop}/${cover}`);
     count++;
   }
-  assert.equal(count, 4 * 5 * 5 * 5 * 7);
+  assert.equal(count, 5 * 5 * 5 * 5 * 7);
 });
 test('every results layout works with every page layout', () => {
   const layouts = names('layout').filter((l) => l !== 'response'); // the response layout is for matrix apps only

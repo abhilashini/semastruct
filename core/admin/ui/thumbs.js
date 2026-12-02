@@ -11,6 +11,7 @@ const SHAPES = /** @type {Record<string, Record<string, () => HTMLElement[]>>} *
     sentence: () => [i('left:8px;top:14px;width:22px'), i('left:34px;top:11px;width:26px', 'pill'), i('left:8px;top:30px;width:30px', 'pill'), i('left:42px;top:33px;width:18px')],
     stepper: () => [i('left:9px;top:8px;width:22px;height:2px'), i('left:9px;top:18px;width:50px;height:8px', 'd'), i('left:9px;top:31px;width:34px;height:8px;opacity:.35', 'd')],
     strip: () => [i('left:6px;top:17px;width:60px;height:16px;border-radius:8px', 'b'), i('left:24px;top:17px;width:20px;height:16px;border-radius:8px', 'd')],
+    compact: () => [i('left:8px;top:8px;width:20px;height:2px'), i('left:8px;top:15px;width:56px;height:14px;border-radius:5px', 'card'), i('left:12px;top:21px;width:26px;height:3px', 'd'), i('left:54px;top:20px;width:5px;height:5px;border-radius:1px;transform:rotate(45deg)', 'd'), i('left:8px;top:35px;width:34px;height:2px'), i('left:8px;top:41px;width:28px;height:2px')],
   },
   layout: {
     stack: () => [i('left:20px;top:10px;width:32px'), i('left:20px;top:19px;width:32px'), i('left:20px;top:28px;width:32px'), i('left:20px;top:38px;width:14px;height:5px', 'd')],

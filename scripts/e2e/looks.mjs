@@ -1,4 +1,4 @@
-// Checks the look system on real apps: the voices, the four ways of asking, the five layouts, the backdrops and the covers all look
+// Checks the look system on real apps: the voices, the five ways of asking, the five layouts, the backdrops and the covers all look
 // different; the stepper moves on by itself; the sentence reads and writes real answers; the results sit beside the questions and follow them.
 // Makes no real searches and writes nothing.
 //   npm run e2e:looks              checks only
@@ -41,14 +41,14 @@ try {
   await open({ ...base, voice: 'marker' });
   check('marker draws a highlighter under headings, the other voices do not', [await ev(`getComputedStyle(document.querySelector('h1 .hl')).backgroundImage !== 'none'`), await (async () => { await open({ ...base, voice: 'sans' }); return ev(`getComputedStyle(document.querySelector('h1 .hl')).backgroundImage === 'none'`); })()], [true, true]);
 
-  console.log('four ways of asking');
+  console.log('five ways of asking');
   const asks = {};
-  for (const structure of ['index', 'strip', 'stepper', 'sentence']) {
+  for (const structure of ['index', 'strip', 'stepper', 'sentence', 'compact']) {
     await open({ ...base, structure, __phrases: PHRASES }, `ask-${structure}`);
     asks[structure] = structure === 'sentence' ? await ev(`document.querySelectorAll('.sentence .blank').length + ':' + !!document.querySelector('.form .field:not([hidden])')`)
       : await ev(`(() => { const s = document.querySelector('.choice span'); const c = (p) => getComputedStyle(s, p); const row = getComputedStyle(s.closest('.choices')); return [c().display, c().textAlign, c().opacity, c().fontSize, c('::before').content, row.display, row.backgroundColor].join('|'); })()`);
   }
-  check('index, strip, stepper and sentence all look different', pairwise(asks), []);
+  check('index, strip, stepper, sentence and dropdown all look different', pairwise(asks), []);
   await open({ ...base, structure: 'index' });
   check('index numbers its choices and ticks the chosen one', await ev(`(() => { const s = document.querySelector('.choice span'); return [getComputedStyle(s, '::before').content, getComputedStyle(s, '::after').content]; })()`), ['counter(opt)', '"\u2713"']);
 
@@ -155,6 +155,30 @@ try {
   await ev(`document.querySelectorAll('.field')[2].querySelector('input').click(); document.querySelectorAll('.field')[2].querySelector('input').dispatchEvent(new Event('change', { bubbles: true }))`);
   check('answers written from outside show in the blanks', (await blanks()).every((t) => t && t !== '\u2026'), true);
 
+  console.log('the dropdown');
+  const formHeight = () => ev(`Math.round(document.querySelector('.form').getBoundingClientRect().height)`);
+  await open({ ...base, structure: 'index' }, null, 'star');
+  const listHeight = await formHeight();
+  await open({ ...base, structure: 'compact' }, 'compact-star', 'star');
+  const dropHeight = await formHeight();
+  check('every single-choice question is one dropdown, with its choices hidden and kept', await ev(`[...document.querySelectorAll('.field')].map((f) => [f.querySelectorAll('select.compact-select').length, getComputedStyle(f.querySelector('.choices')).display === 'none' && f.querySelector('.choices').getBoundingClientRect().height === 0, f.querySelectorAll('input[type=radio]').length, f.querySelectorAll('select option').length])`), [[1, true, 5, 6], [1, true, 3, 4], [1, true, 2, 3]]);
+  check('the dropdown takes a fraction of the room a list of every choice does', [listHeight > dropHeight * 1.8, dropHeight < 420], [true, true]);
+  check('it sits right under its question, on one line', await ev(`(() => { const f = document.querySelector('.field'); const l = f.querySelector('legend').getBoundingClientRect(), s = f.querySelector('select').getBoundingClientRect(); return [s.top >= l.bottom - 1, s.top - l.bottom < 30, Math.round(s.height) < 60]; })()`), [true, true, true]);
+  check('nothing is chosen at first, and it says so', await ev(`[...document.querySelectorAll('select')].map((s) => s.options[s.selectedIndex].textContent)`), ['Choose one\u2026', 'Choose one\u2026', 'Choose one\u2026']);
+  await ev(`document.querySelector('.form').requestSubmit()`);
+  check('submitting with a required question unanswered says why, next to it', await ev(`[...document.querySelectorAll('.field .error')].filter((e) => !e.hidden).map((e) => e.textContent)`), ['Please answer this question.', 'Please answer this question.', 'Please answer this question.']);
+  await ev(`(() => { const s = document.querySelectorAll('select')[1]; s.value = '2'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  check('choosing from it sets the real choice, which is what is read and sent', await ev(`[document.querySelectorAll('.field')[1].querySelectorAll('input[type=radio]')[2].checked, document.querySelectorAll('select')[1].options[document.querySelectorAll('select')[1].selectedIndex].textContent]`), [true, await ev(`document.querySelectorAll('.field')[1].querySelectorAll('.choice span')[2].textContent`)]);
+  await ev(`(() => { const r = document.querySelectorAll('.field')[0].querySelectorAll('input[type=radio]')[3]; r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  check('a change made from outside (a link, a script) shows in the dropdown', await ev(`document.querySelectorAll('select')[0].value`), '3');
+  check('the list of choices is readable on any look', await ev(`getComputedStyle(document.querySelector('.compact-select option')).color`), 'rgb(31, 29, 26)');
+  await open({ ...base, structure: 'compact', layout: 'beside', voice: 'studio' }, 'compact-beside', 'star');
+  await ev(`for (const s of document.querySelectorAll('select')) { s.value = '1'; s.dispatchEvent(new Event('change', { bubbles: true })); }`);
+  await waitFor(`document.querySelector('.aside .response')`, 5000);
+  check('with results beside, picking from the dropdowns shows the results by themselves', await ev(`[document.querySelectorAll('.aside .response > *').length > 0, document.querySelector('button.primary').hidden]`), [true, true]);
+  await open({ ...base, structure: 'compact', layout: 'duotone' }, 'compact-duotone', 'star');
+  check('on the coloured half the dropdown is still clearly a box with readable words', await ev(`(() => { const s = document.querySelector('.compact-select'); const c = getComputedStyle(s); return [c.color === getComputedStyle(document.querySelector('.duo-form')).color, parseFloat(c.borderTopWidth) >= 1.5, Math.round(s.getBoundingClientRect().width) > 200]; })()`), [true, true, true]);
+  check('a text question is still a text box when the others are dropdowns', await (async () => { await open({ ...base, structure: 'compact' }, null, 'adventure'); return ev(`[document.querySelectorAll('input[type=text]').length, document.querySelectorAll('select.compact-select').length]`); })(), [1, 2]);
   console.log('results beside the questions');
   await open({ ...base, layout: 'beside', structure: 'index', cover: 'running' }, 'beside-star', 'star');
   check('a matrix app with results beside has nothing to press', await ev(`document.querySelector('button.primary').hidden`), true);

@@ -6,7 +6,7 @@ export const ACCENTS = ['lagoon', 'tangerine', 'blush', 'mist'];
 export const MODES = ['auto', 'light', 'dark'];
 /** The look is a few small choices. Each is a name. */
 export const LOOKS = /** @type {Record<string, string[]>} */ ({
-  structure: ['index', 'sentence', 'stepper', 'strip'], // how the questions are asked
+  structure: ['index', 'sentence', 'stepper', 'strip', 'compact'], // how the questions are asked (compact: a dropdown on one line)
   layout: ['stack', 'beside', 'cover-left', 'cover-right', 'duotone'], // where the questions, the picture and the results sit
   voice: ['sans', 'serif', 'mono', 'studio', 'marker'], // type, corners, and how boxes and headings are marked
   backdrop: ['plain', 'wash', 'dots', 'zigzag', 'waves'], // what sits behind the page

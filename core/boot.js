@@ -5,6 +5,7 @@ import { h } from './dom.js';
 import { decodeAnswers, decodeSeed, describeAnswers, encodeAnswers } from './answers.js';
 import { get, register } from './registry.js';
 import { runApp } from './run.js';
+import { applyCompact } from './compact.js';
 import { buildSentence } from './sentence.js';
 import { DEFAULT_LOOK, DOODLES, applyTheme } from './themes.js';
 import { validateConfig } from './validate.js';
@@ -102,6 +103,7 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
   // A click or a tap on a choice moves on by itself. The arrow keys only move the selection, so they never skip ahead.
   let byKey = false;
   const sentence = look.structure === 'sentence' ? buildSentence(controls, { onChange: () => form.dispatchEvent(new Event('change', { bubbles: true })) }) : null;
+  if (look.structure === 'compact') applyCompact(controls);
   const form = h('form', { class: 'form', novalidate: true },
     stepwise ? [h('div', { class: 'step-top' }, count, backLink), bar, trail, ...controls.map((/** @type {any} */ c) => c.ui.el), hint, h('div', { class: 'step-actions' }, skip, next, submit)]
       : sentence ? [sentence.el, sentence.error, ...sentence.rest, h('div', { hidden: true }, controls.map((/** @type {any} */ c) => c.ui.el).filter((/** @type {any} */ el) => !sentence.rest.includes(el))), submit]

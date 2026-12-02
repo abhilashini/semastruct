@@ -177,6 +177,14 @@
 [data-structure="stepper"] .choice span:hover { opacity: 1; transform: translateX(6px); }
 [data-structure="stepper"] .choice input:checked + span { opacity: 1; color: var(--ink); background: none; }
 
+/* ---------- structure: compact (a single-choice question is a dropdown on one line) ---------- */
+[data-structure="compact"] .form { gap: 28px; }
+.app .choices[hidden] { display: none; } /* the choices stay in the page to hold the answer, and a dropdown stands in for them */
+.select-wrap { position: relative; }
+.select-wrap::after { content: ""; position: absolute; right: 18px; top: 50%; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.compact-select { display: block; width: 100%; appearance: none; -webkit-appearance: none; font: inherit; color: var(--text); padding: 12px 44px 12px 14px; border: solid var(--line); border-width: max(1.5px, var(--gbw)); border-radius: var(--radius); background: var(--card); box-shadow: var(--row-shadow); text-overflow: ellipsis; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.compact-select:hover { border-color: color-mix(in srgb, var(--ink) 45%, var(--line)); }
+.compact-select option { color: #1f1d1a; background: #fff; }
 /* ---------- structure: sentence (the questions are one paragraph with blanks) ---------- */
 [data-structure="sentence"] .form { gap: 28px; }
 .sentence { font-size: calc(clamp(1.45rem, 2.6vw, 1.9rem) * var(--scale)); line-height: 2; letter-spacing: -.01em; margin: 0; }
