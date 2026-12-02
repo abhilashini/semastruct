@@ -93,3 +93,25 @@ test('a local_matrix app is saved with its matrix', () => {
   assert.equal(store.save(config, matrix, opts).ok, true);
   assert.deepEqual(store.get('star').matrix, matrix);
 });
+test('saving a renamed app moves it: the old entry goes in the same write, and nothing is lost if the save is refused', () => {
+  const storage = fakeStorage();
+  const store = createStore(storage, { now: () => '2025-01-01T00:00:00.000Z' });
+  const first = { ...blankConfig(), id: 'git-rescue-v1', title: 'Git rescue v1' };
+  const other = { ...blankConfig(), id: 'other', title: 'Other' };
+  const mk = (c) => setIn(setIn(c, ['data_source'], { type: 'api', provider: 'youtube', params: { q: 'x' } }), ['questions'], c.questions);
+  assert.equal(store.save(mk(first), undefined, opts).ok, true);
+  assert.equal(store.save(mk(other), undefined, opts).ok, true);
+  // an invalid rename is refused and the app is still saved under its old name
+  const broken = { ...first, id: 'git-rescue-v2', title: '' };
+  assert.equal(store.save(broken, undefined, { ...opts, replaces: 'git-rescue-v1' }).ok, false);
+  assert.deepEqual(store.list().map((a) => a.id).sort(), ['git-rescue-v1', 'other']);
+  // a valid rename replaces the old entry
+  const renamed = { ...first, id: 'git-rescue-v2', title: 'Git rescue v2' };
+  assert.equal(store.save(mk(renamed), undefined, { ...opts, replaces: 'git-rescue-v1' }).ok, true);
+  assert.deepEqual(store.list().map((a) => a.id).sort(), ['git-rescue-v2', 'other']);
+  assert.equal(store.get('git-rescue-v1'), undefined);
+  // asking to replace itself, or something that is not there, changes nothing else
+  assert.equal(store.save(mk(renamed), undefined, { ...opts, replaces: 'git-rescue-v2' }).ok, true);
+  assert.equal(store.save(mk(renamed), undefined, { ...opts, replaces: 'nope' }).ok, true);
+  assert.deepEqual(store.list().map((a) => a.id).sort(), ['git-rescue-v2', 'other']);
+});

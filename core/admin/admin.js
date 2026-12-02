@@ -251,7 +251,9 @@ function save() {
     say(`An app named "${config.id}" is already saved. Press Save again to replace it.`, 'warn');
     return;
   }
-  const result = store.save(config, matrix, { providers });
+  // An app saved under its old name moves to its new one, so a rename never leaves two copies behind.
+  const replaces = from && from !== config.id && store.get(from) ? from : undefined;
+  const result = store.save(config, matrix, { providers, replaces });
   if (!result.ok) {
     if ('issues' in result) {
       showIssues(result.issues);
@@ -262,7 +264,7 @@ function save() {
   state.set({ ...state.get(), from: config.id }, 'text');
   overwriteArmed = null;
   refreshLibrary();
-  say('Saved in this browser. Use Run on its tile in the library to try it as a standalone app.', 'ok');
+  say(replaces ? `Saved as "${config.title}". The copy under its old name (${replaces}) was replaced.` : 'Saved in this browser. Use Run on its tile in the library to try it as a standalone app.', 'ok');
 }
 
 function exportApp() {

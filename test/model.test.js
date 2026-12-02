@@ -156,3 +156,22 @@ test('a question id is made from its wording: lowercase, underscores, starts wit
   assert.match(questionIdFrom(c, 'Ça va très bien ?'), /^[a-z][a-z0-9_]*$/);
   assert.ok(questionIdFrom(c, 'y'.repeat(200)).length <= 32);
 });
+test('an app\'s id follows its name, before and after it is saved', async () => {
+  const { renameApp, blankConfig } = await import('../core/admin/model.js');
+  const taken = ['memory-tricks', 'get-recipes', 'git-rescue-v1'];
+  const fresh = blankConfig();
+  assert.equal(renameApp(fresh, 'Git rescue', taken).id, 'git-rescue');
+  assert.equal(renameApp(fresh, 'Git rescue', taken).title, 'Git rescue');
+  // saved as git-rescue-v1, then renamed: the id moves with the name
+  const saved = { ...fresh, id: 'git-rescue-v1', title: 'Git rescue v1' };
+  assert.equal(renameApp(saved, 'Git rescue v2', taken, 'git-rescue-v1').id, 'git-rescue-v2');
+  // the app's own saved id is not "taken" by itself, so keeping or restoring its name keeps its id (no "-2")
+  assert.equal(renameApp(saved, 'Git rescue v1', taken, 'git-rescue-v1').id, 'git-rescue-v1');
+  assert.equal(renameApp(saved, 'Git rescue v1!', taken, 'git-rescue-v1').id, 'git-rescue-v1');
+  // another app's id, and a built-in's, are still taken
+  assert.equal(renameApp(fresh, 'Memory tricks', taken).id, 'memory-tricks-2');
+  assert.equal(renameApp(saved, 'Memory tricks', taken, 'git-rescue-v1').id, 'memory-tricks-2');
+  // an empty name has a safe id
+  assert.equal(renameApp(saved, '', taken, 'git-rescue-v1').id, 'my-app');
+  assert.equal(renameApp(saved, '  ???  ', taken, 'git-rescue-v1').id, 'my-app');
+});

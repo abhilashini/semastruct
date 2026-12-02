@@ -3,7 +3,7 @@
 import { h } from '../../dom.js';
 import { resultPlaceholders } from '../hints.js';
 import { paramsByQuestion } from '../maps.js';
-import { appIdFrom, removeQuestion, setIn, setProvider, useMatrix } from '../model.js';
+import { removeQuestion, renameApp, setIn, setProvider, useMatrix } from '../model.js';
 import { textField } from './field.js';
 const NEW = '__new';
 const MATRIX = '__matrix';
@@ -62,12 +62,8 @@ export function renderIdea(state, { providers, info = {}, takenIds = () => [] })
   return h('section', { class: 'panel step-panel' },
     h('h2', {}, "What's your micro app about?"),
     h('p', { class: 'sub' }, "Say it the way you'd tell a friend."),
-    textField({ label: 'Give it a name', value: config.title, onInput: (v) => state.update((s) => {
-      // The app's id (its folder name) follows its name until the app is first saved or created, then stays put.
-      const follows = !s.from && s.config.id === appIdFrom(s.config.title, takenIds());
-      const named = setIn(s.config, ['title'], v);
-      return { ...s, config: follows ? setIn(named, ['id'], appIdFrom(v, takenIds())) : named };
-    }, 'text') }),
+    // The app's id (its folder name) always follows its name, whether the app has been saved or not.
+    textField({ label: 'Give it a name', value: config.title, onInput: (v) => state.update((s) => ({ ...s, config: renameApp(s.config, v, takenIds(), s.from) }), 'text') }),
     textField({ label: 'What does it promise a visitor?', value: config.description ?? '', onInput: edit('description') }),
     h('div', { class: 'field' }, h('label', { for: 'source-select' }, 'Where will the answers come from?'), select, about),
     addNote);

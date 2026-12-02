@@ -51,7 +51,7 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
      * Save only a valid app.
      * @param {any} config
      * @param {any} [matrix]
-     * @param {{providers?: Record<string, string[]>}} [opts]
+     * @param {{providers?: Record<string, string[]>, replaces?: string}} [opts] `replaces`: the id this app was saved under before it was renamed; that entry goes in the same write
      */
     save(config, matrix, opts) {
       const issues = checkApp(config, matrix, opts);
@@ -59,6 +59,7 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       const lib = library();
       // Keep ids as own keys even for names like "constructor".
       const next = Object.assign(Object.create(null), lib, { [config.id]: { config, ...(matrix === undefined ? {} : { matrix }), updatedAt: now() } });
+      if (opts?.replaces && opts.replaces !== config.id) delete next[opts.replaces];
       return write(LIBRARY, next);
     },
     /** @param {string} id */

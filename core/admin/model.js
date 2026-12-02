@@ -47,6 +47,14 @@ function words(text, sep) {
   return String(text ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, sep).replace(new RegExp(`^${sep}+|${sep}+$`, 'g'), '');
 }
 /** An app id from a name: "Recipe Suggestor" becomes "recipe-suggestor". Never empty, never taken. @param {string} name @param {Iterable<string>} [taken] */
+/**
+ * Rename an app. Its id (its folder name, and its key in My apps) always follows its name, saved or not, so what the Share step says
+ * is the name the author sees. The id the app is saved under is its own, so it never counts as taken (it would become "name-2").
+ * @param {any} config @param {string} title @param {string[]} takenIds every id already used, here and in the apps folder @param {string | null} [from] the id this app is saved under
+ */
+export function renameApp(config, title, takenIds = [], from = null) {
+  return { ...setIn(config, ['title'], title), id: appIdFrom(title, takenIds.filter((id) => id !== from)) };
+}
 export function appIdFrom(name, taken = []) {
   const used = new Set(taken);
   const base = words(name, '-').slice(0, 40).replace(/-+$/, '') || 'my-app';

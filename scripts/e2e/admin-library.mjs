@@ -83,7 +83,7 @@ try {
 
   console.log('opening, the unsaved-changes guard, and the keyboard');
   await typeTitle('Edited but not saved');
-  check('renaming a saved app does not change its id', await ev('JSON.parse(localStorage["semastruct.draft"]).config.id'), 'library-test');
+  check('renaming a saved app renames its folder too, while the saved copy waits under its old name', [await ev('JSON.parse(localStorage["semastruct.draft"]).config.id'), (await tiles()).includes('Library test')], ['edited-but-not-saved', true]);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(300);
   check('opening another app with unsaved changes asks first', [(await status()).startsWith('You have unsaved changes'), await field('Give it a name')], [true, 'Edited but not saved']);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(300);
@@ -104,6 +104,22 @@ try {
   check('every tile control has a name for screen readers', await ev('[...document.querySelectorAll("#library .app-row button, #library .app-row a")].every(e => (e.getAttribute("aria-label") || e.textContent).trim().length > 0)'), true);
   check('the tile opens by its name', await ev('[...document.querySelectorAll("#library .app-main")].every(e => /^Open /.test(e.getAttribute("aria-label")))'), true);
 
+  console.log('the folder name always matches the name');
+  const shareLine = async () => { await ev(`document.querySelector('[data-step-id="publish"]').click()`); await sleep(250); return ev(`[...document.querySelectorAll('.checklist .share-card .muted')].map((m) => m.textContent).find((t) => t.startsWith('Writes apps/'))`); };
+  await ev(`document.querySelector('[data-step-id="idea"]').click()`); await sleep(250);
+  await typeTitle('Git rescue v1'); await sleep(300);
+  check('the Share step names the folder after the name in the Idea step', await shareLine(), 'Writes apps/git-rescue-v1/ on this computer, ready to deploy.');
+  await toolbar('Save'); await sleep(300);
+  check('saving it moves the saved copy to the new name, with no copy left under the old one', [(await tiles()).includes('Git rescue v1'), (await tiles()).includes('Library test')], [true, false]);
+  await ev(`document.querySelector('[data-step-id="idea"]').click()`); await sleep(250);
+  await typeTitle('Git rescue v2'); await sleep(300);
+  check('renaming it again, after it was saved, changes the folder name straight away', await shareLine(), 'Writes apps/git-rescue-v2/ on this computer, ready to deploy.');
+  await toolbar('Save'); await sleep(300);
+  check('and saving again moves it again, so My apps has one of it', [(await tiles()).filter((t) => t.startsWith('Git rescue')), (await status()).includes('replaced')], [['Git rescue v2'], true]);
+  await ev(`document.querySelector('[data-step-id="idea"]').click()`); await sleep(250);
+  await typeTitle('Git rescue v1'); await sleep(300);
+  await ev(`document.querySelector('[data-step-id="idea"]').click()`); await typeTitle('Git rescue v2'); await sleep(300);
+  check('typing the same name back keeps the same folder, with no "-2" added against itself', await shareLine(), 'Writes apps/git-rescue-v2/ on this computer, ready to deploy.');
   console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');
   process.exitCode = failures() ? 1 : 0;
 } catch (e) { console.log('FAILED', e.message, '\n', b?.errors.join('\n') ?? ''); process.exitCode = 1; } finally { b?.close(); server.kill(); }
