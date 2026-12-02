@@ -140,7 +140,7 @@ const answers = { equipment: 'None', minutes: 20 };
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? n.addEventListener(k.slice(2), v) : n.setAttribute(k, v);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) k.startsWith('on') ? n.addEventListener(k.slice(2), v) : n.setAttribute(k, v);
   n.append(...kids.flat().filter((x) => x != null));
   return n;
 };

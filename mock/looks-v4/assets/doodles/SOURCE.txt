@@ -1,0 +1,4 @@
+Open Doodles by Pablo Stanley, https://www.opendoodles.com/ . CC0 Public Domain (stated on the site), so changing them is allowed.
+Change from the originals: the one pink fill (#FF5678) is now honey (#F4C873). Nothing else was edited.
+Originals are still in mock/looks-v3/assets/doodles/.
+Checked for script, event handlers, external references and embedded images: none.

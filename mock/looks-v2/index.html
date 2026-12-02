@@ -1,0 +1,433 @@
+<!doctype html>
+<!-- Throwaway mock v2: page layouts (stack, beside, cover, shell), a strip structure, a zigzag backdrop, a studio voice.
+     Cover art is CSS only. "your photo" uses a temporary blob URL: nothing is stored. No wiring, no real data. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Looks mock v2</title>
+<style>
+body[data-accent="indigo"] { --a-l: #3a3fd6; --a-d: #a3a8ff; }
+body[data-accent="vermilion"] { --a-l: #d9441f; --a-d: #ff8a68; }
+body[data-accent="forest"] { --a-l: #167a50; --a-d: #5fd8a0; }
+body[data-accent="ochre"] { --a-l: #b06a0c; --a-d: #f0b45a; }
+body { --base: #fbfaf8; --text: #1d1c1a; --muted: #77736b; --line: #e3e0d8; --accent: var(--a-l); --accent-text: #fff;
+  --bg: color-mix(in srgb, var(--accent) 6%, var(--base)); --card: color-mix(in srgb, #fff 78%, var(--bg)); --shadow: 0 1px 2px rgba(0,0,0,.04), 0 18px 44px -22px rgba(20,20,40,.28); }
+body[data-mode="dark"] { --base: #141413; --text: #ecebe6; --muted: #98948b; --line: #2d2c29; --accent: var(--a-d); --accent-text: #12121a; --card: color-mix(in srgb, #fff 6%, var(--bg)); --shadow: 0 18px 44px -22px rgba(0,0,0,.7); }
+/* Voice: type, corner radius, and how a choice is boxed. Variables only. */
+body { --display: var(--font); --hcolor: var(--text); --pill: var(--radius); --row-bw: 0 0 1px; --row-r: 0; --row-bg: transparent; --row-px: 2px; --row-gap: 0; --rows-top: 1px solid var(--line); }
+body[data-voice="sans"] { --font: system-ui, -apple-system, "Segoe UI", sans-serif; --radius: 8px; --h: 600; --scale: 1; }
+body[data-voice="serif"] { --font: "Iowan Old Style", "Palatino Linotype", Georgia, serif; --radius: 3px; --h: 500; --scale: 1.08; }
+body[data-voice="mono"] { --font: ui-monospace, "SF Mono", Menlo, monospace; --radius: 0; --h: 500; --scale: .9; }
+body[data-voice="studio"] { --font: "Avenir Next", Montserrat, "Segoe UI", system-ui, sans-serif; --display: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; --hcolor: var(--accent);
+  --radius: 12px; --pill: 999px; --h: 700; --scale: 1; --line: var(--text); --card: #fff; --row-bw: 2px; --row-r: 12px; --row-bg: #fff; --row-px: 16px; --row-gap: 10px; --rows-top: 0; }
+body[data-voice="studio"][data-mode="dark"] { --card: #1d1c1a; --row-bg: #1d1c1a; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: calc(17px * var(--scale))/1.55 var(--font); min-height: 100vh; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+button:focus-visible, input:focus-visible, .wheel:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.muted { color: var(--muted); }
+
+/* ---- Backdrop: fixed layers behind the page. Pure CSS from the accent and the text colour. ---- */
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body[data-backdrop="wash"]::before { background:
+  radial-gradient(55% 45% at 88% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
+  radial-gradient(45% 40% at 0% 100%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%); }
+body[data-backdrop="dots"]::before { background: radial-gradient(color-mix(in srgb, var(--text) 24%, transparent) 1px, transparent 1.6px) 0 0 / 24px 24px;
+  -webkit-mask-image: radial-gradient(75% 65% at 50% 25%, #000 10%, transparent 100%); mask-image: radial-gradient(75% 65% at 50% 25%, #000 10%, transparent 100%); }
+body[data-backdrop="grain"]::before { opacity: .55; background:
+  radial-gradient(60% 40% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 80%),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .38  0 0 0 0 .34  0 0 0 .45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+body[data-backdrop="dawn"]::before { background:
+  radial-gradient(130% 60% at 50% 118%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 72%),
+  linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 40%); }
+/* zigzag: a flat field of colour with paper-coloured teeth at the top and bottom, and a few stars. */
+body[data-backdrop="zigzag"]::before { top: var(--bar-h, 0); background: color-mix(in srgb, var(--accent) 26%, var(--base)); }
+body[data-backdrop="zigzag"]::after { background:
+  linear-gradient(135deg, var(--base) 25%, transparent 25%) 0 var(--bar-h, 0) / 22px 22px repeat-x,
+  linear-gradient(225deg, var(--base) 25%, transparent 25%) 0 var(--bar-h, 0) / 22px 22px repeat-x,
+  linear-gradient(315deg, var(--base) 25%, transparent 25%) 0 100% / 22px 22px repeat-x,
+  linear-gradient(45deg, var(--base) 25%, transparent 25%) 0 100% / 22px 22px repeat-x; }
+.deco { display: none; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body[data-backdrop="zigzag"] .deco { display: block; }
+.deco i { position: absolute; width: 54px; height: 54px; background: #fff; clip-path: polygon(50% 0, 60% 34%, 93% 18%, 68% 45%, 100% 55%, 64% 62%, 80% 95%, 50% 72%, 20% 95%, 36% 62%, 0 55%, 32% 45%, 7% 18%, 40% 34%); }
+.deco i:nth-child(1) { left: 5%; top: calc(var(--bar-h, 0px) + 12%); }
+.deco i:nth-child(2) { right: 7%; top: calc(var(--bar-h, 0px) + 30%); width: 30px; height: 30px; background: var(--accent); }
+.deco i:nth-child(3) { left: 14%; bottom: 12%; width: 70px; height: 70px; }
+body[data-mode="dark"] .deco i:nth-child(1), body[data-mode="dark"] .deco i:nth-child(3) { background: color-mix(in srgb, var(--accent) 60%, var(--base)); }
+
+/* the mock's own switcher, not part of the look */
+.bar { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 10px 24px; font: 12px/1.4 system-ui, sans-serif; color: #77746d; background: #eeece6; border-bottom: 1px solid #dcd9d1; z-index: 5; align-items: center; }
+.bar b { font-weight: 600; margin-right: 6px; color: #3a3935; }
+.bar button, .bar label { padding: 2px 7px; border-radius: 4px; color: #55524b; cursor: pointer; }
+.bar button[aria-pressed="true"] { background: #1d1c1a; color: #fff; }
+.bar i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.bar .end { margin-left: auto; }
+.bar .off { opacity: .4; }
+.bar input[type=file] { display: none; }
+
+main { max-width: 620px; margin: 0 auto; padding: 72px 24px 120px; }
+h1 { font: var(--h) calc(2rem * var(--scale))/1.15 var(--display); color: var(--hcolor); letter-spacing: -.02em; margin: 0 0 10px; }
+body[data-voice="studio"] h1 { font-weight: 700; font-size: 2.4rem; letter-spacing: -.01em; }
+.lead { color: var(--muted); margin: 0 0 48px; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.eyebrow.on { color: var(--accent); }
+.go { margin-top: 12px; padding: 12px 24px; border-radius: var(--pill); background: var(--accent); color: var(--accent-text); font-weight: 600; transition: opacity .15s; }
+.go:hover { opacity: .88; }
+.go[disabled] { background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--muted); cursor: default; opacity: 1; }
+.outline { padding: 10px 22px; border-radius: var(--pill); border: 2px solid var(--accent); color: var(--accent); font-weight: 600; }
+.range { width: 100%; margin: 18px 0 4px; accent-color: var(--accent); }
+.big { font-size: calc(3.2rem * var(--scale)); font-weight: var(--h); letter-spacing: -.03em; line-height: 1; }
+
+/* ================= LAYOUTS ================= */
+/* beside: the form on the left, results on the right, live */
+[data-layout="beside"] main { max-width: 1080px; }
+.beside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.aside { position: sticky; top: 96px; background: var(--card); border-radius: 18px; padding: 26px; box-shadow: var(--shadow); min-height: 340px; }
+body[data-voice="studio"] .aside { border: 2px solid var(--line); box-shadow: none; }
+.sk i { display: block; height: 10px; border-radius: 5px; background: var(--line); margin: 8px 0; width: 80%; opacity: .6; }
+.sk i + i { width: 50%; }
+.aside .because { font-size: 1.05rem; line-height: 1.8; margin: 8px 0 18px; }
+.aside .hit { grid-template-columns: 76px 1fr; gap: 14px; padding: 14px 0; }
+.aside .hit h3 { font-size: 1rem; }
+/* cover: an image panel beside the form, inside one card */
+[data-layout^="cover"] main { max-width: 1060px; }
+.frame { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+body[data-voice="studio"] .frame { border: 2px solid var(--line); box-shadow: none; }
+.frame.right .cover { order: 2; }
+.pane { padding: 52px 48px; align-self: center; }
+.pane h1 { font-size: calc(1.9rem * var(--scale)); }
+.pane .lead { margin-bottom: 36px; }
+.cover { position: relative; margin: 12px; border-radius: 14px; overflow: hidden; min-height: 540px; display: flex; flex-direction: column; justify-content: flex-end; padding: 30px; color: #fff; isolation: isolate; }
+.cover .cap { position: relative; font: var(--h) calc(1.55rem * var(--scale))/1.25 var(--display); letter-spacing: -.01em; max-width: 14em; z-index: 2; }
+.cover i { position: absolute; display: none; }
+.cover[data-art="dunes"] { background:
+  radial-gradient(135% 52% at 18% 108%, color-mix(in srgb, #000 58%, var(--accent)) 0 62%, transparent 63%),
+  radial-gradient(120% 46% at 96% 114%, color-mix(in srgb, #000 40%, var(--accent)) 0 60%, transparent 61%),
+  radial-gradient(70% 40% at 30% 12%, color-mix(in srgb, #fff 30%, var(--accent)), transparent 70%),
+  linear-gradient(180deg, color-mix(in srgb, #000 30%, var(--accent)), var(--accent) 75%); }
+.cover[data-art="orbit"] { color: var(--text); background: color-mix(in srgb, var(--accent) 9%, #fff); }
+.cover[data-art="orbit"] i { display: block; }
+.cover[data-art="orbit"] i:nth-child(1) { width: 78%; aspect-ratio: 1; left: 11%; top: 8%; border: 2px solid #1d1c1a; border-radius: 50%; background: #fff; }
+.cover[data-art="orbit"] i:nth-child(2) { width: 15%; aspect-ratio: 1; left: 24%; top: 30%; border-radius: 50%; background: var(--accent); }
+.cover[data-art="orbit"] i:nth-child(3) { width: 17%; aspect-ratio: 1; right: 22%; top: 20%; border: 2px solid #1d1c1a; transform: rotate(18deg); background: color-mix(in srgb, var(--accent) 30%, #fff); }
+.cover[data-art="orbit"] i:nth-child(4) { width: 14%; aspect-ratio: 1; left: 44%; top: 46%; background: #1d1c1a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.cover[data-art="tint"] { color: var(--text); background: color-mix(in srgb, var(--accent) 14%, #fff); }
+.cover[data-art="tint"] i { display: block; }
+.cover[data-art="tint"] i:nth-child(1) { width: 82%; aspect-ratio: 1.15; right: -14%; top: 10%; background: var(--accent); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.cover[data-art="tint"] i:nth-child(2) { width: 30%; aspect-ratio: 1; right: 14%; top: 24%; background: #fff; }
+.cover[data-art="tint"] i:nth-child(3) { width: 14%; aspect-ratio: 1; right: 40%; top: 46%; background: color-mix(in srgb, var(--accent) 35%, #000); }
+.cover[data-art="photo"] { background: var(--photo, repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 12%, #fff) 0 14px, color-mix(in srgb, var(--accent) 22%, #fff) 14px 28px)) center / cover; color: var(--text); }
+.cover[data-art="photo"].has { color: #fff; }
+.cover[data-art="photo"].has::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.55)); z-index: 1; }
+/* shell: full width. A header, a step bar, and each part of the form as a sheet. */
+[data-layout="shell"] main { max-width: none; padding: 0 0 100px; }
+.shell-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px max(24px, calc((100% - 880px) / 2)); background: var(--card); border-bottom: 1px solid var(--line); }
+.shell-head b { font: var(--h) 1.1rem var(--display); }
+.shell-head .go { margin: 0; }
+.shell-nav { width: fit-content; max-width: calc(100% - 32px); overflow-x: auto; margin: 28px auto; display: flex; gap: 2px; background: var(--card); padding: 6px; border-radius: 16px; box-shadow: var(--shadow); }
+.shell-nav button { display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 11px; color: var(--muted); white-space: nowrap; font-size: .92rem; }
+.shell-nav .tick { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: .72rem; border: 1px solid var(--line); }
+.shell-nav .done { color: var(--text); }
+.shell-nav .done .tick { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.shell-nav .on { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font-weight: 600; }
+.shell-body { max-width: 880px; margin: 0 auto; padding: 0 24px; display: grid; gap: 20px; }
+[data-layout="shell"] .q, .sheet { margin: 0; }
+[data-layout="shell"] .q, [data-layout="shell"] .sheet { background: var(--card); border-radius: 16px; padding: 26px 28px; box-shadow: var(--shadow); }
+body[data-voice="studio"][data-layout="shell"] .q, body[data-voice="studio"][data-layout="shell"] .sheet { border: 2px solid var(--line); box-shadow: none; }
+[data-layout="shell"] .step-top, [data-layout="shell"] .bit { display: none; }
+.shell-foot { max-width: 880px; margin: 24px auto 0; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; }
+.shell-foot .go { margin: 0; }
+@media (max-width: 760px) {
+  .beside, .frame { grid-template-columns: 1fr; gap: 28px; }
+  .aside { position: static; } .cover { min-height: 180px; } .pane { padding: 28px 22px 36px; }
+  .frame.right .cover { order: 0; }
+}
+
+/* ================= STRUCTURES ================= */
+/* index */
+.q { margin: 0 0 48px; }
+.q h2 { font-size: 1.25rem; margin: 6px 0 14px; font-weight: var(--h); }
+.rows { border-top: var(--rows-top); display: grid; gap: var(--row-gap); }
+.row { display: flex; justify-content: space-between; align-items: baseline; width: 100%; padding: 12px var(--row-px); border: solid var(--line); border-width: var(--row-bw); border-radius: var(--row-r); background: var(--row-bg); font-size: 1.2rem; transition: color .15s, border-color .15s; }
+.row:hover { color: var(--accent); }
+.row .mark { opacity: 0; color: var(--accent); }
+.row[aria-checked="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.row[aria-checked="true"] .mark { opacity: 1; }
+.num { display: flex; align-items: baseline; gap: 16px; }
+.num kbd { font: inherit; font-size: .8rem; color: var(--muted); min-width: 1.2em; }
+/* sentence */
+.sentence { font-size: calc(clamp(1.45rem, 2.6vw, 1.9rem) * var(--scale)); line-height: 2; letter-spacing: -.01em; margin: 0 0 32px; }
+.blank { position: relative; display: inline-block; }
+.blank > button { color: var(--accent); line-height: 1.25; padding: 0 6px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 11%, transparent); box-shadow: inset 0 -2px 0 var(--accent); }
+.blank > button.empty { color: var(--muted); background: color-mix(in srgb, var(--text) 6%, transparent); box-shadow: inset 0 -2px 0 var(--line); }
+.pop { position: absolute; left: 0; top: calc(100% + 4px); z-index: 4; min-width: 200px; padding: 6px; background: var(--base); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(0,0,0,.12); font-size: 1rem; line-height: 1.4; letter-spacing: 0; }
+.pop button { display: block; width: 100%; padding: 8px 10px; border-radius: var(--radius); }
+.pop button:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.pop button[aria-checked="true"] { color: var(--accent); }
+.pop .slide { padding: 10px 10px 6px; }
+/* stepper */
+.step-top { display: flex; justify-content: space-between; margin-bottom: 56px; font-size: .85rem; color: var(--muted); }
+.step-top button:hover { color: var(--text); }
+.bit { height: 2px; background: color-mix(in srgb, var(--text) 14%, transparent); margin-bottom: 18px; }
+.bit i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.trail { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 14px; font-size: .95rem; color: var(--muted); min-height: 1.5em; }
+.trail button:hover { color: var(--accent); }
+.ask { font-size: calc(1.5rem * var(--scale)); line-height: 1.25; font-weight: 400; color: var(--muted); margin: 0 0 24px; }
+.words { display: grid; gap: 2px; }
+.word { font-size: calc(clamp(2.2rem, 4.4vw, 3rem) * var(--scale)); line-height: 1.15; font-weight: var(--h); letter-spacing: -.03em; opacity: .3; transition: opacity .15s, color .15s, transform .15s; }
+.word:hover { opacity: 1; transform: translateX(6px); }
+.word[aria-checked="true"] { opacity: 1; color: var(--accent); }
+.hint { margin-top: 32px; font-size: .8rem; color: var(--muted); }
+.skip { margin-top: 20px; color: var(--muted); }
+/* dial */
+.dial { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 28px 10px; margin: 0 0 24px; }
+.wbox { position: relative; }
+.wbox .eyebrow { letter-spacing: .05em; white-space: nowrap; height: 20px; line-height: 20px; margin-bottom: 4px; }
+.wheel { height: 192px; overflow-y: auto; scroll-snap-type: y mandatory; scroll-padding-block: 72px; padding-block: 72px; scrollbar-width: none; text-align: center;
+  -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); }
+.wheel::-webkit-scrollbar { display: none; }
+.wbox::after { content: ""; position: absolute; left: 0; right: 0; top: 96px; height: 48px; border-block: 1px solid var(--accent); border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 7%, transparent); pointer-events: none; }
+.item { height: 48px; display: flex; align-items: center; justify-content: center; scroll-snap-align: start; cursor: pointer; font-size: 1rem; color: var(--muted); }
+.item.sel { color: var(--accent); font-weight: 600; font-size: 1.2rem; }
+/* strip: the calendar idea. A row of cells, one chosen. */
+.strip { display: flex; align-items: stretch; background: var(--card); border-radius: calc(var(--radius) + 4px); box-shadow: var(--shadow); padding: 6px; }
+body[data-voice="studio"] .strip { border: 2px solid var(--line); box-shadow: none; }
+[data-layout="shell"] .strip { box-shadow: none; padding: 0; background: none; border-radius: 0; }
+.cell { flex: 1 1 0; min-width: 0; padding: 14px 8px; text-align: center; border-radius: var(--radius); position: relative; line-height: 1.25; }
+.cell + .cell::before { content: ""; position: absolute; left: 0; top: 24%; bottom: 24%; width: 1px; background: var(--line); }
+.cell:hover { color: var(--accent); }
+.cell small { display: block; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin-bottom: 2px; }
+.cell[aria-checked="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.cell[aria-checked="true"]::before, .cell[aria-checked="true"] + .cell::before { display: none; }
+.arrow { align-self: center; padding: 8px 12px; color: var(--muted); font-size: 1.2rem; }
+.arrow:hover { color: var(--accent); }
+
+/* ================= RESULTS ================= */
+.because { font-size: calc(1.3rem * var(--scale)); line-height: 1.8; margin: 0 0 36px; }
+.because button { color: var(--accent); padding: 0 4px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 11%, transparent); }
+.hit { display: grid; grid-template-columns: 112px 1fr; gap: 20px; padding: 20px 0; border-top: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
+.hit:last-of-type { border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
+.thumb { aspect-ratio: 16 / 10; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 14%, var(--base)); }
+.hit h3 { margin: 0 0 2px; font-size: 1.1rem; font-weight: var(--h); line-height: 1.3; }
+.hit p { margin: 0; font-size: .92rem; color: var(--muted); }
+.back { margin-top: 28px; color: var(--muted); }
+.back:hover { color: var(--text); }
+</style>
+</head>
+<body data-mode="light" data-accent="indigo" data-voice="sans" data-backdrop="wash">
+<div class="bar" id="bar"></div>
+<div class="deco" aria-hidden="true"><i></i><i></i><i></i></div>
+<main id="app"></main>
+<script>
+const QUESTIONS = [
+  { id: 'energy', short: 'Energy', label: 'How is your energy?', required: true, options: [['Drained', 'drained'], ['Okay', 'okay'], ['Fired up', 'fired up']] },
+  { id: 'goal', short: 'Goal', label: 'What do you want out of it?', required: true, options: [['Relax', 'to relax'], ['Strength', 'strength'], ['Cardio', 'cardio'], ['Flexibility', 'flexibility']] },
+  { id: 'equipment', short: 'Equipment', label: 'Equipment', options: [['None', 'no equipment'], ['Dumbbells', 'dumbbells']] },
+  { id: 'minutes', short: 'Minutes', label: 'Minutes available', slider: { min: 5, max: 60, step: 5 } },
+];
+const HITS = [
+  ['Full-body strength, no equipment', 'Move With Ana · 20 min'], ['20-minute bodyweight circuit', 'Daily Strong · 20 min'],
+  ['Slow strength for tired days', 'Quiet Gym · 18 min'], ['Low-impact strength basics', 'Form First · 22 min'], ['Short strength flow', 'Studio Nine · 20 min'],
+];
+const TAGLINE = 'Workouts that fit the day you are having.';
+const ui = { structure: 'sentence', layout: 'cover-left', view: 'form', step: 0, open: null, cover: 'dunes', photo: null };
+const answers = { equipment: 'None', minutes: 20 };
+const $ = (s) => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) k.startsWith('on') ? n.addEventListener(k.slice(2), v) : n.setAttribute(k, v);
+  n.append(...kids.flat(Infinity).filter((x) => x != null && x !== false));
+  return n;
+};
+const ready = () => QUESTIONS.filter((q) => q.required).every((q) => answers[q.id]);
+const text = (q) => (q.slider ? `${answers[q.id]} min` : answers[q.id]);
+const say = (q) => (q.slider ? `${answers[q.id]} minutes` : q.options.find((o) => o[0] === answers[q.id])[1]);
+const goButton = () => (ui.layout === 'beside' ? null : el('button', { class: 'go', disabled: ready() ? null : '', onclick: showResults }, 'Show workouts'));
+/** Anything that changes an answer without redrawing the form calls this. */
+const changed = () => { const g = $('.go'); if (g && !g.closest('.shell-foot')) g.disabled = !ready(); renderAside(); };
+
+/* ----- switcher (the mock only) ----- */
+const ACCENT_DOT = { indigo: '#3a3fd6', vermilion: '#d9441f', forest: '#167a50', ochre: '#b06a0c' };
+function bar() {
+  const attr = (k) => ({ get: () => document.body.dataset[k], put: (v) => { document.body.dataset[k] = v; } });
+  const state = (k, reset) => ({ get: () => ui[k], put: (v) => { ui[k] = v; if (reset) Object.assign(ui, { view: 'form', step: 0, open: null }); } });
+  const group = (name, values, set, cls = '') => el('span', { class: cls }, el('b', {}, name), values.map((v) =>
+    el('button', { 'aria-pressed': String(set.get() === v), onclick: () => { set.put(v); draw(); } }, ACCENT_DOT[v] ? el('i', { style: `background:${ACCENT_DOT[v]}` }) : null, v)));
+  const coverOn = ui.layout.startsWith('cover');
+  const b = $('#bar');
+  b.replaceChildren(
+    group('Structure', ['index', 'sentence', 'stepper', 'dial', 'strip'], state('structure', true)),
+    group('Layout', ['stack', 'beside', 'cover-left', 'cover-right', 'shell'], state('layout', true)),
+    group('Voice', ['sans', 'serif', 'mono', 'studio'], attr('voice')),
+    group('Accent', ['indigo', 'vermilion', 'forest', 'ochre'], attr('accent')),
+    group('Backdrop', ['plain', 'wash', 'dots', 'grain', 'dawn', 'zigzag'], attr('backdrop')),
+    el('span', { class: coverOn ? '' : 'off' }, group('Cover', ['dunes', 'orbit', 'tint', 'photo'], state('cover')),
+      el('label', {}, 'your photo…', el('input', { type: 'file', accept: 'image/*', onchange: (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        if (ui.photo) URL.revokeObjectURL(ui.photo);
+        ui.photo = URL.createObjectURL(f); ui.cover = 'photo'; draw();
+      } }))),
+    el('span', { class: 'end' }, el('button', { onclick: () => { document.body.dataset.mode = document.body.dataset.mode === 'dark' ? 'light' : 'dark'; draw(); } }, '◐ light / dark')));
+  document.body.style.setProperty('--bar-h', b.offsetHeight + 'px');
+}
+
+/* ----- shared pieces ----- */
+function choices(q, kind, onPick) {
+  const box = el('div', { class: kind === 'word' ? 'words' : 'rows', role: 'radiogroup', 'aria-label': q.label });
+  q.options.forEach(([label], i) => box.append(el('button', { class: kind, role: 'radio', 'aria-checked': String(answers[q.id] === label), onclick: () => { answers[q.id] = label; onPick(); } },
+    kind === 'word' ? label : [el('span', { class: 'num' }, el('kbd', {}, String(i + 1)), el('span', {}, label)), el('span', { class: 'mark' }, '✓')])));
+  return box;
+}
+function sliderBlock(q) {
+  const s = q.slider;
+  const out = el('div', { class: 'big' }, text(q));
+  return el('div', {}, out, el('input', { class: 'range', type: 'range', min: s.min, max: s.max, step: s.step, value: answers[q.id], 'aria-label': q.label,
+    oninput: (e) => { answers[q.id] = +e.target.value; out.textContent = text(q); changed(); } }));
+}
+const section = (q, i, inner) => el('section', { class: 'q' }, el('div', { class: 'eyebrow on' }, `${i + 1} of ${QUESTIONS.length}${q.required ? '' : ' · optional'}`), el('h2', {}, q.label), inner);
+
+/* ----- structures: each returns { head, body, foot } ----- */
+function indexForm() {
+  return { cards: true, head: [el('h1', {}, 'Workout picker'), el('p', { class: 'lead' }, 'Tell us how you feel and get workouts that fit.')],
+    body: QUESTIONS.map((q, i) => section(q, i, q.slider ? sliderBlock(q) : choices(q, 'row', draw))), foot: goButton() };
+}
+function blank(q) {
+  const open = ui.open === q.id;
+  const trigger = el('button', { class: answers[q.id] == null ? 'empty' : '', 'aria-expanded': String(open), onclick: (e) => { e.stopPropagation(); ui.open = open ? null : q.id; draw(); } }, answers[q.id] == null ? '…' : say(q));
+  let pop = null;
+  if (open) {
+    pop = el('div', { class: 'pop', onclick: (e) => e.stopPropagation() }, q.slider
+      ? el('div', { class: 'slide' }, el('div', { class: 'big', style: 'font-size:1.6rem' }, text(q)),
+          el('input', { class: 'range', type: 'range', min: q.slider.min, max: q.slider.max, step: q.slider.step, value: answers[q.id],
+            oninput: (e) => { answers[q.id] = +e.target.value; e.target.previousSibling.textContent = text(q); trigger.textContent = say(q); changed(); } }))
+      : q.options.map(([label, phrase]) => el('button', { role: 'radio', 'aria-checked': String(answers[q.id] === label), onclick: () => { answers[q.id] = label; ui.open = null; draw(); } }, phrase)));
+  }
+  return el('span', { class: 'blank' }, trigger, pop);
+}
+function sentenceForm() {
+  const [energy, goal, equipment, minutes] = QUESTIONS;
+  return { head: [el('h1', {}, 'Workout picker'), el('p', { class: 'lead' }, 'Fill in the blanks.')],
+    body: el('p', { class: 'sentence' }, 'I’m feeling ', blank(energy), ' and I want ', blank(goal), ' with ', blank(equipment), ' for ', blank(minutes), '.'), foot: goButton() };
+}
+function stepperForm() {
+  const q = QUESTIONS[ui.step];
+  const last = ui.step === QUESTIONS.length - 1;
+  const next = () => { if (last) showResults(); else { ui.step++; draw(); } };
+  const trail = QUESTIONS.slice(0, ui.step).filter((p) => answers[p.id] != null).map((p) => el('button', { onclick: () => { ui.step = QUESTIONS.indexOf(p); draw(); } }, text(p)));
+  return { head: [], foot: null, next, last, body: [
+    el('div', { class: 'step-top' }, el('span', {}, `${ui.step + 1} / ${QUESTIONS.length}`), ui.step ? el('button', { onclick: () => { ui.step--; draw(); } }, '← back') : el('span')),
+    el('div', { class: 'bit' }, el('i', { style: `width:${(ui.step / QUESTIONS.length) * 100}%` })),
+    el('div', { class: 'trail' }, trail),
+    el('h2', { class: 'ask' }, q.label),
+    q.slider ? [sliderBlock(q), ui.layout === 'shell' ? null : el('button', { class: 'go', onclick: next }, last ? 'Show workouts' : 'Continue')]
+             : [choices(q, 'word', () => setTimeout(next, 220)), el('div', { class: 'hint' }, `Press 1–${q.options.length}`), q.required ? null : el('button', { class: 'skip', onclick: next }, 'Skip')],
+  ] };
+}
+const ITEM_H = 48;
+function wheel(q) {
+  const values = q.slider
+    ? Array.from({ length: (q.slider.max - q.slider.min) / q.slider.step + 1 }, (_, i) => { const v = q.slider.min + i * q.slider.step; return [v, String(v)]; })
+    : q.options.map(([label]) => [label, label]);
+  if (q.required) values.unshift([null, '–']);
+  const index = Math.max(0, values.findIndex(([v]) => v === (answers[q.id] ?? null)));
+  const items = values.map(([, label], i) => el('div', { class: 'item' + (i === index ? ' sel' : ''), role: 'option', onclick: () => w.scrollTo({ top: i * ITEM_H, behavior: 'smooth' }) }, label));
+  const w = el('div', { class: 'wheel', tabindex: '0', role: 'listbox', 'aria-label': q.label, 'data-index': String(index) }, items);
+  let t;
+  w.addEventListener('scroll', () => {
+    const i = Math.max(0, Math.min(values.length - 1, Math.round(w.scrollTop / ITEM_H)));
+    items.forEach((n, k) => n.classList.toggle('sel', k === i));
+    clearTimeout(t);
+    t = setTimeout(() => { const v = values[i][0]; if (v == null) delete answers[q.id]; else answers[q.id] = v; changed(); }, 90);
+  });
+  return el('div', { class: 'wbox' }, el('div', { class: 'eyebrow' }, q.short), w);
+}
+function dialForm() {
+  return { head: [el('h1', {}, 'Workout picker'), el('p', { class: 'lead' }, 'Turn the dials.')], body: el('div', { class: 'dial' }, QUESTIONS.map(wheel)), foot: goButton() };
+}
+function strip(q) {
+  if (!q.slider) return el('div', { class: 'strip', role: 'radiogroup', 'aria-label': q.label }, q.options.map(([label]) =>
+    el('button', { class: 'cell', role: 'radio', 'aria-checked': String(answers[q.id] === label), onclick: () => { answers[q.id] = label; draw(); } }, label)));
+  const { min, max, step } = q.slider, n = (max - min) / step + 1, cur = (answers[q.id] - min) / step;
+  const start = Math.max(0, Math.min(n - 5, cur - 2));
+  const move = (d) => () => { answers[q.id] = Math.max(min, Math.min(max, answers[q.id] + d * step)); draw(); };
+  return el('div', { class: 'strip' }, el('button', { class: 'arrow', 'aria-label': 'Less', onclick: move(-1) }, '‹'),
+    Array.from({ length: 5 }, (_, k) => min + (start + k) * step).map((v) =>
+      el('button', { class: 'cell', role: 'radio', 'aria-checked': String(v === answers[q.id]), onclick: () => { answers[q.id] = v; draw(); } }, el('small', {}, 'min'), String(v))),
+    el('button', { class: 'arrow', 'aria-label': 'More', onclick: move(1) }, '›'));
+}
+function stripForm() {
+  return { cards: true, head: [el('h1', {}, 'Workout picker'), el('p', { class: 'lead' }, 'Pick one in each row.')], body: QUESTIONS.map((q, i) => section(q, i, strip(q))), foot: goButton() };
+}
+const STRUCTURES = { index: indexForm, sentence: sentenceForm, stepper: stepperForm, dial: dialForm, strip: stripForm };
+
+/* ----- results ----- */
+const edit = (i) => () => { ui.view = 'form'; ui.step = i; draw(); };
+const because = () => el('p', { class: 'because' }, 'For when you’re ', QUESTIONS.map((q, i) => [['', ' and want ', ', with ', ', in '][i], el('button', { onclick: edit(i) }, say(q))]), '.');
+const hits = (n = HITS.length) => HITS.slice(0, n).map(([t, s]) => el('div', { class: 'hit' }, el('div', { class: 'thumb' }), el('div', {}, el('h3', {}, t), el('p', {}, s))));
+function results() {
+  return [el('div', { class: 'eyebrow on', style: 'margin-bottom:12px' }, 'Your workouts'), because(), hits(),
+    el('button', { class: 'back', onclick: () => { ui.view = 'form'; ui.step = 0; draw(); } }, '← start over')];
+}
+function asideBody() {
+  if (!ready()) return [el('div', { class: 'eyebrow' }, 'Your workouts'), el('p', { class: 'muted', style: 'margin:10px 0 22px' }, 'Answer the first two questions and matching workouts show up here.'),
+    [1, 2, 3].map(() => el('div', { class: 'hit sk' }, el('div', { class: 'thumb' }), el('div', {}, el('i'), el('i'))))];
+  return [el('div', { class: 'eyebrow on' }, 'Your workouts'), because(), hits(4)];
+}
+function renderAside() { const a = $('#aside'); if (a) a.replaceChildren(...asideBody().flat(Infinity)); }
+function showResults() { if (!ready()) return; ui.view = 'results'; ui.open = null; draw(); window.scrollTo(0, 0); }
+
+/* ----- cover and shell ----- */
+function cover() {
+  const photo = ui.cover === 'photo' && ui.photo;
+  return el('div', { class: 'cover' + (photo ? ' has' : ''), 'data-art': ui.cover, style: photo ? `--photo:url("${ui.photo}")` : null },
+    el('i'), el('i'), el('i'), el('i'),
+    ui.cover === 'photo' && !ui.photo ? el('div', { class: 'cap', style: 'opacity:.55' }, 'Your photo goes here') : el('div', { class: 'cap' }, TAGLINE));
+}
+function shell(parts) {
+  const onResults = ui.view === 'results';
+  const stepper = ui.structure === 'stepper';
+  const cur = stepper ? ui.step : QUESTIONS.findIndex((q) => answers[q.id] == null);
+  const summary = QUESTIONS.filter((q) => answers[q.id] != null).map(text).join(' · ') || 'Nothing chosen yet';
+  const head = el('div', { class: 'shell-head' }, el('div', {}, el('b', {}, 'Workout picker'), el('div', { class: 'muted', style: 'font-size:.85rem' }, summary)),
+    el('button', { class: 'go', disabled: ready() ? null : '', onclick: showResults }, 'Show workouts'));
+  const nav = el('nav', { class: 'shell-nav', 'aria-label': 'Steps' }, QUESTIONS.map((q, i) =>
+    el('button', { class: [answers[q.id] != null ? 'done' : '', !onResults && i === cur ? 'on' : ''].join(' '), onclick: edit(i) }, el('span', { class: 'tick' }, answers[q.id] != null ? '✓' : String(i + 1)), q.short)),
+    el('button', { class: onResults ? 'on' : '', onclick: showResults }, el('span', { class: 'tick' }, '★'), 'Workouts'));
+  const body = onResults ? el('div', { class: 'sheet' }, results()) : parts.cards ? parts.body : el('div', { class: 'sheet' }, parts.body);
+  const next = stepper ? (parts.last ? showResults : parts.next) : showResults;
+  const canNext = stepper && !parts.last ? true : ready();
+  const foot = el('div', { class: 'shell-foot' }, stepper && ui.step > 0 && !onResults ? el('button', { class: 'outline', onclick: () => { ui.step--; draw(); } }, 'Back') : el('span'),
+    onResults ? null : el('button', { class: 'go', disabled: canNext ? null : '', onclick: next }, 'Continue'));
+  return [head, nav, el('div', { class: 'shell-body' }, body), foot];
+}
+
+function draw() {
+  bar();
+  document.body.dataset.layout = ui.layout;
+  const parts = STRUCTURES[ui.structure]();
+  const form = () => [parts.head, parts.body, parts.foot];
+  let out;
+  if (ui.layout === 'shell') out = shell(parts);
+  else if (ui.layout === 'beside') out = el('div', { class: 'beside' }, el('div', {}, form()), el('aside', { class: 'aside', id: 'aside', 'aria-live': 'polite' }, asideBody()));
+  else if (ui.layout.startsWith('cover')) out = el('div', { class: 'frame ' + ui.layout.slice(6) }, cover(), el('div', { class: 'pane' }, ui.view === 'results' ? results() : form()));
+  else out = ui.view === 'results' ? results() : form();
+  $('#app').replaceChildren(...[out].flat(Infinity).filter(Boolean));
+  document.querySelectorAll('.wheel').forEach((w) => { w.scrollTop = +w.dataset.index * ITEM_H; });
+}
+document.addEventListener('click', () => { if (ui.open) { ui.open = null; draw(); } });
+document.addEventListener('keydown', (e) => {
+  if (ui.structure !== 'stepper' || ui.view !== 'form') return;
+  const target = $('.words')?.children[+e.key - 1];
+  if (target) target.click();
+});
+// Optional deep link, e.g. #layout=shell&structure=strip&voice=studio&backdrop=zigzag&view=results
+for (const [k, v] of new URLSearchParams(location.hash.slice(1))) {
+  if (k in ui) ui[k] = k === 'step' ? +v : v; else document.body.dataset[k] = v;
+}
+if (ui.view === 'results' || new URLSearchParams(location.hash.slice(1)).has('ready')) Object.assign(answers, { energy: 'Okay', goal: 'Strength' });
+draw();
+</script>
+</body>
+</html>
