@@ -95,6 +95,7 @@ body[data-backdrop="waves"] .deco i:nth-child(4) { right: 0; top: 74%; width: 28
 .bar i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
 .bar .end { margin-left: auto; }
 .bar .off { opacity: .4; }
+body[data-embed] .bar { display: none; }
 
 main { max-width: 620px; margin: 0 auto; padding: 72px 24px 120px; }
 h1 { font: var(--h) calc(2rem * var(--scale))/1.25 var(--display); color: var(--hcolor); letter-spacing: var(--track); margin: 0 0 10px; }
@@ -133,7 +134,6 @@ body[data-voice="studio"] .frame { border: 2px solid var(--line); box-shadow: no
 .cover[data-art="orbit"] i:nth-child(4) { width: 14%; aspect-ratio: 1; left: 44%; top: 46%; background: #1d1c1a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .cover[data-art="rings"] { background: repeating-radial-gradient(circle at 78% 26%, transparent 0 20px, color-mix(in srgb, var(--ink) 45%, transparent) 20px 22px), color-mix(in srgb, var(--accent) calc(var(--b) * 9%), #fff); }
 .cover[data-art="stripes"] { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) calc(var(--b) * 12%), #fff) 0 14px, color-mix(in srgb, var(--accent) calc(var(--b) * 22%), #fff) 14px 28px); justify-content: center; align-items: center; }
-.cover[data-art="stripes"] .cap { font: 600 1rem var(--font); color: var(--ink); background: #fff; padding: 6px 14px; border-radius: 999px; }
 .cover[data-art="quote"] { background: color-mix(in srgb, var(--accent) calc(var(--b) * 5%), var(--card)); justify-content: center; align-items: center; text-align: center; }
 .quote { max-width: 19em; display: grid; gap: 14px; justify-items: center; }
 .qm { width: 100%; display: flex; align-items: center; gap: 16px; color: var(--ink); font: 700 2.6rem/1 Georgia, serif; height: 36px; }
@@ -159,6 +159,8 @@ body[data-mode="dark"] .duo-res { background: #1d1c1a; color: #efede7; --text: #
   .beside, .frame, .duo { grid-template-columns: 1fr; gap: 28px; }
   .aside { position: static; } .cover { min-height: 200px; } .pane, .duo-form, .duo-res { padding: 28px 22px 36px; }
   .frame.right .cover { order: 0; }
+  .cover .doodle { left: auto; right: 4%; top: 6%; width: 44%; height: 88%; }
+  .cover[data-art="running"] .cap, .cover[data-art="meditating"] .cap, .cover[data-art="jumping"] .cap { max-width: 50%; font-size: 1.15rem; }
 }
 
 /* ================= STRUCTURES: index, sentence, stepper, strip ================= */
@@ -421,7 +423,7 @@ function cover() {
   if (art === 'quote') return el('div', { class: 'cover', 'data-art': 'quote' }, el('div', { class: 'quote' }, el('div', { class: 'qm' }, '“'), el('p', {}, QUOTE.text), el('div', { class: 'qm' }, '”'), el('b', {}, QUOTE.by), el('span', {}, QUOTE.role)));
   return el('div', { class: 'cover', 'data-art': art }, el('i'), el('i'), el('i'), el('i'),
     DOODLES.includes(art) ? el('img', { class: 'doodle', src: `assets/doodles/${art}.svg`, alt: '' }) : null,
-    el('div', { class: 'cap' }, art === 'stripes' ? 'Your image here' : TAGLINE));
+    art === 'stripes' ? null : el('div', { class: 'cap' }, TAGLINE));
 }
 
 function draw() {
@@ -443,13 +445,19 @@ document.addEventListener('keydown', (e) => {
   const target = $('.words')?.children[+e.key - 1];
   if (target) target.click();
 });
-// Optional deep link, e.g. #layout=duotone&cover=jumping&voice=marker&accent=plum&backdrop=waves&results=grid&ready=1
-const params = new URLSearchParams(location.hash.slice(1));
-for (const [k, v] of params) {
-  if (k in ui) ui[k] = k === 'step' ? +v : k === 'barHidden' ? v === '1' : v; else if (k !== 'ready') document.body.dataset[k] = v;
+// Deep link, e.g. #layout=duotone&cover=jumping&voice=marker&accent=blush&backdrop=waves&results=grid&ready=1&embed=1
+// It is read at load and again whenever the hash changes, so a host page (the admin mock) can drive this one. `embed` hides the control bar.
+function applyHash() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  for (const [k, v] of params) {
+    if (k in ui) ui[k] = k === 'step' ? +v : k === 'barHidden' ? v === '1' : v; else if (k !== 'ready') document.body.dataset[k] = v;
+  }
+  if (!params.has('embed')) delete document.body.dataset.embed;
+  if (ui.view === 'results' || params.has('ready')) Object.assign(answers, { energy: 'Okay', goal: 'Strength' });
+  draw();
 }
-if (ui.view === 'results' || params.has('ready')) Object.assign(answers, { energy: 'Okay', goal: 'Strength' });
-draw();
+window.addEventListener('hashchange', applyHash);
+applyHash();
 </script>
 </body>
 </html>
