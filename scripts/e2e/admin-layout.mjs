@@ -39,6 +39,25 @@ try {
   check('the library has its own scroll', await ev('document.getElementById("library").scrollTop > 0 && document.getElementById("editor").scrollTop > 300'), true);
   await ev('document.getElementById("library").style.maxHeight = ""');
 
+  console.log('folding the side panels (wide screen)');
+  const editorWidth = async () => (await rect('#editor')).width;
+  const where = (sel) => ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top)]; })()`);
+  check('each Hide button sits inside the panel it hides', await ev(`[document.querySelector('#library [data-fold=library]') !== null, document.querySelector('.preview-pane [data-fold=preview]') !== null]`), [true, true]);
+  const contentWidth = () => ev(`Math.round(document.querySelector('#editor .step-panel').getBoundingClientRect().width)`);
+  const w0 = await editorWidth(); const c0 = await contentWidth();
+  await ev(`document.querySelector('[data-fold=library]').click()`); await sleep(150);
+  const rail = await rect('[data-unfold=library]');
+  check('hiding the library leaves a Library tab at the same edge, and the editor gains room', [(await rect('#library')).visible, rail.visible, rail.left < 40, (await editorWidth()) > w0 + 100], [false, true, true, true]);
+  const c1 = await contentWidth();
+  check('the form itself grows into the room the library left', c1 > c0 + 100, true);
+  await ev(`document.querySelector('[data-fold=preview]').click()`); await sleep(150);
+  const rail2 = await rect('[data-unfold=preview]');
+  check('hiding the preview leaves a Preview tab at the right edge', [(await rect('.preview-pane')).visible, rail2.visible, rail2.right > 1400], [false, true, true]);
+  check('with both folded, the form fills the editor (within its padding), not a narrow column', [(await contentWidth()) > c1 + 100, (await contentWidth()) >= (await editorWidth()) - 40], [true, true]);
+  await ev('location.reload()'); await waitFor('document.querySelector("#editor input")');
+  check('the choice is remembered after a reload', [(await rect('#library')).visible, (await rect('.preview-pane')).visible], [false, false]);
+  await ev(`document.querySelector('[data-unfold=library]').click(); document.querySelector('[data-unfold=preview]').click()`); await sleep(150);
+  check('clicking the tabs brings both back, and the tabs go', [...(await visible('#library', '.preview-pane')), ...(await visible('[data-unfold=library]', '[data-unfold=preview]'))], [true, true, false, false]);
   console.log('medium screen (1000 x 800): tabs');
   await resize(1000, 800);
   check('tabs are shown, "Build" selected', await ev('[...document.querySelectorAll(".tabs button")].map(b => b.textContent + ":" + b.getAttribute("aria-pressed")).join(" ")'), 'Build:true Preview:false Library:false');
@@ -57,7 +76,7 @@ try {
   console.log('phone (400 x 800)');
   await resize(400, 800);
   check('no sideways scrolling', await ev('document.documentElement.scrollWidth <= window.innerWidth'), true);
-  check('the top bar is just the title, Home and the status', await ev(`document.querySelectorAll('.shell-top button').length`), 3);
+  check('the top bar is just the title, Home and the status', await ev(`document.querySelectorAll('.shell-top .tabs button').length`), 3);
   check('the editor still scrolls on its own and the top bar stays', await ev(`(() => { const e = document.getElementById('editor'); e.scrollTop = 500; return e.scrollTop > 0 && document.querySelector('.shell-top').getBoundingClientRect().top === 0; })()`), true);
   const topH = (await rect('.shell-top')).bottom;
   check(`the top bar leaves most of a phone screen for the form (${topH}px of 800, with a long status message showing)`, topH < 200, true);

@@ -24,16 +24,21 @@
     </header>
     <main class="admin">
       <div class="admin-grid">
-        <aside id="library" aria-label="Library"><div id="lib-actions" class="lib-actions"></div><div id="lib-list"></div></aside>
+        <button type="button" class="rail" data-unfold="library" hidden aria-label="Show the library">Library ›</button>
+        <aside id="library" aria-label="Library">
+          <div class="fold-head"><h2>Library</h2><button type="button" class="fold" data-fold="library" aria-label="Hide the library">‹ Hide</button></div>
+          <div id="lib-actions" class="lib-actions"></div><div id="lib-list"></div>
+        </aside>
         <div id="editor"></div>
         <aside class="preview-pane" aria-label="Preview">
           <section class="panel">
-            <div class="preview-head"><h2>Preview</h2><span id="validity" class="validity" role="status"></span></div>
+            <div class="preview-head"><h2>Preview</h2><span id="validity" class="validity" role="status"></span><button type="button" class="fold" data-fold="preview" aria-label="Hide the preview">Hide ›</button></div>
             <p id="preview-note" class="notice" hidden></p>
             <ul id="issues" class="issues" hidden></ul>
             <div id="preview" class="preview"></div>
           </section>
         </aside>
+        <button type="button" class="rail" data-unfold="preview" hidden aria-label="Show the preview">‹ Preview</button>
       </div>
     </main>
     <noscript>The admin needs JavaScript.</noscript>

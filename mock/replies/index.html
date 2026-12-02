@@ -1,0 +1,108 @@
+<!doctype html>
+<!-- Throwaway mock: replies as rows with dropdowns, typed in place, frozen by Done. No wiring to the real admin. -->
+<html lang="en"><head><meta charset="utf-8"><title>Replies mock</title>
+<style>
+  body { margin: 0; font: 15px system-ui, sans-serif; background: #14151c; color: #e8e8ef; display: grid; grid-template-columns: 1fr 360px; gap: 24px; padding: 24px; }
+  main { min-width: 0; } h2 { margin: 0 0 4px; } p.sub { color: #9a9bb0; margin: 0 0 14px; }
+  .scroll { overflow-x: auto; border-radius: 12px; }
+  table { width: 100%; min-width: 1100px; border-collapse: collapse; background: #1b1d28; border-radius: 12px; overflow: hidden; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #9a9bb0; padding: 10px; border-bottom: 1px solid #333650; }
+  td { padding: 8px 10px; border-bottom: 1px solid #262839; vertical-align: top; }
+  td.num { color: #9a9bb0; width: 28px; }
+  tr.frozen td { color: #cfd0e0; background: #171923; } .any { color: #7d7e92; }
+  tr.editor td { background: #12131b; }
+  .edit { position: sticky; left: 10px; width: max-content; max-width: calc(100vw - 460px); display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  label { display: grid; gap: 4px; font-size: 12px; color: #9a9bb0; }
+  select, input, textarea { font: inherit; background: #0f1017; color: #e8e8ef; border: 1px solid #333650; border-radius: 8px; padding: 6px 8px; }
+  textarea { min-width: 380px; } input.wide { min-width: 380px; }
+  button { font: inherit; border: 1px solid #333650; background: #232638; color: #e8e8ef; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button.primary { background: #8b6cff; border-color: #8b6cff; color: #fff; font-weight: 600; } button:disabled { opacity: .4; cursor: default; }
+  button.ph { width: 100%; text-align: left; border-style: dashed; color: #9a9bb0; }
+  .muted { color: #9a9bb0; } .acts { white-space: nowrap; text-align: right; }
+  .panel { position: sticky; top: 24px; align-self: start; background: #1b1d28; border-radius: 14px; padding: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+  .chip { border-radius: 999px; } .chip.on { background: #8b6cff; border-color: #8b6cff; }
+  .note { color: #9a9bb0; font-size: 13px; margin: 8px 0; } .gap { color: #ff8b8b; }
+  .reco { border-left: 3px solid #8b6cff; padding: 8px 12px; background: #11121a; border-radius: 0 8px 8px 0; }
+  .warn { border-left: 3px solid #ffb44d; padding: 8px 12px; background: #1d1810; border-radius: 0 8px 8px 0; }
+  .result > * { margin: 0 0 12px; } .result h4 { margin: 0 0 2px; }
+</style></head>
+<body>
+<main>
+  <h2>Replies</h2>
+  <p class="sub">Each row says: when a visitor gives these answers, show this. "any" means whatever they chose.</p>
+  <div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+  <p class="note" id="cover"></p>
+</main>
+<aside class="panel">
+  <h3 style="margin-top:0">Preview</h3>
+  <div id="ask"></div>
+  <div id="result" class="result"></div>
+</aside>
+<script>
+  const QS = [
+    { id: 'what', label: 'What do you need to remember?', options: ['a list', 'steps in order', 'a new word', 'a name or face'] },
+    { id: 'style', label: 'How do you learn best?', options: ['pictures', 'sounds and rhythm', 'stories'] },
+    { id: 'time', label: 'How much time do you have?', options: ['5 minutes', 'an hour', 'a week'] },
+  ];
+  const KINDS = { text: 'Text', steps: 'Steps', recommendation: 'Tip', warning: 'Warning' };
+  // each reply: which answers (match), what to show, and whether it is frozen. The last one is always a fresh empty row.
+  const fresh = () => ({ match: {}, kind: 'text', title: '', text: '', state: 'new' }); // state: new | editing | frozen
+  let rows = [
+    { match: {}, kind: 'steps', title: '', text: 'Chunk it into groups of 3 to 5.\nGive each group a cue you can see, hear or tell.\nSay it back after 10 minutes, then tomorrow.', state: 'frozen' },
+    { match: { what: 'a list' }, kind: 'recommendation', title: 'Memory palace', text: 'Walk through a place you know. Leave one item in each spot.', state: 'frozen' },
+    fresh(),
+  ];
+  let chosen = { what: 'a list', style: 'pictures', time: 'an hour' };
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k === 'value' ? (e.value = v) : e.setAttribute(k, v); e.append(...kids.flat().filter((x) => x !== null && x !== false)); return e; };
+  const done = (r) => r.text.trim() && (r.kind !== 'recommendation' || r.title.trim());
+  const brief = (r) => `${KINDS[r.kind]}: ${(r.kind === 'recommendation' ? `${r.title} - ${r.text}` : r.text).replace(/\n/g, ' / ')}`;
+  const start = (r) => { r.backup = JSON.parse(JSON.stringify({ match: r.match, kind: r.kind, title: r.title, text: r.text, state: r.state })); r.state = 'editing'; };
+  const cancel = (r) => { Object.assign(r, r.backup); delete r.backup; };
+  const live = () => { drawResult(); drawCover(); };
+  function drawRows() {
+    $('#head').replaceChildren(el('tr', {}, el('th', {}, '#'), QS.map((q) => el('th', {}, q.label)), el('th', {}, 'Then show'), el('th', {})));
+    $('#rows').replaceChildren(...rows.flatMap((r, i) => {
+      const frozen = r.state === 'frozen';
+      const cells = QS.map((q) => el('td', {}, frozen
+        ? (r.match[q.id] ? r.match[q.id] : el('span', { class: 'any' }, 'any'))
+        : el('select', { 'aria-label': q.label, onchange: (e) => { e.target.value ? (r.match[q.id] = e.target.value) : delete r.match[q.id]; live(); } },
+            el('option', { value: '' }, 'any'), q.options.map((o) => el('option', { value: o, ...(r.match[q.id] === o ? { selected: '' } : {}) }, o)))));
+      const show = frozen ? brief(r).slice(0, 70) : r.state === 'editing' ? el('span', { class: 'muted' }, 'writing…') : el('button', { class: 'ph', onclick: () => { start(r); drawRows(); } }, 'Click to write what to show…');
+      const main = el('tr', { class: frozen ? 'frozen' : '' }, el('td', { class: 'num' }, String(i + 1)), cells, el('td', {}, show),
+        el('td', { class: 'acts' }, frozen ? [el('button', { onclick: () => { start(r); drawRows(); } }, 'Edit'), ' ', el('button', { onclick: () => { rows.splice(i, 1); drawRows(); } }, 'Remove')] : null));
+      return r.state === 'editing' ? [main, editor(r, i)] : [main];
+    }));
+    live();
+  }
+  function editor(r, i) {
+    const text = el('textarea', { rows: r.kind === 'steps' ? 3 : 2, oninput: (e) => { r.text = e.target.value; ok.disabled = !done(r); live(); } }, r.text);
+    const ok = el('button', { class: 'primary', onclick: () => { delete r.backup; r.state = 'frozen'; if (!rows.some((x) => x.state === 'new')) rows.push(fresh()); drawRows(); } }, 'Done');
+    ok.disabled = !done(r);
+    const no = el('button', { onclick: () => { cancel(r); drawRows(); } }, 'Cancel');
+    return el('tr', { class: 'editor' }, el('td', {}), el('td', { colspan: String(QS.length + 2) }, el('div', { class: 'edit' },
+      el('label', {}, 'Show as', el('select', { onchange: (e) => { r.kind = e.target.value; drawRows(); } }, Object.entries(KINDS).map(([k, n]) => el('option', { value: k, ...(r.kind === k ? { selected: '' } : {}) }, n)))),
+      r.kind === 'recommendation' ? el('label', {}, 'Title', el('input', { class: 'wide', value: r.title, oninput: (e) => { r.title = e.target.value; ok.disabled = !done(r); live(); } })) : null,
+      el('label', {}, r.kind === 'steps' ? 'One step per line' : r.kind === 'recommendation' ? 'Description' : 'Text', text), ok, no)), el('td', {}));
+  }
+  const applies = (r) => r.state !== 'new' && done(r) && Object.entries(r.match).every(([k, v]) => chosen[k] === v);
+  function drawResult() {
+    $('#result').replaceChildren(...rows.filter(applies).map((p) => {
+      if (p.kind === 'steps') return el('ol', {}, p.text.split('\n').filter(Boolean).map((x) => el('li', {}, x)));
+      if (p.kind === 'recommendation') return el('div', { class: 'reco' }, el('h4', {}, p.title), p.text);
+      if (p.kind === 'warning') return el('div', { class: 'warn' }, p.text);
+      return el('p', {}, p.text);
+    }));
+  }
+  function drawCover() {
+    const combos = QS.reduce((all, q) => all.flatMap((c) => q.options.map((o) => ({ ...c, [q.id]: o }))), [{}]);
+    const missing = combos.filter((c) => !rows.some((r) => r.state === 'frozen' && Object.keys(r.match).length && Object.entries(r.match).every(([k, v]) => c[k] === v)));
+    $('#cover').innerHTML = `${combos.length - missing.length} of ${combos.length} answer combinations have a reply of their own.` + (missing.length ? ` <span class="gap">Missing: ${missing.slice(0, 2).map((c) => QS.map((q) => c[q.id]).join(' + ')).join('; ')}${missing.length > 2 ? `; and ${missing.length - 2} more` : ''}.</span>` : '');
+  }
+  function drawAsk() {
+    $('#ask').replaceChildren(...QS.map((q) => el('div', {}, el('b', {}, q.label), el('div', { class: 'chips' }, q.options.map((o) => el('button', { class: `chip${chosen[q.id] === o ? ' on' : ''}`, onclick: () => { chosen[q.id] = o; drawAsk(); live(); } }, o))))));
+  }
+  drawAsk(); drawRows();
+</script>
+</body></html>

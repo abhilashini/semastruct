@@ -104,6 +104,27 @@ function showTab(name) {
 }
 for (const b of document.querySelectorAll('.tabs [data-tab]')) b.addEventListener('click', () => showTab(/** @type {HTMLElement} */ (b).dataset.tab ?? 'build'));
 
+// ---------- wide screens: the library and the preview can be folded away to give the editor room ----------
+const PANELS_KEY = 'semastruct.hidden-panels';
+/** @type {string[]} */
+let hiddenPanels = [];
+try { hiddenPanels = JSON.parse(localStorage.getItem(PANELS_KEY) ?? '[]').filter((/** @type {any} */ p) => p === 'library' || p === 'preview'); } catch { /* storage may be blocked: the panels just start open */ }
+function showPanels() {
+  for (const name of ['library', 'preview']) {
+    const hidden = hiddenPanels.includes(name);
+    document.body.toggleAttribute(`data-hide-${name}`, hidden);
+    /** @type {HTMLElement | null} */ (document.querySelector(`[data-unfold="${name}"]`))?.toggleAttribute('hidden', !hidden);
+  }
+}
+/** @param {string} name @param {boolean} hide */
+function fold(name, hide) {
+  hiddenPanels = hide ? [...new Set([...hiddenPanels, name])] : hiddenPanels.filter((p) => p !== name);
+  try { localStorage.setItem(PANELS_KEY, JSON.stringify(hiddenPanels)); } catch { /* not saved: it still works for this visit */ }
+  showPanels();
+}
+for (const b of document.querySelectorAll('[data-fold]')) b.addEventListener('click', () => fold(/** @type {HTMLElement} */ (b).dataset.fold ?? '', true));
+for (const b of document.querySelectorAll('[data-unfold]')) b.addEventListener('click', () => fold(/** @type {HTMLElement} */ (b).dataset.unfold ?? '', false));
+showPanels();
 // ---------- rendering ----------
 
 const sections = createSections(el('editor'), state, { providers: names, info, takenIds: () => [...store.list().map((a) => a.id), ...repo.map((a) => a.id)] }, [

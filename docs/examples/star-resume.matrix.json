@@ -1,0 +1,288 @@
+{
+  "words": {
+    "verb": {
+      "by": [
+        "single",
+        "multi"
+      ],
+      "table": {
+        "Engineering": {
+          "Speed": [
+            "Accelerated",
+            "Optimized",
+            "Streamlined"
+          ],
+          "Cost Savings": [
+            "Refactored",
+            "Right-sized",
+            "Migrated"
+          ],
+          "Reliability": [
+            "Stabilized",
+            "Re-architected",
+            "Instrumented"
+          ],
+          "Scale": [
+            "Distributed",
+            "Partitioned",
+            "Engineered"
+          ]
+        },
+        "Operations": {
+          "Speed": [
+            "Expedited",
+            "Simplified",
+            "Restructured"
+          ],
+          "Cost Savings": [
+            "Negotiated",
+            "Eliminated",
+            "Reallocated"
+          ],
+          "Reliability": [
+            "Enforced",
+            "Documented",
+            "Systematized"
+          ],
+          "Scale": [
+            "Coordinated",
+            "Rolled out",
+            "Unified"
+          ]
+        },
+        "Leadership": {
+          "Speed": [
+            "Unblocked",
+            "Aligned",
+            "Prioritized"
+          ],
+          "Cost Savings": [
+            "Trimmed",
+            "Governed",
+            "Optimized"
+          ],
+          "Reliability": [
+            "Established",
+            "Formalized",
+            "Championed"
+          ],
+          "Scale": [
+            "Orchestrated",
+            "Launched",
+            "Grew"
+          ]
+        },
+        "Customer Support": {
+          "Speed": [
+            "Triaged",
+            "Resolved",
+            "Shortened"
+          ],
+          "Cost Savings": [
+            "Deflected",
+            "Consolidated",
+            "Automated"
+          ],
+          "Reliability": [
+            "Diagnosed",
+            "Remediated",
+            "Tracked"
+          ],
+          "Scale": [
+            "Onboarded",
+            "Enabled",
+            "Expanded"
+          ]
+        }
+      },
+      "fallback": [
+        "Improved"
+      ]
+    },
+    "aim": {
+      "by": [
+        "multi"
+      ],
+      "table": {
+        "Speed": [
+          "cut turnaround time by"
+        ],
+        "Cost Savings": [
+          "reduced operating cost by"
+        ],
+        "Reliability": [
+          "improved uptime by"
+        ],
+        "Scale": [
+          "increased capacity by"
+        ]
+      },
+      "fallback": [
+        "improved results by"
+      ]
+    },
+    "effect": {
+      "by": [
+        "multi"
+      ],
+      "table": {
+        "Speed": [
+          "cutting turnaround time by"
+        ],
+        "Cost Savings": [
+          "reducing operating cost by"
+        ],
+        "Reliability": [
+          "improving uptime by"
+        ],
+        "Scale": [
+          "increasing capacity by"
+        ]
+      },
+      "fallback": [
+        "improving results by"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "match": {
+        "single2": "Resume Bullet"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Resume bullet",
+          "text": [
+            "{{verb}} {{text2}} to resolve {{text}}, {{effect}} {{text3}} {{text4}}.",
+            "{{verb}} {{text2}} after {{text}}, {{effect}} {{text3}} {{text4}}."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "single2": "Interview Script"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Situation",
+          "text": [
+            "We were dealing with {{text}}.",
+            "The team was facing {{text}}."
+          ]
+        },
+        {
+          "type": "text",
+          "heading": "Task",
+          "text": "My goal was to fix it, and to be able to say how much better it got."
+        },
+        {
+          "type": "text",
+          "heading": "Action",
+          "text": [
+            "{{verb}} {{text2}}.",
+            "What I did: {{verb}} {{text2}}."
+          ]
+        },
+        {
+          "type": "text",
+          "heading": "Result",
+          "text": [
+            "As a result, I {{aim}} {{text3}} {{text4}}.",
+            "The outcome: I {{aim}} {{text3}} {{text4}}."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "single2": "Performance Review"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Delivery",
+          "text": [
+            "{{verb}} {{text2}} to eliminate {{text}}.",
+            "Key action: {{verb}} {{text2}}, which removed {{text}}."
+          ]
+        },
+        {
+          "type": "text",
+          "heading": "Measured outcome",
+          "text": [
+            "Delivered a result: {{aim}} {{text3}} {{text4}}.",
+            "Measured result: {{aim}} {{text3}} {{text4}}."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Engineering"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": [
+            "Name the system or tool, so the reader knows what you actually touched.",
+            "Say what you built, and what it replaced."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Operations"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": [
+            "Name the process you changed and how many people or teams it touched.",
+            "Say what the process looked like before and after."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Leadership"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": [
+            "Say who you aligned and what they were able to do afterward.",
+            "Name the decision you made and who disagreed."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "single": "Customer Support"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": [
+            "Say how many customers or tickets it affected.",
+            "Name the customer problem first, then what you did about it."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {},
+      "content": [
+        {
+          "type": "warning",
+          "text": "Use a real number you can defend. If you do not have one, say how you would measure it."
+        }
+      ]
+    }
+  ]
+}
