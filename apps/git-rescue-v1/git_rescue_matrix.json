@@ -1,0 +1,761 @@
+{
+  "entries": [
+    {
+      "match": {},
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Before anything else",
+          "description": "Committed work is hard to lose for good, so take a minute. These first steps are cheap insurance."
+        }
+      ]
+    },
+    {
+      "match": {},
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Run git status and read it. It says what git thinks is going on.",
+            "Save your commits: git branch backup-before-fix. You can delete it later.",
+            "That branch does not save uncommitted changes. If they matter, copy the folder first."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Undo my last commit",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Undo it and keep your changes",
+          "description": "A soft reset moves the branch back one commit and leaves your changes ready to commit again."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Undo my last commit",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Run git reset --soft HEAD~1",
+            "Change what you need and commit again."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Undo my last commit",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "Use --hard instead of --soft only when you want the changes gone for good."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Undo my last commit",
+        "has_it_left_your_machine": "Already pushed"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Add a commit that undoes it",
+          "description": "A revert is a new commit that reverses an old one, so nobody has to change their copy."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Undo my last commit",
+        "has_it_left_your_machine": "Already pushed"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Run git log --oneline and copy the hash of the commit to undo.",
+            "Run git revert <hash>",
+            "Run git push"
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Undo my last commit",
+        "has_it_left_your_machine": "Already pushed",
+        "do_others_use_this_branch": "Other people too"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "Do not reset and force-push a branch others use. Their copies would still have the commit, and it would come back."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Undo my last commit",
+        "has_it_left_your_machine": "Already pushed",
+        "do_others_use_this_branch": "Just me"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Only you use this branch, so you can instead run git reset --soft HEAD~1 and then git push --force-with-lease. It refuses if someone pushed in between."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Fix my last commit (message or a missing file)",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Amend the commit",
+          "description": "Amending replaces the last commit with a corrected one."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Fix my last commit (message or a missing file)",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Run git add <file> for anything you forgot.",
+            "Run git commit --amend and edit the message. Or use git commit --amend -m \"new message\"."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Fix my last commit (message or a missing file)",
+        "has_it_left_your_machine": "Already pushed"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Make a new commit instead",
+          "description": "A pushed commit is shared history. Add a small follow-up commit instead of changing it."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Fix my last commit (message or a missing file)",
+        "has_it_left_your_machine": "Already pushed"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Run git add <file>",
+            "Run git commit -m \"Add the missing file\"",
+            "Run git push"
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Fix my last commit (message or a missing file)",
+        "has_it_left_your_machine": "Already pushed",
+        "do_others_use_this_branch": "Other people too"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "Amending a pushed commit rewrites history and needs a force push. Do not do it on a branch others use."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Fix my last commit (message or a missing file)",
+        "has_it_left_your_machine": "Already pushed",
+        "do_others_use_this_branch": "Just me"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Only you use this branch, so you can amend and then run git push --force-with-lease. It refuses if someone pushed in between."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Throw away uncommitted changes"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Keep them safe, or drop them",
+          "description": "Stash is the safe way to clear your working folder. Restore is the permanent way."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Throw away uncommitted changes"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "To put them aside and bring them back later: git stash, then git stash pop",
+            "To drop the changes in one file: git restore <file>",
+            "To drop all changes in tracked files: git restore ."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Throw away uncommitted changes"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "git restore cannot be undone. Uncommitted work is not in git history. git clean -fd also deletes new files for good, so run git clean -n first to see what it would remove."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed on the wrong branch",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Move the commit to the right branch",
+          "description": "You make the right branch from where you are, then put the wrong branch back."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed on the wrong branch",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Stay where you are and run git switch -c right-branch",
+            "Put the wrong branch back: git branch -f wrong-branch origin/wrong-branch",
+            "With no remote branch, use git branch -f wrong-branch HEAD~N, where N is how many commits you made.",
+            "Check with git log --oneline on both branches."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed on the wrong branch",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "git branch -f moves a branch for good. Check the branch name twice before you press enter."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed on the wrong branch",
+        "has_it_left_your_machine": "Already pushed"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Copy the commit, then undo it where it landed",
+          "description": "Pushed history is shared, so you add a commit instead of moving the branch."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed on the wrong branch",
+        "has_it_left_your_machine": "Already pushed"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Run git log --oneline and copy the hash.",
+            "Run git switch right-branch, then git cherry-pick <hash>, then git push",
+            "Run git switch wrong-branch, then git revert <hash>, then git push"
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed on the wrong branch",
+        "has_it_left_your_machine": "Already pushed",
+        "do_others_use_this_branch": "Other people too"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "Do not reset a branch that has been pushed and shared."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "A merge conflict"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Fix the files, then continue",
+          "description": "A conflict means git could not combine two changes to the same lines. You choose what stays."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "A merge conflict"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Run git status. It lists the files with conflicts.",
+            "Open each file and find the markers <<<<<<<, ======= and >>>>>>>. Keep the lines you want and delete the markers.",
+            "Run git add <file> for each file you fixed.",
+            "Run git merge --continue (or git rebase --continue if you were rebasing).",
+            "To give up and go back to before: git merge --abort (or git rebase --abort)."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "A merge conflict"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "Do not commit a file that still has the markers in it."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "My push was rejected"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Bring in their work first",
+          "description": "Someone pushed before you, so your copy is behind."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "My push was rejected"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Run git pull --rebase",
+            "Fix any conflicts, then run git rebase --continue",
+            "Run git push"
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "My push was rejected"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "Do not use git push --force to get past this on a shared branch. It deletes the other person's commits from the remote. If you rewrote your own commits on purpose, use --force-with-lease instead. It refuses when someone pushed in between."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I am in detached HEAD"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Give your work a branch",
+          "description": "Detached HEAD means you are on a commit that no branch points to."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I am in detached HEAD"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "To keep the work you did here: git switch -c save-work",
+            "To leave without keeping it: git switch main, or the name of your branch."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I am in detached HEAD"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "Commits made while detached belong to no branch. If you switch away without saving them, only git reflog can find them."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed a file I did not want"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Stop tracking it, keep it on disk",
+          "description": "Removing it from git does not delete your copy of the file."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed a file I did not want"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Run git rm --cached <file>",
+            "Add the file name to .gitignore",
+            "Run git commit -m \"Stop tracking <file>\", then git push if the earlier commit was pushed."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed a file I did not want"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "The file stays in older commits. If it holds a key or a password, pick \"I committed a secret\" instead."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "A rebase or merge went wrong",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Go back to before it",
+          "description": "Your branch has not been pushed, so you can safely move it back."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "A rebase or merge went wrong",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Still in the middle of it? Run git rebase --abort or git merge --abort.",
+            "Already finished? Right after it, git reset --hard ORIG_HEAD puts the branch back.",
+            "Done other things since? Run git reflog, find the line from before, and run git reset --hard <hash>."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "A rebase or merge went wrong",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "git reset --hard throws away uncommitted changes. Commit or stash them first."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "A rebase or merge went wrong",
+        "has_it_left_your_machine": "Already pushed"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Undo it with a new commit",
+          "description": "The result is pushed, so reverse it in a way others can pull."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "A rebase or merge went wrong",
+        "has_it_left_your_machine": "Already pushed"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "For a merge: git revert -m 1 <merge-hash>, then git push",
+            "For a rebase that was pushed, talk to your team before you change anything."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "A rebase or merge went wrong",
+        "has_it_left_your_machine": "Already pushed"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "After you revert a merge, git thinks that branch is already merged. To merge it again later, revert the revert first."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I lost commits or deleted a branch"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Find it in the reflog",
+          "description": "Git keeps a private list of where your branches and HEAD have been."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I lost commits or deleted a branch"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Run git reflog. The newest entry is first.",
+            "Find the commit you want by its message.",
+            "Run git branch rescue <hash> to bring it back on a new branch.",
+            "For a deleted branch, git branch -D printed its hash when you deleted it. Use that hash."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I lost commits or deleted a branch"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "The reflog lives only on your machine, and old entries are cleaned up after about 30 to 90 days. Work you never committed is not in it."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed a secret (a key or password)",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Remove it before it leaves your machine",
+          "description": "Nobody has seen it yet, so you can take it out of your commits."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed a secret (a key or password)",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Run git log -S\"the secret text\" --all to find which commits hold it.",
+            "If it is only in the last commit: delete it from the file, git add, then git commit --amend",
+            "If it is in older commits: use git rebase -i to edit them, or ask a teammate to help.",
+            "Keep keys in an ignored .env file from now on."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed a secret (a key or password)",
+        "has_it_left_your_machine": "Not pushed yet"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "If you are not sure it never left your machine, change the secret anyway."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed a secret (a key or password)",
+        "has_it_left_your_machine": "Already pushed"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Treat the secret as public. Replace it first.",
+          "description": "Anyone who could see the repository may already have copied it."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed a secret (a key or password)",
+        "has_it_left_your_machine": "Already pushed"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Revoke or rotate the secret now, at the service that issued it. This matters more than anything else here.",
+            "Remove it from the code and push a normal commit.",
+            "To also remove it from history, use git filter-repo and force-push. Everyone else must clone again."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I committed a secret (a key or password)",
+        "has_it_left_your_machine": "Already pushed"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "Rotating the secret is the fix. Rewriting history does not help once somebody has a copy, and it breaks every other clone."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I force-pushed over someone's work"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Stop, then restore from someone's copy",
+          "description": "The commits are not gone. Someone's machine, or a pull request, still knows them."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I force-pushed over someone's work"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Tell your team now, so nobody pushes or pulls on that branch.",
+            "Find the old tip: a teammate runs git reflog, or the pull request page shows the old hash after \"force-pushed\".",
+            "From a machine that has it: git push --force-with-lease origin <old-hash>:<branch>",
+            "Then turn on branch protection so force pushes to your main branch are blocked."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "I force-pushed over someone's work"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "Agree on one person who restores before anyone pushes. Two people restoring creates a second mess."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Something else, or I am not sure"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Look before you fix",
+          "description": "Nothing here matches, so do not run commands you cannot explain."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Something else, or I am not sure"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Run git status",
+            "Run git log --oneline --graph --all -20",
+            "Run git reflog -10",
+            "Write down what you expected and what you see, and ask for help with that output."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_happened": "Something else, or I am not sure"
+      },
+      "content": [
+        {
+          "type": "warning",
+          "text": "Be careful with --hard, --force, -f and clean. They destroy work, and it cannot always be brought back."
+        }
+      ]
+    }
+  ]
+}

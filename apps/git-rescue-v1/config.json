@@ -1,0 +1,97 @@
+{
+  "id": "git-rescue-v1",
+  "title": "Git rescue v1",
+  "questions": [
+    {
+      "id": "what_happened",
+      "type": "single",
+      "label": "What happened?",
+      "options": [
+        {
+          "label": "Undo my last commit"
+        },
+        {
+          "label": "Fix my last commit (message or a missing file)"
+        },
+        {
+          "label": "Throw away uncommitted changes"
+        },
+        {
+          "label": "I committed on the wrong branch"
+        },
+        {
+          "label": "A merge conflict"
+        },
+        {
+          "label": "My push was rejected"
+        },
+        {
+          "label": "I am in detached HEAD"
+        },
+        {
+          "label": "I committed a file I did not want"
+        },
+        {
+          "label": "A rebase or merge went wrong"
+        },
+        {
+          "label": "I lost commits or deleted a branch"
+        },
+        {
+          "label": "I committed a secret (a key or password)"
+        },
+        {
+          "label": "I force-pushed over someone's work"
+        },
+        {
+          "label": "Something else, or I am not sure"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "has_it_left_your_machine",
+      "type": "single",
+      "label": "Has it left your machine?",
+      "options": [
+        {
+          "label": "Not pushed yet"
+        },
+        {
+          "label": "Already pushed"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "do_others_use_this_branch",
+      "type": "single",
+      "label": "Do others use this branch?",
+      "options": [
+        {
+          "label": "Just me"
+        },
+        {
+          "label": "Other people too"
+        }
+      ]
+    }
+  ],
+  "data_source": {
+    "type": "local_matrix",
+    "file": "git_rescue_matrix.json"
+  },
+  "results": {
+    "layout": "response",
+    "fields": {}
+  },
+  "description": "Share what went wrong in git and whether changes have been pushed. Get back the safest fix for the situation.",
+  "theme": {
+    "mode": "dark",
+    "structure": "compact",
+    "layout": "beside",
+    "accent": "mist",
+    "cover": "rings",
+    "backdrop": "wash"
+  }
+}

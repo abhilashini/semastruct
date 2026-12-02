@@ -6,6 +6,11 @@
       "description": "Given a category, find recipes in that category"
     },
     {
+      "id": "git-rescue-v1",
+      "title": "Git rescue v1",
+      "description": "Share what went wrong in git and whether changes have been pushed. Get back the safest fix for the situation."
+    },
+    {
       "id": "memory-tricks",
       "title": "Memory tricks"
     },
