@@ -2,6 +2,7 @@
 // My apps. The apps you saved in this browser, and the examples that ship with the project, as cards. Click one to open it.
 // Run is on the card; Duplicate and Delete are in its menu. An example may have a picture; without one the card simply has a blank thumbnail.
 import { h } from '../../dom.js';
+import { safeImage } from '../../manifest.js';
 /** Close every open card menu. Called on any click elsewhere, and on Escape. */
 function closeMenus(/** @type {Element | null} */ except = null) {
   for (const menu of document.querySelectorAll('.tile-menu:not([hidden])')) {
@@ -12,8 +13,6 @@ function closeMenus(/** @type {Element | null} */ except = null) {
 }
 document.addEventListener('click', (e) => { if (!(e.target instanceof Element && e.target.closest('.menu-wrap'))) closeMenus(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); });
-/** A picture is shown only when its path is a plain file path inside this site; anything else leaves the thumbnail blank. @param {any} image */
-export const safeImage = (image) => (typeof image === 'string' && /^[\w./-]+\.(svg|png|jpe?g|webp)$/i.test(image) && !image.includes('..') && !image.startsWith('//') ? image : '');
 /**
  * @param {{
  *   saved: {id: string, title: string, updatedAt: string}[],

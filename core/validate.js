@@ -2,7 +2,7 @@
 // Config validator. Runs in the browser, in Node, and from the save hook.
 // Question types, layouts, and operators come from the registry; providers are passed in.
 import './operators.js';
-import { SENTENCE_TYPES, THEME_KEYS } from './themes.js';
+import { SENTENCE_TYPES, THEME_KEYS, lookKind } from './themes.js';
 import { get, has, names } from './registry.js';
 import { tokens } from './template.js';
 
@@ -60,7 +60,7 @@ export function validateConfig(config, { providers = {} } = {}) {
       onlyKeys(config.theme, THEME_KEYS, '$.theme');
       for (const key of THEME_KEYS) {
         const value = config.theme[key];
-        if (value !== undefined && !has(key, value)) bad(`$.theme.${key}`, `Unknown ${key} "${value}" (known: ${names(key).join(', ')})`);
+        if (value !== undefined && !has(lookKind(key), value)) bad(`$.theme.${key}`, `Unknown ${key} "${value}" (known: ${names(lookKind(key)).join(', ')})`);
       }
     }
   }

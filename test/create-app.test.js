@@ -104,3 +104,10 @@ test('loadApps (home page and admin) keeps well-formed entries and never throws'
   assert.deepEqual(await loadApps(async () => json({}, 404)), []);
   assert.deepEqual(await loadApps(async () => { throw new Error('offline'); }), []);
 });
+test('a picture on a card is a plain file on this site, or nothing', async () => {
+  const { loadApps, safeImage } = await import('../core/manifest.js');
+  for (const ok of ['/core/covers/running.svg', 'apps/x/cover.png']) assert.equal(safeImage(ok), ok, ok);
+  for (const bad of ['https://evil.example/x.png', '//evil.example/x.png', '../secret.png', '/core/../x.png', 'javascript:alert(1).png', 'x.svg?a=b', '', 7, null, undefined, '/core/covers/a b.svg']) assert.equal(safeImage(bad), '', String(bad));
+  const apps = await loadApps(async () => ({ ok: true, json: async () => ({ apps: [{ id: 'a', title: 'A', image: '/core/covers/running.svg' }, { id: 'b', title: 'B', image: 'https://evil.example/x.png' }, { id: 'c', title: 'C' }] }) }));
+  assert.deepEqual(apps.map((a) => [a.id, a.image ?? null]), [['a', '/core/covers/running.svg'], ['b', null], ['c', null]]);
+});

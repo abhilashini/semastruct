@@ -139,3 +139,14 @@ test('every cover drawing is a real file', () => {
     assert.doesNotMatch(text, /<script|\son\w+=|javascript:|<foreignObject|href="http/i, `${name}.svg must not carry anything active`);
   }
 });
+test('a page layout is not a results layout, and the other way round', () => {
+  assert.deepEqual(names('layout').sort(), ['grid', 'highlight', 'list', 'response', 'timeline']);
+  assert.deepEqual(names('page'), LOOKS.layout);
+  const c = workout();
+  c.results.layout = 'stack';
+  assert.deepEqual(check(c).map((i) => i.path), ['$.results.layout']);
+  const d = workout();
+  d.theme = { layout: 'grid' };
+  assert.deepEqual(check(d).map((i) => i.path), ['$.theme.layout']);
+  assert.match(check(d)[0].message, /stack, beside, cover-left/);
+});

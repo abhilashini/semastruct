@@ -19,11 +19,13 @@ export const DEFAULT_ACCENT = 'lagoon';
 export const DOODLES = ['running', 'meditating', 'jumping'];
 /** The question types a sentence can hold inline. Others (multiple choice) stay as a normal field under the sentence. */
 export const SENTENCE_TYPES = ['single', 'slider', 'text'];
+/** The registry kind a look choice is kept under. The page layout is `page`, so it is never mixed up with the results layouts (`layout`: list, grid, ...). @param {string} key */
+export const lookKind = (key) => (key === 'layout' ? 'page' : key);
 /** The keys a config's `theme` may hold. */
 export const THEME_KEYS = ['accent', 'mode', ...Object.keys(LOOKS)];
 for (const name of ACCENTS) register('accent', name, {});
 for (const name of MODES) register('mode', name, {});
-for (const [kind, list] of Object.entries(LOOKS)) for (const name of list) register(kind, name, {});
+for (const [key, list] of Object.entries(LOOKS)) for (const name of list) register(lookKind(key), name, {});
 /**
  * Mark an element with its theme. CSS variables are scoped to these attributes.
  * @param {{dataset: Record<string, string | undefined>}} target

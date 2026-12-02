@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { checkApp } from '../../core/admin/bundle.js';
 import '../../core/builtins.js'; // validation needs the built-in question types and layouts registered
+import { DOODLES } from '../../core/themes.js';
 import { upsertApp } from './manifest.js';
 
 export class GenerateError extends Error {
@@ -66,6 +67,8 @@ export function generateApp(appsDir, { config, matrix }, { force = false, provid
   // An overwritten app that no longer uses a matrix should not keep a stale one.
   if (!matrixFile) rmSync(join(dir, 'matrix.json'), { force: true });
 
-  upsertApp(root, { id: config.id, title: config.title, description: config.description });
+  // An app that uses one of the drawings as its cover gets that drawing as its thumbnail. Any other app simply has a blank one.
+  const image = DOODLES.includes(config.theme?.cover) ? `/core/covers/${config.theme.cover}.svg` : undefined;
+  upsertApp(root, { id: config.id, title: config.title, description: config.description, image });
   return { dir, files: Object.keys(files).map((f) => `${config.id}/${f}`) };
 }

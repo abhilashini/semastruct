@@ -69,3 +69,34 @@ test('an unknown starting point changes nothing', () => {
   const c = adventure();
   assert.deepEqual(applyPreset(c, 'nope'), c);
 });
+test('the swatches in the admin are the real accent colours', async () => {
+  const { ACCENT_FILL } = await import('../core/admin/looks.js');
+  const css = readFileSync(new URL('../core/style.css', import.meta.url), 'utf8');
+  assert.deepEqual(Object.keys(ACCENT_FILL), names('accent'));
+  for (const [name, fill] of Object.entries(ACCENT_FILL)) {
+    const block = new RegExp(`\\[data-accent="${name}"\\]\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? new RegExp(`:root, \\[data-accent="${name}"\\]\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+    assert.equal(/--a-l:\s*(#[0-9a-f]{6})/i.exec(block)?.[1].toLowerCase(), fill, name);
+  }
+});
+test('the quote keeps only what was written, and no quote at all when nothing was', async () => {
+  const { setQuote } = await import('../core/admin/looks.js');
+  let c = setQuote(adventure(), 'text', 'It just shows me one.');
+  c = setQuote(c, 'by', 'Priya');
+  assert.deepEqual(c.quote, { text: 'It just shows me one.', by: 'Priya' });
+  assert.deepEqual(check({ ...c, theme: { cover: 'quote' } }), []);
+  c = setQuote(c, 'by', '  ');
+  assert.deepEqual(c.quote, { text: 'It just shows me one.' });
+  assert.equal('quote' in setQuote(c, 'text', ''), false);
+  assert.equal('quote' in adventure(), false);
+});
+test('the Look step can say how many questions still need words for a sentence', async () => {
+  const { sentenceWords, setLook } = await import('../core/admin/looks.js');
+  const plain = adventure();
+  assert.deepEqual(sentenceWords(plain), { asked: false, total: 3, missing: 3 });
+  const ask = setLook(plain, 'structure', 'sentence');
+  assert.deepEqual(sentenceWords(ask), { asked: true, total: 3, missing: 3 });
+  ask.questions[0].phrase = 'I am in';
+  ask.questions[1].phrase = '   ';
+  assert.equal(sentenceWords(ask).missing, 2);
+  assert.equal(sentenceWords({ ...ask, questions: [...ask.questions, { id: 'm', type: 'multi', label: 'x', options: [{ label: 'a' }] }] }).total, 3); // multiple choice stays outside the sentence
+});

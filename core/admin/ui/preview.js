@@ -53,7 +53,9 @@ export function createPreview({ state, providers, frame, wrap, validityEl, noteE
     showNote(config);
     const issues = checkApp(config, matrix, { providers });
     showIssues(issues);
-    if (issues.length) {
+    // Missing sentence words are still counted, but the app can be shown: a question's own text stands in for them. Seeing that is how the author learns what to write.
+    const blocking = issues.filter((i) => !/^\$\.questions\[\d+\]\.phrase$/.test(i.path));
+    if (blocking.length) {
       mountedKey = '';
       send({ type: 'message', text: 'Fix the problems to see the preview. The Share step lists them.' });
       return;

@@ -8,7 +8,7 @@
 ## Run and test
 - `npm run dev` serves on http://localhost:3000. The admin is at `/core/admin/`. `npm test` runs `node:test`; tests live in `test/`.
 - `npm run validate` checks every `apps/*/config.json` and its matrix file. Hooks in `.kiro/hooks/` run it on save and block `.env` access.
-- `npm run e2e` drives the admin and the apps in headless Chrome: layout, library, adventure, questions, results, matrix, star, looks, share, and the workout build. Each also runs alone as `npm run e2e:<name>`.
+- `npm run e2e` drives the admin and the apps in headless Chrome: home, layout, library, adventure, questions, results, matrix, star, looks, share, and the workout build. Each also runs alone as `npm run e2e:<name>`.
 - `npm run e2e:star -- --into-repo` writes `apps/star/` from the admin. `npm run e2e:admin -- --search` spends real YouTube quota.
 - Write a test with each feature. Keep tests fast and offline. Prove a new check can fail by breaking the code once.
 ## Env vars

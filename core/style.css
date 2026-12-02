@@ -76,9 +76,6 @@ button:disabled { opacity: .6; cursor: progress; }
 .highlight { background: var(--card); border: var(--bw) solid var(--line); border-radius: var(--radius); padding: 20px; }
 .highlight .big { font-size: 1.15rem; margin: 8px 0 16px; white-space: pre-wrap; }
 .actions { display: flex; gap: 16px; align-items: center; }
-.apps { list-style: none; padding: 0; display: grid; gap: 12px; }
-.apps a { display: block; padding: 14px 16px; background: var(--card); border: var(--bw) solid var(--line); border-radius: 12px; text-decoration: none; color: inherit; }
-.apps a:hover { border-color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .banner { background: var(--card); border-bottom: var(--bw) solid var(--line); padding: 8px 20px; font-size: .9rem; color: var(--muted); text-align: center; }
 .banner[hidden] { display: none; }

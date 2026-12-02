@@ -5,7 +5,9 @@
   "description": "A lean skeleton that turns a short questionnaire into structured queries and rendered results, driven by JSON config.",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22.9" },
+  "engines": {
+    "node": ">=22.9"
+  },
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env.local server.js",
     "test": "node --env-file-if-exists=.env.local --test",
@@ -15,6 +17,7 @@
     "e2e:admin": "node scripts/e2e/admin-workout.mjs",
     "e2e:layout": "node scripts/e2e/admin-layout.mjs",
     "e2e:library": "node scripts/e2e/admin-library.mjs",
+    "e2e:home": "node scripts/e2e/home.mjs",
     "e2e:adventure": "node scripts/e2e/admin-adventure.mjs",
     "e2e:questions": "node scripts/e2e/admin-questions.mjs",
     "e2e:results": "node scripts/e2e/admin-results.mjs",
@@ -23,6 +26,6 @@
     "e2e:memory": "node scripts/e2e/admin-memory.mjs",
     "e2e:looks": "node scripts/e2e/looks.mjs",
     "e2e:share": "node scripts/e2e/share.mjs",
-    "e2e": "npm run e2e:layout && npm run e2e:library && npm run e2e:adventure && npm run e2e:questions && npm run e2e:results && npm run e2e:matrix && npm run e2e:star && npm run e2e:memory && npm run e2e:looks && npm run e2e:share && npm run e2e:admin"
+    "e2e": "npm run e2e:home && npm run e2e:layout && npm run e2e:library && npm run e2e:adventure && npm run e2e:questions && npm run e2e:results && npm run e2e:matrix && npm run e2e:star && npm run e2e:memory && npm run e2e:looks && npm run e2e:share && npm run e2e:admin"
   }
 }

@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** @typedef {{id: string, title: string, description?: string}} AppEntry */
+/** @typedef {{id: string, title: string, description?: string, image?: string}} AppEntry */
 
 /** @param {string} appsDir @returns {{apps: AppEntry[]}} */
 export function readManifest(appsDir) {
@@ -24,9 +24,9 @@ export function readManifest(appsDir) {
  * @param {string} appsDir
  * @param {AppEntry} entry
  */
-export function upsertApp(appsDir, { id, title, description }) {
+export function upsertApp(appsDir, { id, title, description, image }) {
   const { apps } = readManifest(appsDir);
-  const entry = { id, title, ...(description ? { description } : {}) };
+  const entry = { id, title, ...(description ? { description } : {}), ...(image ? { image } : {}) };
   const next = [...apps.filter((a) => a.id !== id), entry].sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
   const file = join(appsDir, 'index.json');
   const temp = `${file}.tmp`;

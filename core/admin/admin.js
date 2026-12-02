@@ -156,7 +156,9 @@ state.subscribe((s) => { el('crumb-name').textContent = String(s.config?.title ?
 el('crumb-name').textContent = String(state.get().config?.title ?? '');
 // ---------- rendering ----------
 
-const sections = createSections(el('editor'), state, { providers: names, info, takenIds: () => [...store.list().map((a) => a.id), ...repo.map((a) => a.id)] }, [
+/** Set once the steps exist; lets a section send the author to another step. @type {{go: (id: string | null) => void} | undefined} */
+let stepper;
+const sections = createSections(el('editor'), state, { providers: names, info, goTo: (/** @type {string} */ id) => stepper?.go(id), takenIds: () => [...store.list().map((a) => a.id), ...repo.map((a) => a.id)] }, [
   { id: 'idea', render: renderIdea, signature: ideaSig },
   { id: 'settings', render: renderSettings, signature: settingsSig },
   { id: 'questions', render: renderQuestions, signature: questionsSig },
@@ -357,7 +359,7 @@ state.subscribe((s) => {
 sections.rebuildAll();
 const jsonPanel = createJsonPanel(state);
 el('editor').append(jsonPanel.el);
-createStepper({ editor: el('editor'), rail: el('rail'), state, providers, storage: pickStorage(), jsonEl: jsonPanel.el, actions: { save, exportApp, generate: canGenerate ? generate : undefined }, onStep });
+stepper = createStepper({ editor: el('editor'), rail: el('rail'), state, providers, storage: pickStorage(), jsonEl: jsonPanel.el, actions: { save, exportApp, generate: canGenerate ? generate : undefined }, onStep });
 preview.run();
 refreshLibrary();
 showScreen(restored ? 'editor' : 'home');

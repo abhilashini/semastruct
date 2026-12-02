@@ -1,0 +1,31 @@
+// Checks the front door in a real browser: a card for every app, a blank thumbnail when an app has no picture, a picture only when it is a safe
+// one, a way into the admin, and a layout that holds on a phone. Makes no real searches and writes nothing.
+//   npm run e2e:home
+import { fileURLToPath } from 'node:url';
+import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const port = await freePort();
+const server = startServer({ cwd: ROOT, port });
+const { check, failures } = checker();
+let b;
+try {
+  b = await openBrowser({ width: 1200, height: 900 });
+  const { ev, go, waitFor, send } = b;
+  // Give two apps a picture, one safe and one not, so both paths run. The list on disk is not changed.
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const f = window.fetch; window.fetch = async (u, ...r) => { const res = await f(u, ...r); if (!String(u).endsWith('/apps/index.json')) return res; const d = await res.json(); d.apps[0].image = '/core/covers/running.svg'; d.apps[1].image = 'https://evil.example/x.png'; return new Response(JSON.stringify(d), { status: 200 }); }; })();` });
+  await go(`http://localhost:${port}/`, 800);
+  await waitFor('document.querySelectorAll("#apps li a").length > 3');
+  const ids = await ev(`[...document.querySelectorAll('#apps li a')].map((a) => a.getAttribute('href'))`);
+  const manifest = await ev(`fetch('/apps/index.json').then((r) => r.json()).then((d) => d.apps.map((a) => 'apps/' + a.id + '/'))`);
+  check('every app has a card that opens it', ids, manifest);
+  check('a card shows the title, and the description when there is one', await ev(`[...document.querySelectorAll('#apps li a')].every((a) => a.querySelector('strong').textContent.length > 0)`), true);
+  check('an app with a safe picture shows it, once it has loaded', await ev(`new Promise((r) => { const i = document.querySelector('#apps li:nth-child(1) img'); if (!i) return r(false); i.complete ? r(i.naturalWidth > 0) : (i.onload = () => r(i.naturalWidth > 0), i.onerror = () => r(false)); })`), true);
+  check('an unsafe picture is ignored, and so is a missing one: both leave a blank thumbnail the same size', await ev(`(() => { const art = (n) => document.querySelector('#apps li:nth-child(' + n + ') .art'); const a = art(2), c = art(3); return [a.querySelector('img') === null, c.querySelector('img') === null, Math.round(a.getBoundingClientRect().height), Math.round(c.getBoundingClientRect().height)]; })()`), [true, true, 112, 112]);
+  check('the way into the admin is there twice', await ev(`[...document.querySelectorAll('a[href="core/admin/"]')].map((a) => a.textContent.trim())`), ['Build an app', 'Build your own']);
+  check('the page wears its own plain look, not an app\'s', await ev(`[document.documentElement.dataset.voice ?? null, getComputedStyle(document.body).backgroundColor]`), [null, 'rgb(250, 249, 246)']);
+  check('cards sit in rows on a wide screen', await ev(`new Set([...document.querySelectorAll('#apps li')].map((l) => Math.round(l.getBoundingClientRect().top))).size < document.querySelectorAll('#apps li').length`), true);
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 800, deviceScaleFactor: 1, mobile: true }); await sleep(300);
+  check('on a phone the cards stack in one column and nothing scrolls sideways', await ev(`[new Set([...document.querySelectorAll('#apps li')].map((l) => Math.round(l.getBoundingClientRect().left))).size, document.documentElement.scrollWidth <= window.innerWidth]`), [1, true]);
+  console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');
+  process.exitCode = failures() ? 1 : 0;
+} catch (e) { console.log('FAILED', e.message, '\n', b?.errors.join('\n') ?? ''); process.exitCode = 1; } finally { b?.close(); server.kill(); }

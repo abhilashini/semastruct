@@ -4,7 +4,7 @@
 import { h } from '../../dom.js';
 
 /**
- * @typedef {{providers: Record<string, string[]>}} Context
+ * @typedef {{providers: Record<string, string[]>, goTo?: (step: string) => void}} Context
  * @typedef {{id: string, render: (state: any, ctx: Context) => Node, signature: (config: any) => string}} SectionDef
  */
 

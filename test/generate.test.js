@@ -128,3 +128,14 @@ test('the repo manifest lists every repo app', async () => {
   const present = (await validateApps(appsDir)).map((r) => r.app).sort();
   assert.deepEqual(listed, present);
 });
+test('an app with a drawing as its cover gets that drawing as its thumbnail; any other app has none', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'semastruct-thumb-'));
+  const base = JSON.parse(readFileSync(new URL('../apps/workout/config.json', import.meta.url), 'utf8'));
+  generateApp(dir, { config: { ...base, id: 'with-drawing', theme: { cover: 'running' } } }, { providers: providerParams() });
+  generateApp(dir, { config: { ...base, id: 'with-pattern', theme: { cover: 'rings' } } }, { providers: providerParams() });
+  generateApp(dir, { config: { ...base, id: 'with-nothing' } }, { providers: providerParams() });
+  const byId = Object.fromEntries(readManifest(dir).apps.map((a) => [a.id, a]));
+  assert.equal(byId['with-drawing'].image, '/core/covers/running.svg');
+  assert.equal('image' in byId['with-pattern'], false);
+  assert.equal('image' in byId['with-nothing'], false);
+});

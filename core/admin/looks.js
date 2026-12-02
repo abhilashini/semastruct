@@ -1,6 +1,6 @@
 // @ts-check
 // The look as the author sees it: a few ready-made starting points, and the same choices one by one. DOM-free.
-import { DEFAULT_ACCENT, DEFAULT_LOOK } from '../themes.js';
+import { DEFAULT_ACCENT, DEFAULT_LOOK, SENTENCE_TYPES } from '../themes.js';
 /** @typedef {{accent: string, structure: string, layout: string, voice: string, backdrop: string, cover: string, results: string}} Look */
 /** The choices that live in `theme`. `results` is the results layout, kept in `results.layout`. */
 export const THEME_CHOICES = ['accent', 'structure', 'layout', 'voice', 'backdrop', 'cover'];
@@ -40,4 +40,20 @@ export function applyPreset(config, id) {
   const preset = PRESETS.find((p) => p.id === id);
   if (!preset) return config;
   return Object.entries(preset.look).reduce((c, [k, v]) => (isMatrix(config) && k === 'results' ? c : setLook(c, k, v)), config);
+}
+/** The fill of each accent, for the swatches in the admin (which has none of the apps' styles). A test keeps these equal to core/style.css. */
+export const ACCENT_FILL = /** @type {Record<string, string>} */ ({ lagoon: '#0d7a85', tangerine: '#ff8a3d', blush: '#ffbfd0', mist: '#b9ccff' });
+/** The layouts where the cover picture is on the page. A drawing also shows in the results pane before there are results. */
+export const COVER_LAYOUTS = ['cover-left', 'cover-right', 'duotone', 'beside'];
+/** How many questions still need words for the sentence, out of how many can be in it. @param {any} config */
+export function sentenceWords(config) {
+  const inSentence = (config?.questions ?? []).filter((/** @type {any} */ q) => SENTENCE_TYPES.includes(q.type));
+  return { asked: config?.theme?.structure === 'sentence', total: inSentence.length, missing: inSentence.filter((/** @type {any} */ q) => !String(q.phrase ?? '').trim()).length };
+}
+/** Set one part of the quote. Empty parts are left out, and with nothing left there is no quote at all. @param {any} config @param {'text' | 'by' | 'role'} part @param {string} value */
+export function setQuote(config, part, value) {
+  const quote = { ...(config.quote ?? {}), [part]: value };
+  for (const k of Object.keys(quote)) if (!String(quote[k]).trim()) delete quote[k];
+  const { quote: _old, ...rest } = config;
+  return Object.keys(quote).length ? { ...rest, quote } : rest;
 }
