@@ -34,8 +34,8 @@ try {
   const step = async (id) => { await ev(`document.querySelector('[data-step-id=${id}]').click()`); await settle(); };
   const draft = () => ev('JSON.parse(localStorage["semastruct.draft"]).config');
   const card = (n) => `[data-section=questions] .qcard:nth-of-type(${n})`;
-  await go(`http://localhost:${port}/core/admin/`);
-  await waitFor('document.querySelector("#preview form")');
+  await go(`http://localhost:${port}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
+  await waitFor('PV().querySelector("form")');
   await ev('document.querySelector("[data-step-id=idea]").click()');
 
   console.log('Idea: name it and choose where the answers come from');
@@ -96,8 +96,8 @@ try {
   const built = await draft();
   check('the form built apps/adventure (its id comes from its name, and its questions are compared by position)', canonicalIds({ ...built, id: target.id }), canonicalIds(target));
   check('the checklist says everything checks out', await ev('document.querySelector(".checklist .sub")?.textContent'), 'Everything checks out.');
-  check('live validation says valid', await ev('document.getElementById("validity").textContent'), '✔ Valid');
-  check('the preview asks the three questions', await ev('document.querySelectorAll("#preview .field").length'), 3);
+  check('live validation says valid', await ev('document.getElementById("validity").textContent'), '✓ All good');
+  check('the preview asks the three questions', await ev('PV().querySelectorAll(".field").length'), 3);
   await ev(`document.querySelector('.checklist .actions .primary').click()`);
   await settle();
   check('Save accepts it', await ev('document.getElementById("status").textContent'), 'Saved in this browser. Use Run on its tile in the library to try it as a standalone app.');

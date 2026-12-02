@@ -5,42 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>semastruct admin</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="./admin.css" />
   </head>
-  <body class="admin-body" data-tab="build">
-    <header class="shell-top">
-      <div class="shell-row">
-        <h1 class="brand">semastruct <span>admin</span></h1>
-        <a class="home-link" href="../../">Home</a>
-      </div>
-      <div id="storage-warning" class="status error" role="alert" hidden></div>
-      <div id="status" class="status" role="status" aria-live="polite"></div>
-      <nav class="tabs" aria-label="Show">
-        <button type="button" data-tab="build" aria-pressed="true">Build</button>
-        <button type="button" data-tab="preview" aria-pressed="false">Preview</button>
-        <button type="button" data-tab="library" aria-pressed="false">Library</button>
+  <body class="admin-body" data-screen="home">
+    <header class="top">
+      <button type="button" class="word" id="brand" aria-label="semastruct admin, back to my apps">semastruct <span>admin</span></button>
+      <nav class="crumb" id="crumb" aria-label="You are here" hidden>
+        <span class="sep" aria-hidden="true">/</span><button type="button" class="link" data-action="home">My apps</button><span class="sep" aria-hidden="true">/</span><strong id="crumb-name"></strong>
       </nav>
-    </header>
-    <main class="admin">
-      <div class="admin-grid">
-        <button type="button" class="rail" data-unfold="library" hidden aria-label="Show the library">Library ›</button>
-        <aside id="library" aria-label="Library">
-          <div class="fold-head"><h2>Library</h2><button type="button" class="fold" data-fold="library" aria-label="Hide the library">‹ Hide</button></div>
-          <div id="lib-actions" class="lib-actions"></div><div id="lib-list"></div>
-        </aside>
-        <div id="editor"></div>
-        <aside class="preview-pane" aria-label="Preview">
-          <section class="panel">
-            <div class="preview-head"><h2>Preview</h2><span id="validity" class="validity" role="status"></span><button type="button" class="fold" data-fold="preview" aria-label="Hide the preview">Hide ›</button></div>
-            <p id="preview-note" class="notice" hidden></p>
-            <ul id="issues" class="issues" hidden></ul>
-            <div id="preview" class="preview"></div>
-          </section>
-        </aside>
-        <button type="button" class="rail" data-unfold="preview" hidden aria-label="Show the preview">‹ Preview</button>
+      <div class="end">
+        <span id="validity" class="chip" role="status" hidden></span>
+        <button type="button" class="btn ghost small" id="preview-toggle" hidden>Show preview</button>
+        <button type="button" class="btn primary small" id="save" hidden>Save</button>
+        <a class="link" id="home-link" href="../../">Home</a>
       </div>
+    </header>
+    <div id="storage-warning" class="status error" role="alert" hidden></div>
+    <main id="home" class="home" aria-label="My apps">
+      <h1>Your micro apps</h1>
+      <p class="lead">A few questions, a source of knowledge, and a result people can read. Start from scratch, or open an example and make it yours.</p>
+      <div id="lib-actions" class="actions"></div>
+      <div id="library"><div id="lib-list"></div></div>
     </main>
+    <div id="workspace" class="shell" data-step="idea" hidden>
+      <nav id="rail" class="rail" aria-label="Steps"></nav>
+      <div id="editor" class="stage"></div>
+      <aside id="drawer" class="drawer" aria-label="Preview" hidden>
+        <div class="drawer-head">
+          <b>Preview</b>
+          <div class="seg" id="view-seg" role="group" aria-label="What to look at"><button type="button" data-view="top" aria-pressed="true">Questions</button><button type="button" data-view="results" aria-pressed="false">Results</button></div>
+          <div class="seg" id="device-seg" role="group" aria-label="Device"><button type="button" data-device="desktop" aria-pressed="true">Desktop</button><button type="button" data-device="phone" aria-pressed="false">Phone</button></div>
+          <button type="button" class="mini" id="drawer-close" aria-label="Hide the preview">Hide</button>
+        </div>
+        <p id="preview-note" class="notice" hidden></p>
+        <div class="frame-wrap" id="frame-wrap"><div class="scaler" id="scaler"><iframe id="preview" title="Live preview of the app" src="./preview.html"></iframe></div></div>
+      </aside>
+    </div>
+    <div id="status" class="toast" role="status" aria-live="polite"></div>
     <noscript>The admin needs JavaScript.</noscript>
     <script type="module" src="./admin.js"></script>
   </body>

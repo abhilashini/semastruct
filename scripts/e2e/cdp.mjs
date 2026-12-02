@@ -77,6 +77,8 @@ export async function openBrowser({ width = 1300, height = 900 , steps = false }
   await send('Page.enable'); await send('Runtime.enable');
   // The old long-form flow is the default for the scripts; pass steps: true to see the stepper.
   if (!steps) await send('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage.setItem('semastruct.steps', 'all'); } catch {}" });
+  // The admin's preview is a window of its own. PV() is its document, so a check can look inside it as it would the page.
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: "window.PV = () => document.getElementById('preview')?.contentDocument ?? document.createDocumentFragment();" });
   await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // headless pages are unfocused by default, so focus events would not fire
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   return {
@@ -96,3 +98,7 @@ export function canonicalIds(config, matrix) {
   if (out.data_source?.params) out.data_source.params = Object.fromEntries(Object.entries(out.data_source.params).map(([k, v]) => [k, swap(v)]));
   return out;
 }
+
+/** A selector that starts with "#preview " looks inside the preview window; any other looks at the page. */
+export const docOf = (sel) => (String(sel).startsWith('#preview ') ? 'PV()' : 'document');
+export const selOf = (sel) => String(sel).replace(/#preview /g, '');

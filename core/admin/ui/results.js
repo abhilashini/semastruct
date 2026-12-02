@@ -1,9 +1,7 @@
 // @ts-check
-// The Results step, first half: what each result shows. One real result is drawn with sample content, and each
-// part of it can be switched on or off and pointed at a value from the source.
+// The Results step, first half: what each result shows. Each part of a result can be switched on or off and pointed at a value
+// from the source. The preview beside it shows the result as it will look.
 import { h } from '../../dom.js';
-import { get } from '../../registry.js';
-import { applyTheme } from '../../themes.js';
 import { fieldChoices, matchChoice, sampleOf, slotChoices } from '../fields.js';
 import { setIn } from '../model.js';
 import { textField } from './field.js';
@@ -12,31 +10,20 @@ const SLOTS = [['title', 'Headline'], ['subtitle', 'Small print'], ['image', 'Pi
 const OWN = '__own';
 /** The choices follow the source, so rebuild when it changes. */
 export const signature = (/** @type {any} */ config) => `${config.data_source?.type}:${config.data_source?.provider ?? ''}`;
-/** Stops the previous render's live updates. @type {(() => void) | undefined} */
-let stopLive;
 /** @param {ReturnType<typeof import('../state.js').createState>} state @param {{info?: Record<string, any>}} [ctx] */
 export function renderResults(state, ctx = {}) {
-  stopLive?.();
   const { config } = state.get();
   const kit = config.data_source?.type === 'api' ? ctx.info?.[config.data_source.provider] : undefined;
   const items = kit?.sample?.items ?? [];
   const choices = fieldChoices(config, ctx.info);
   /** The value a part had when it was switched off, so switching it on again brings it back. @type {Record<string, string>} */
   const remembered = {};
-  const preview = h('div', { class: 'result-sample', 'aria-label': 'One result, as it will look' });
   const rows = h('div', { class: 'stack' });
   const section = h('section', { class: 'panel step-panel' }, h('h2', {}, 'What does each result show?'),
-    h('p', { class: 'sub' }, 'This is one result, as it will look. Switch its parts on or off, and choose what each one shows.'), preview, rows);
+    h('p', { class: 'sub' }, 'Switch the parts of a result on or off, and choose what each one shows. The preview shows how it looks.'), rows);
   const fields = () => state.get().config.results?.fields ?? {};
   /** @param {string} key @param {string} value */
   const set = (key, value) => state.update((s) => ({ ...s, config: setIn(s.config, ['results', 'fields', key], value) }), 'text');
-  /** One real result, drawn by the app's own layout from the sample. */
-  function drawPreview() {
-    const { config: now } = state.get();
-    const layout = get('layout', now.results?.layout);
-    applyTheme(preview, now.theme); // the card wears the app's own look
-    preview.replaceChildren(items.length && layout ? layout.render([items[0]], fields()) : h('p', { class: 'hint' }, 'There is no example result for this source.'));
-  }
   function draw() {
     const now = fields();
     rows.replaceChildren(...SLOTS.map(([key, name]) => {
@@ -49,7 +36,6 @@ export function renderResults(state, ctx = {}) {
         if (toggle.checked) set(key, remembered[key] ?? options[0]?.value ?? '');
         else { remembered[key] = String(fields()[key] ?? ''); set(key, ''); }
         draw();
-        drawPreview();
       });
       const select = /** @type {HTMLSelectElement} */ (h('select', { id: `part-${key}`, disabled: !on, 'aria-label': `What ${name} shows` },
         on ? [
@@ -63,9 +49,8 @@ export function renderResults(state, ctx = {}) {
       select.addEventListener('change', () => {
         if (select.value === OWN) { set(key, fields()[key] ? String(fields()[key]) : ' '); draw(); /** @type {HTMLElement | null} */ (rows.querySelector(`#own-${key}`))?.focus(); }
         else { set(key, select.value); draw(); }
-        drawPreview();
       });
-      const text = textField({ label: `${name} text`, value: own ? value.trim() : '', hint: 'Plain words, with {{value}} where a result value should go, like "{{distance_m}} m away".', onInput: (v) => { set(key, v); drawPreview(); } });
+      const text = textField({ label: `${name} text`, value: own ? value.trim() : '', hint: 'Plain words, with {{value}} where a result value should go, like "{{distance_m}} m away".', onInput: (v) => { set(key, v); } });
       text.hidden = !own;
       text.querySelector('input')?.setAttribute('id', `own-${key}`);
       text.querySelector('label')?.setAttribute('for', `own-${key}`);
@@ -75,7 +60,5 @@ export function renderResults(state, ctx = {}) {
     }));
   }
   draw();
-  drawPreview();
-  stopLive = state.subscribe(() => drawPreview());
   return section;
 }

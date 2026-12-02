@@ -54,22 +54,25 @@ function freshConfig() {
 }
 const state = createState(restored ? { config: draft?.config, matrix: draft?.matrix, from: draft?.from ?? null } : { config: freshConfig(), from: null });
 
-// ---------- messages ----------
+// ---------- messages: a small toast at the bottom. The text stays in the element, so it can be read after it fades. ----------
+let toastTimer;
 /** @param {string} message @param {'ok' | 'warn' | 'error' | ''} [kind] */
 function say(message, kind = '') {
   const box = el('status');
   box.textContent = message;
-  box.className = `status ${kind}`.trim();
+  box.className = `toast show ${kind}`.trim();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove('show'), kind === 'error' ? 6000 : 3500);
 }
-
 /** A status message followed by a link, for "Created apps/x/. Open it". @param {string} message @param {string} href @param {string} label */
 function sayLink(message, href, label) {
   const box = el('status');
   box.replaceChildren(`${message} `, h('a', { href, target: '_blank', rel: 'noopener' }, label));
-  box.className = 'status ok';
+  box.className = 'toast show ok';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove('show'), 8000);
 }
-
-const preview = createPreview({ state, providers, previewRoot: el('preview'), validityEl: el('validity'), issuesEl: el('issues'), noteEl: el('preview-note'), info });
+const preview = createPreview({ state, providers, frame: /** @type {HTMLIFrameElement} */ (el('preview')), wrap: el('frame-wrap'), validityEl: el('validity'), noteEl: el('preview-note'), info });
 /** @param {{path: string, message: string}[]} issues */
 const showIssues = (issues) => preview.showIssues(issues);
 
@@ -96,35 +99,61 @@ function discardOk() {
   return false;
 }
 
-// ---------- narrow screens: tabs choose which column shows ----------
-/** @param {string} name */
-function showTab(name) {
-  document.body.dataset.tab = name;
-  for (const b of document.querySelectorAll('.tabs [data-tab]')) b.setAttribute('aria-pressed', String(/** @type {HTMLElement} */ (b).dataset.tab === name));
+// ---------- two screens: My apps, and the editor. The preview slides in beside the editor. ----------
+/** @type {boolean | null} null: the step decides whether the preview is open; true or false: the author chose */
+let previewChoice = null;
+let currentStep = 'idea';
+let showingAll = false;
+/** @param {'home' | 'editor'} name */
+function showScreen(name) {
+  document.body.dataset.screen = name;
+  el('home').hidden = name !== 'home';
+  el('workspace').hidden = name !== 'editor';
+  for (const id of ['crumb', 'validity', 'preview-toggle', 'save']) el(id).hidden = name !== 'editor';
+  el('home-link').hidden = name === 'editor';
+  if (name === 'home') refreshLibrary();
+  else syncDrawer();
 }
-for (const b of document.querySelectorAll('.tabs [data-tab]')) b.addEventListener('click', () => showTab(/** @type {HTMLElement} */ (b).dataset.tab ?? 'build'));
-
-// ---------- wide screens: the library and the preview can be folded away to give the editor room ----------
-const PANELS_KEY = 'semastruct.hidden-panels';
-/** @type {string[]} */
-let hiddenPanels = [];
-try { hiddenPanels = JSON.parse(localStorage.getItem(PANELS_KEY) ?? '[]').filter((/** @type {any} */ p) => p === 'library' || p === 'preview'); } catch { /* storage may be blocked: the panels just start open */ }
-function showPanels() {
-  for (const name of ['library', 'preview']) {
-    const hidden = hiddenPanels.includes(name);
-    document.body.toggleAttribute(`data-hide-${name}`, hidden);
-    /** @type {HTMLElement | null} */ (document.querySelector(`[data-unfold="${name}"]`))?.toggleAttribute('hidden', !hidden);
-  }
+/** The preview is open on the steps where seeing the app helps, always open in Look, and the author can overrule it for the rest of the step. */
+function previewOpen() {
+  if (currentStep === 'look' && !showingAll) return true;
+  return previewChoice ?? ['questions', 'results', 'notes'].includes(currentStep);
 }
-/** @param {string} name @param {boolean} hide */
-function fold(name, hide) {
-  hiddenPanels = hide ? [...new Set([...hiddenPanels, name])] : hiddenPanels.filter((p) => p !== name);
-  try { localStorage.setItem(PANELS_KEY, JSON.stringify(hiddenPanels)); } catch { /* not saved: it still works for this visit */ }
-  showPanels();
+function syncDrawer() {
+  const open = previewOpen();
+  const shell = el('workspace');
+  shell.dataset.step = currentStep;
+  shell.toggleAttribute('data-all', showingAll);
+  shell.dataset.preview = open ? 'open' : 'closed';
+  el('drawer').hidden = !open;
+  const toggle = el('preview-toggle');
+  toggle.textContent = open ? 'Hide preview' : 'Show preview';
+  toggle.hidden = document.body.dataset.screen !== 'editor' || (currentStep === 'look' && !showingAll);
+  if (open) requestAnimationFrame(() => preview.fit());
 }
-for (const b of document.querySelectorAll('[data-fold]')) b.addEventListener('click', () => fold(/** @type {HTMLElement} */ (b).dataset.fold ?? '', true));
-for (const b of document.querySelectorAll('[data-unfold]')) b.addEventListener('click', () => fold(/** @type {HTMLElement} */ (b).dataset.unfold ?? '', false));
-showPanels();
+/** @param {string} step @param {boolean} all */
+function onStep(step, all) {
+  if (step !== currentStep) previewChoice = null; // a new step starts from what suits it
+  currentStep = step;
+  showingAll = all;
+  syncDrawer();
+}
+el('preview-toggle').addEventListener('click', () => { previewChoice = !previewOpen(); syncDrawer(); });
+el('drawer-close').addEventListener('click', () => { previewChoice = false; syncDrawer(); });
+for (const b of document.querySelectorAll('#device-seg button')) b.addEventListener('click', () => {
+  const device = /** @type {'desktop' | 'phone'} */ (/** @type {HTMLElement} */ (b).dataset.device ?? 'desktop');
+  for (const x of document.querySelectorAll('#device-seg button')) x.setAttribute('aria-pressed', String(x === b));
+  preview.setDevice(device);
+});
+for (const b of document.querySelectorAll('#view-seg button')) b.addEventListener('click', () => {
+  for (const x of document.querySelectorAll('#view-seg button')) x.setAttribute('aria-pressed', String(x === b));
+  preview.scrollTo(/** @type {'top' | 'results'} */ (/** @type {HTMLElement} */ (b).dataset.view ?? 'top'));
+});
+el('brand').addEventListener('click', () => showScreen('home'));
+for (const b of document.querySelectorAll('[data-action="home"]')) b.addEventListener('click', () => showScreen('home'));
+el('save').addEventListener('click', () => save());
+state.subscribe((s) => { el('crumb-name').textContent = String(s.config?.title ?? ''); });
+el('crumb-name').textContent = String(state.get().config?.title ?? '');
 // ---------- rendering ----------
 
 const sections = createSections(el('editor'), state, { providers: names, info, takenIds: () => [...store.list().map((a) => a.id), ...repo.map((a) => a.id)] }, [
@@ -155,7 +184,7 @@ function refreshLibrary() {
 function load(next) {
   state.set(next, 'load');
   jsonPanel.reset();
-  showTab('build'); // on a narrow screen, opening an app from the library goes to the editor
+  showScreen('editor'); // opening an app, or starting one, goes to the editor
   refreshLibrary();
 }
 
@@ -309,8 +338,8 @@ fileInput.addEventListener('change', () => {
 const canGenerate = await fetch('/__dev/ping').then((r) => r.ok).catch(() => false);
 
 el('lib-actions').append(
-  h('button', { type: 'button', class: 'primary', onclick: newApp }, 'New app'),
-  h('button', { type: 'button', class: 'secondary', onclick: () => fileInput.click() }, 'Import'),
+  h('button', { type: 'button', class: 'primary', 'data-action': 'new', onclick: newApp }, '\uff0b New app'),
+  h('button', { type: 'button', class: 'secondary', 'data-action': 'import', onclick: () => fileInput.click() }, 'Import a file'),
   fileInput,
 );
 
@@ -328,8 +357,8 @@ state.subscribe((s) => {
 sections.rebuildAll();
 const jsonPanel = createJsonPanel(state);
 el('editor').append(jsonPanel.el);
-createStepper({ editor: el('editor'), state, providers, storage: pickStorage(), jsonEl: jsonPanel.el, actions: { save, exportApp, generate: canGenerate ? generate : undefined } });
+createStepper({ editor: el('editor'), rail: el('rail'), state, providers, storage: pickStorage(), jsonEl: jsonPanel.el, actions: { save, exportApp, generate: canGenerate ? generate : undefined }, onStep });
 preview.run();
 refreshLibrary();
-
+showScreen(restored ? 'editor' : 'home');
 if (restored) say('Restored your last working copy.', 'ok');

@@ -1,5 +1,5 @@
-// Checks the library tiles in a real browser: click to open, Run on the tile only, a menu for Duplicate and
-// Delete, and keyboard use. Writes nothing to your repo (runs against a temp copy).
+// Checks My apps in a real browser: it is the first screen, a card opens an editable copy, a card without a picture still works,
+// Run is on the card only, a menu for Duplicate and Delete, the way back, and keyboard use. Writes nothing to your repo (runs against a temp copy).
 //   npm run e2e:library
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
@@ -25,25 +25,32 @@ try {
   const typeTitle = (v) => ev(`(() => { const l = [...document.querySelectorAll('[data-section=idea] label')].find(l => l.textContent === 'Give it a name'); const i = document.getElementById(l.htmlFor); i.value = ${JSON.stringify(v)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   const toolbar = (label) => ev(`[...document.querySelectorAll('.checklist .actions button')].find(b => b.textContent === ${JSON.stringify(label)}).click()`); // Save lives in the Share step
   await go(`http://localhost:${port}/core/admin/`);
-  await waitFor('document.querySelector("#preview form")');
-
+  await waitFor('PV().querySelector("form")');
+  const screen = () => ev('document.body.dataset.screen');
+  const shown = (sel) => ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return r.width > 0 && r.height > 0; })()`);
+  console.log('my apps is the first screen');
+  check('you start on My apps, with New app and Import, and no editor', [await screen(), await shown('#home'), await shown('#workspace'), await ev(`[...document.querySelectorAll('#lib-actions button')].map(b => b.textContent.replace(/^[^A-Za-z]+/, ''))`)], ['home', true, false, ['New app', 'Import a file']]);
+  check('nothing saved yet says so kindly', await ev(`document.querySelector('#library .empty')?.textContent.includes('Nothing saved yet')`), true);
   console.log('built-in apps');
   const built = await tiles();
   check('every built-in app is a tile (apps added later may be there too)', ['Micro Adventure Planner', 'STAR Answer Coach', 'Workout picker', 'Workout picker (Admin UI version)'].every((t) => built.includes(t)), true);
   check('there are no "Open" or "Open copy" buttons any more', await ev('[...document.querySelectorAll("#library button")].some(b => /^Open/.test(b.textContent))'), false);
+  check('an example without a picture still has a card, with a blank thumbnail', await ev(`(() => { const r = ${tile('Workout picker')}; const art = r.querySelector('.art'); return [!!art, art.querySelector('img') === null, art.getBoundingClientRect().height > 40]; })()`), [true, true, true]);
   check('a built-in tile has a Run link and no menu', await ev(`(() => { const r = ${tile('Workout picker')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab')]; })()`), ['../../apps/workout/', false]);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`);
   await waitFor('document.querySelector("[data-section=idea] input").value === "Workout picker"');
-  check('clicking the tile opens an editable copy', [await field('Give it a name'), (await status()).includes('editable copy') || (await status()).includes('copy')], ['Workout picker', true]);
+  check('clicking the card goes to the editor, with an editable copy', [await screen(), await shown('#workspace'), await shown('#home'), await field('Give it a name'), (await status()).includes('editable copy') || (await status()).includes('copy')], ['editor', true, false, 'Workout picker', true]);
 
   console.log('saving, then the tile of a saved app');
   await typeTitle('Library test'); 
   await sleep(300);
   await toolbar('Save'); await sleep(300);
-  check('there is no Run link outside the tiles, before or after saving', await ev('!document.querySelector("#lib-actions a, .shell-top a:not(.home-link)")'), true);
+  check('there is no Run link outside the tiles, before or after saving', await ev('!document.querySelector("#lib-actions a, .top a:not(#home-link)")'), true);
   check('the saved app has a tile with Run and a menu', await ev(`(() => { const r = ${tile('Library test')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab'), r.classList.contains('current')]; })()`), ['run.html?app=library-test', true, true]);
   check('Duplicate and Delete are not visible until the menu opens', await ev(`(() => { const r = ${tile('Library test')}; const m = r.querySelector('.tile-menu'); return [m.hidden, getComputedStyle(m).display]; })()`), [true, 'none']);
 
+  await ev(`document.querySelector('[data-action="home"]').click()`);
+  check('My apps in the top bar goes back, and the saved app is there', [await screen(), await shown('#home'), await ev(`${tile('Library test')}.getBoundingClientRect().height > 100`)], ['home', true, true]);
   console.log('the menu');
   await ev(`${tile('Library test')}.querySelector('.kebab').click()`);
   check('the menu opens, with the two actions', await ev(`(() => { const r = ${tile('Library test')}; return [!r.querySelector('.tile-menu').hidden, r.querySelector('.kebab').getAttribute('aria-expanded'), [...r.querySelectorAll('[role=menuitem]')].map(i => i.textContent)]; })()`), [true, 'true', ['Duplicate', 'Delete']]);
@@ -86,9 +93,11 @@ try {
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     await sleep(400);
   };
+  await ev(`document.querySelector('[data-action="home"]').click()`);
   await ev(`${tile('Library test')}.querySelector('.app-main').focus()`);
   await enter();
   check('Enter on a focused tile works like a click (here it asks about the unsaved copy first)', [(await status()).startsWith('You have unsaved changes'), await field('Give it a name')], [true, 'Workout picker']);
+  await ev(`document.querySelector('[data-action="home"]').click()`);
   await ev(`${tile('Library test')}.querySelector('.app-main').focus()`);
   await enter();
   check('Enter again opens it', await field('Give it a name'), 'Library test');

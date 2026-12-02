@@ -2,7 +2,7 @@
 // with the reason for each response, and see typos and missing combinations called out. Writes nothing.
 //   npm run e2e:matrix
 import { fileURLToPath } from 'node:url';
-import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { checker, freePort, openBrowser, sleep, startServer, docOf, selOf } from './cdp.mjs';
 import { repliesTable } from './replies-table.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const port = await freePort();
@@ -15,20 +15,20 @@ try {
   const { ev, go, waitFor } = b;
   const J = JSON.stringify;
   const settle = () => sleep(400);
-  const q = (sel) => ev(`document.querySelector(${J(sel)})?.textContent ?? null`);
-  const click = (sel, text) => ev(`(() => { const bs = [...document.querySelectorAll(${J(sel)})].filter(b => ${text === undefined ? 'true' : `b.textContent.replace(/^[✓+] ?/, '').trim() === ${J(text)} || b.getAttribute('aria-label') === ${J(text)} || b.textContent.trim() === ${J(text)}`}); if (!bs[0]) throw new Error(${J('nothing to click: ' + sel + ' ' + text)}); bs[0].click(); })()`);
-  const set = (sel, value, event = 'input') => ev(`(() => { const c = document.querySelector(${J(sel)}); if (!c) throw new Error(${J('no ' + sel)}); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
+  const q = (sel) => ev(`${docOf(sel)}.querySelector(${J(selOf(sel))})?.textContent ?? null`);
+  const click = (sel, text) => ev(`(() => { const bs = [...${docOf(sel)}.querySelectorAll(${J(selOf(sel))})].filter(b => ${text === undefined ? 'true' : `b.textContent.replace(/^[✓+] ?/, '').trim() === ${J(text)} || b.getAttribute('aria-label') === ${J(text)} || b.textContent.trim() === ${J(text)}`}); if (!bs[0]) throw new Error(${J('nothing to click: ' + sel + ' ' + text)}); bs[0].click(); })()`);
+  const set = (sel, value, event = 'input') => ev(`(() => { const c = ${docOf(sel)}.querySelector(${J(selOf(sel))}); if (!c) throw new Error(${J('no ' + sel)}); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
   const label = (scope, text, nth = 0) => `(() => { const ls = [...document.querySelectorAll(${J(scope + ' label')})].filter(l => l.textContent.trim() === ${J(text)}); const l = ls[${nth}]; if (!l) throw new Error(${J('no label ' + text)}); return l.htmlFor ? document.getElementById(l.htmlFor) : l.querySelector('input'); })()`;
   const fill = (scope, text, value, nth = 0, event = 'input') => ev(`(() => { const c = ${label(scope, text, nth)}; c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
   const matrix = () => ev('JSON.parse(localStorage["semastruct.draft"]).matrix');
   const step = async (id) => { await click(`[data-step-id=${id}]`); await settle(); };
-  await go(`http://localhost:${port}/core/admin/`);
-  await waitFor('document.querySelector("#preview form")');
+  await go(`http://localhost:${port}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
+  await waitFor('PV().querySelector("form")');
 
   console.log('a matrix app');
   await fill('[data-section=idea]', 'Give it a name', 'Calm helper');
   await set('#source-select', '__matrix', 'change'); await settle();
-  check('the Replies step appears, and the layout is the response layout', [await ev(`[...document.querySelectorAll('.stepper .step')].map(b => b.dataset.stepId).join()`), (JSON.parse(await ev('localStorage["semastruct.draft"]')).config.results)], ['idea,questions,notes,look,publish', { layout: 'response', fields: {} }]);
+  check('the Replies step appears, and the layout is the response layout', [await ev(`[...document.querySelectorAll('.rail .step')].map(b => b.dataset.stepId).join()`), (JSON.parse(await ev('localStorage["semastruct.draft"]')).config.results)], ['idea,questions,notes,look,publish', { layout: 'response', fields: {} }]);
   await step('questions');
   const card = (n) => `[data-section=questions] .qcard:nth-of-type(${n})`;
   // a question's id is made from the words it is created with; these short words give the ids the responses use
@@ -72,14 +72,14 @@ try {
   await t.click('[data-remove="3"]'); await settle();
   check('Remove takes the reply out', (await matrix()).entries.length, 3);
   console.log('what a visitor sees: results follow the answers at once');
-  await ev(`(() => { const r = document.querySelectorAll('#preview .choice input'); r[0].click(); r[3].click(); })()`);
-  await waitFor(`document.querySelector("#preview .response")`);
+  await ev(`(() => { const r = PV().querySelectorAll('.choice input'); r[0].click(); r[3].click(); })()`);
+  await waitFor(`PV().querySelector(".response")`);
   await settle();
-  check('Anxious gets the steps and the tip, with no "Because you chose" line', [await ev(`[...document.querySelectorAll('#preview .response > *')].map(e => e.className)`), await q('#preview .block-reco p')], [['block-steps', 'block-reco'], 'Spend 5 minutes on it.']);
-  await ev(`(() => { const r = document.querySelectorAll('#preview .choice input'); r[1].click(); })()`); await settle();
-  check('changing an answer changes the results with no button pressed', await ev(`[...document.querySelectorAll('#preview .response > *')].map(e => e.className)`), ['block-steps', 'block-text']);
+  check('Anxious gets the steps and the tip, with no "Because you chose" line', [await ev(`[...PV().querySelectorAll('.response > *')].map(e => e.className)`), await q('#preview .block-reco p')], [['block-steps', 'block-reco'], 'Spend 5 minutes on it.']);
+  await ev(`(() => { const r = PV().querySelectorAll('.choice input'); r[1].click(); })()`); await settle();
+  check('changing an answer changes the results with no button pressed', await ev(`[...PV().querySelectorAll('.response > *')].map(e => e.className)`), ['block-steps', 'block-text']);
   await t.add({ when: { mood: 'Restless' }, text: 'Walk for a minute.' }); await settle();
-  check('adding a reply keeps the answers chosen in the preview', await ev(`[...document.querySelectorAll('#preview .choice input')].filter(i => i.checked).length`), 2);
+  check('adding a reply keeps the answers chosen in the preview', await ev(`[...PV().querySelectorAll('.choice input')].filter(i => i.checked).length`), 2);
   console.log('mistakes are caught');
   await click('[data-tab=json]'); await settle();
   await ev(`(() => { const t = document.querySelector('#matrix-json'); t.value = t.value.replace('"Anxious"', '"Anxous"'); t.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle();

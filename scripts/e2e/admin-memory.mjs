@@ -1,7 +1,7 @@
 // Walks the "Memory tricks" demo exactly as a person would: real question wording, replies built in the table. No JSON pasted.
 //   npm run e2e:memory
 import { fileURLToPath } from 'node:url';
-import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { checker, freePort, openBrowser, sleep, startServer, docOf, selOf } from './cdp.mjs';
 import { repliesTable } from './replies-table.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const port = await freePort();
@@ -18,15 +18,15 @@ try {
   const { ev, go, waitFor } = b;
   const J = JSON.stringify;
   const settle = () => sleep(300);
-  const q = (sel) => ev(`document.querySelector(${J(sel)})?.textContent ?? null`);
-  const click = (sel, text) => ev(`(() => { const bs = [...document.querySelectorAll(${J(sel)})].filter(b => ${text === undefined ? 'true' : `b.textContent.replace(/^[✓+] ?/, '').trim() === ${J(text)} || b.getAttribute('aria-label') === ${J(text)}`}); if (!bs[0]) throw new Error(${J('nothing to click: ' + sel + ' ' + text)}); bs[0].click(); })()`);
-  const set = (sel, value, event = 'input') => ev(`(() => { const c = document.querySelector(${J(sel)}); if (!c) throw new Error(${J('no ' + sel)}); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
+  const q = (sel) => ev(`${docOf(sel)}.querySelector(${J(selOf(sel))})?.textContent ?? null`);
+  const click = (sel, text) => ev(`(() => { const bs = [...${docOf(sel)}.querySelectorAll(${J(selOf(sel))})].filter(b => ${text === undefined ? 'true' : `b.textContent.replace(/^[✓+] ?/, '').trim() === ${J(text)} || b.getAttribute('aria-label') === ${J(text)}`}); if (!bs[0]) throw new Error(${J('nothing to click: ' + sel + ' ' + text)}); bs[0].click(); })()`);
+  const set = (sel, value, event = 'input') => ev(`(() => { const c = ${docOf(sel)}.querySelector(${J(selOf(sel))}); if (!c) throw new Error(${J('no ' + sel)}); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
   const control = (scope, text, nth = 0) => `(() => { const ls = [...document.querySelectorAll(${J(scope + ' label')})].filter(l => l.textContent.trim() === ${J(text)}); const l = ls[${nth}]; if (!l) throw new Error(${J('no label ' + text + ' in ' + scope)}); return l.htmlFor ? document.getElementById(l.htmlFor) : l.querySelector('input'); })()`;
   const fill = (scope, text, value, nth = 0) => ev(`(() => { const c = ${control(scope, text, nth)}; c.value = ${J(value)}; c.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   const step = async (id) => { await click(`[data-step-id=${id}]`); await settle(); };
   const draft = () => ev('JSON.parse(localStorage["semastruct.draft"])');
-  await go(`http://localhost:${port}/core/admin/`);
-  await waitFor('document.querySelector("#preview form")');
+  await go(`http://localhost:${port}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
+  await waitFor('PV().querySelector("form")');
   console.log('1. the idea');
   await fill('[data-section=idea]', 'Give it a name', 'Memory tricks');
   await set('#source-select', '__matrix', 'change'); await settle();
@@ -57,8 +57,8 @@ try {
   check('eight rows, each with its answers and one thing to show', m.entries.map((e) => [Object.values(e.match).join('+'), e.content[0].type]), [['', 'steps'], ['a list', 'recommendation'], ['steps in order', 'recommendation'], ['a new word', 'recommendation'], ['a name or face', 'recommendation'], ['pictures', 'text'], ['sounds and rhythm', 'text'], ['stories', 'text']]);
   check('every kind of thing and every way of learning has a reply, so all 12 combinations are covered', (await q('[data-coverage]')).includes('12 have a reply'), true);
   console.log('4. what a visitor sees');
-  await ev(`(() => { const r = document.querySelectorAll('#preview .choice input'); r[2].click(); r[5].click(); })()`);
-  await waitFor('document.querySelector("#preview .response")'); await settle();
+  await ev(`(() => { const r = PV().querySelectorAll('.choice input'); r[2].click(); r[5].click(); })()`);
+  await waitFor('PV().querySelector(".response")'); await settle();
   check('"a new word" and "sounds and rhythm" get the steps, the keyword method and the sound tip', [await q('#preview .block-reco h3'), (await q('#preview .response')).includes('Chunk it'), (await q('#preview .response')).includes('with a beat')], ['Keyword method', true, true]);
 } catch (err) {
   console.error('FAILED', err instanceof Error ? err.message : err);

@@ -50,8 +50,8 @@ try {
   const settle = () => sleep(450); // live validation and the preview wait 250 ms after an edit
 
   console.log('1. build the app in the form');
-  await go(`${base}/core/admin/`);
-  await waitFor('document.querySelector("#preview form")');
+  await go(`${base}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
+  await waitFor('PV().querySelector("form")');
   await setf('[data-section=idea]', 'Give it a name', APP.title);
   await setf('[data-section=idea]', 'What does it promise a visitor?', 'Tell us how you feel and get workout videos that fit.');
 
@@ -97,17 +97,17 @@ try {
   const repoWorkout = JSON.parse(readFileSync(join(work, 'apps/workout/config.json'), 'utf8'));
   const built = await draft();
   check('the form produced exactly the workout app (only id and title differ)', { ...built, id: repoWorkout.id, title: repoWorkout.title }, repoWorkout);
-  check('live validation says valid', await ev('document.getElementById("validity").textContent'), '✔ Valid');
+  check('live validation says valid', await ev('document.getElementById("validity").textContent'), '✓ All good');
 
   console.log('2. preview');
-  check('the preview shows the real app', await ev('[document.querySelector("#preview h1").textContent, document.querySelectorAll("#preview .field").length]'), [APP.title, 4]);
+  check('the preview shows the real app', await ev('[PV().querySelector("h1").textContent, PV().querySelectorAll(".field").length]'), [APP.title, 4]);
   check('quota note is shown before anything is searched', (await ev('document.getElementById("preview-note").textContent')).includes('100 of the 10,000'), true);
-  check('before any search, the preview shows labelled sample results', await ev('[!!document.querySelector("#preview .sample-note"), document.querySelectorAll("#preview .card").length > 0, document.querySelector("#preview button.primary").textContent]'), [true, true, 'Run live']);
+  check('before any search, the preview shows labelled sample results', await ev('[!!PV().querySelector(".sample-note"), PV().querySelectorAll(".card").length > 0, PV().querySelector("button.primary").textContent]'), [true, true, 'Run live']);
   if (SEARCH) {
-    await ev(`(() => { const r = (n, i) => document.querySelectorAll('#preview input[name="' + n + '"]')[i].click(); r('q-energy', 0); r('q-goal', 3); document.querySelector('#preview form').requestSubmit(); })()`);
-    await waitFor('!document.querySelector("#preview .sample-note")', 20000);
-    await waitFor('document.querySelectorAll("#preview .card").length > 0 || document.querySelector("#preview .status.error")', 20000);
-    check('a real search from the preview replaces the sample with live video cards', await ev('[!document.querySelector("#preview .sample-note"), document.querySelectorAll("#preview .card").length > 0]'), [true, true]);
+    await ev(`(() => { const r = (n, i) => document.querySelectorAll('#preview input[name="' + n + '"]')[i].click(); r('q-energy', 0); r('q-goal', 3); PV().querySelector('form').requestSubmit(); })()`);
+    await waitFor('!PV().querySelector(".sample-note")', 20000);
+    await waitFor('PV().querySelectorAll(".card").length > 0 || PV().querySelector(".status.error")', 20000);
+    check('a real search from the preview replaces the sample with live video cards', await ev('[!PV().querySelector(".sample-note"), PV().querySelectorAll(".card").length > 0]'), [true, true]);
   } else console.log('    (preview search skipped: pass --search to spend YouTube quota)');
 
   console.log('3. save, run');
@@ -117,12 +117,12 @@ try {
   check('there is no Run link outside the tiles', await ev('!document.querySelector("#lib-actions a, .shell-top a:not(.home-link)")'), true);
   const href = await ev('document.querySelector("#library .app-row.current a")?.getAttribute("href")');
   check('the app\'s tile has a Run link to the runner', href, `run.html?app=${APP.id}`);
-  await go(`${base}/core/admin/${href}`);
+  await go(`${base}/core/admin/${href}`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
   await waitFor('document.querySelector("form")');
   check('the runner opens the saved app with its banner', await ev('[document.querySelector("h1").textContent, document.getElementById("banner").textContent.startsWith("Saved in this browser only")]'), [APP.title, true]);
 
   console.log('4. export');
-  await go(`${base}/core/admin/`); await waitFor('document.querySelector("#preview form")');
+  await go(`${base}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`); await waitFor('PV().querySelector("form")');
   await ev(`window.__bundle = null; const orig = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { fetch(this.href).then(r => r.text()).then(t => { window.__bundle = { name: this.download, text: t }; }); return; } return orig.call(this); };`);
   await toolbar('Export');
   await waitFor('window.__bundle');
@@ -140,7 +140,7 @@ try {
   check('...and writes the same config the admin built', JSON.parse(readFileSync(join(scratch, APP.id, 'config.json'), 'utf8')), built);
 
   console.log(INTO_REPO ? '6. Generate into THIS repo' : '6. Generate (temp copy)');
-  await go(`${base}/core/admin/`); await waitFor('document.querySelector("#preview form")');
+  await go(`${base}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`); await waitFor('PV().querySelector("form")');
   check('the draft is still there after a reload', await ev('document.querySelector("[data-section=idea] input").value'), APP.title);
   await toolbar('Create the app folder'); await sleep(900);
   check('Generate reports the folder', (await status()).startsWith(`Created apps/${APP.id}/ (3 files).`), true);

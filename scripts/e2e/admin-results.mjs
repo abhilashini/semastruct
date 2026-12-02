@@ -3,7 +3,7 @@
 //   npm run e2e:results
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { checker, freePort, openBrowser, sleep, startServer, docOf, selOf } from './cdp.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const port = await freePort();
 const server = startServer({ cwd: ROOT, port });
@@ -20,12 +20,12 @@ try {
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__proxy = []; const f = window.fetch; window.fetch = (u, ...r) => { if (String(u).startsWith('/api/proxy')) { window.__proxy.push(String(u)); return Promise.resolve(new Response(JSON.stringify({ items: [{ name: 'Live Result Cafe', distance_m: 42, osm: 'node/1', kind: 'amenity=cafe' }], meta: {} }), { status: 200 })); } return f(u, ...r); };` });
   const draft = () => ev('JSON.parse(localStorage["semastruct.draft"]).config');
   let c;
-  const q = (sel) => ev(`document.querySelector(${J(sel)})?.textContent ?? null`);
-  const click = (sel) => ev(`document.querySelector(${J(sel)}).click()`);
-  const set = (sel, value, event = 'input') => ev(`(() => { const c = document.querySelector(${J(sel)}); if (!c) throw new Error(${J('no ' + sel)}); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
+  const q = (sel) => ev(`${docOf(sel)}.querySelector(${J(selOf(sel))})?.textContent ?? null`);
+  const click = (sel) => ev(`${docOf(sel)}.querySelector(${J(selOf(sel))}).click()`);
+  const set = (sel, value, event = 'input') => ev(`(() => { const c = ${docOf(sel)}.querySelector(${J(selOf(sel))}); if (!c) throw new Error(${J('no ' + sel)}); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
   const step = async (id) => { await click(`[data-step-id=${id}]`); await settle(); };
-  await go(`http://localhost:${port}/core/admin/`);
-  await waitFor('document.querySelector("#preview form")');
+  await go(`http://localhost:${port}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
+  await waitFor('PV().querySelector("form")');
   await set('#source-select', 'places', 'change'); await settle();
   await step('questions');
   for (const name of ['city', 'tag']) { await click(`[data-param=${name}] .seg button`); await settle(); }
@@ -33,24 +33,24 @@ try {
 
   check('switching source gave the results the new source\'s own fields, not the old one\'s', (await draft()).results.fields, { title: 'name', subtitle: 'kind', link: 'https://www.openstreetmap.org/{{osm}}' });
   console.log('the preview is honest about being a sample');
-  check('sample results show before anything is searched, labelled as a sample', [await ev(`!!document.querySelector('#preview .sample-note')`), (await q('#preview .sample-note')).includes('Sample data')], [true, true]);
+  check('sample results show before anything is searched, labelled as a sample', [await ev(`!!PV().querySelector('.sample-note')`), (await q('#preview .sample-note')).includes('Sample data')], [true, true]);
   check('the button invites a real search', await q('#preview button.primary'), 'Run live');
 
   console.log('results: one real result, with its parts');
   await step('results');
   const first = sample[0];
-  check('one real result is drawn from the sample, in the chosen layout', [await ev(`document.querySelectorAll('.result-sample .card').length`), (await q('.result-sample')).includes(first.name)], [1, true]);
+  check('the preview shows the sample results in the chosen layout, with the first one among them', [await ev(`PV().querySelectorAll('.sample .row, .sample .card').length > 0`), (await q('#preview .sample')).includes(first.name)], [true, true]);
   check('the headline is always shown; the other parts have a switch', [await ev(`document.getElementById('show-title').disabled`), await ev(`document.getElementById('show-link').disabled`)], [true, false]);
   const part = (key, value) => set(`#part-${key}`, value, 'change');
   await part('subtitle', 'distance_m'); await settle();
-  check('a part shows a value picked from the source, with a real example in the list', [(await draft()).results.fields.subtitle, await ev(`[...document.querySelectorAll('#part-subtitle option')].some(o => o.textContent.includes('${first.distance_m}'))`), (await q('.result-sample')).includes(String(first.distance_m))], ['distance_m', true, true]);
+  check('a part shows a value picked from the source, with a real example in the list', [(await draft()).results.fields.subtitle, await ev(`[...document.querySelectorAll('#part-subtitle option')].some(o => o.textContent.includes('${first.distance_m}'))`), (await q('#preview .sample')).includes(String(first.distance_m))], ['distance_m', true, true]);
   await click('#show-link'); await settle();
-  check('switching a part off removes it from the result and the card', [(await draft()).results.fields.link, await ev(`!!document.querySelector('.result-sample a[href*="openstreetmap"]')`)], [undefined, false]);
+  check('switching a part off removes it from the result in the preview', [(await draft()).results.fields.link, await ev(`!!PV().querySelector('.sample a[href*="openstreetmap"]')`)], [undefined, false]);
   await click('#show-link'); await settle();
-  check('switching it on again brings back what it showed', [(await draft()).results.fields.link, await ev(`!!document.querySelector('.result-sample a[href*="openstreetmap"]')`)], ['https://www.openstreetmap.org/{{osm}}', true]);
+  check('switching it on again brings back what it showed', [(await draft()).results.fields.link, await ev(`!!PV().querySelector('.sample a[href*="openstreetmap"]')`)], ['https://www.openstreetmap.org/{{osm}}', true]);
   await part('subtitle', '__own'); await settle();
-  await set('#own-subtitle', '{{distance_m}} m away');
-  check('a part can say its own words, with a result value in them', [(await draft()).results.fields.subtitle, (await q('.result-sample')).includes(`${first.distance_m} m away`)], ['{{distance_m}} m away', true]);
+  await set('#own-subtitle', '{{distance_m}} m away'); await settle();
+  check('a part can say its own words, with a result value in them', [(await draft()).results.fields.subtitle, (await q('#preview .sample')).includes(`${first.distance_m} m away`)], ['{{distance_m}} m away', true]);
   check('a part with no suitable value offers none (this source has no pictures)', [await ev(`document.querySelectorAll('#part-image option').length`), await ev(`document.getElementById('show-image').checked`)], [1, false]);
 
   console.log('order and amount');
@@ -60,13 +60,13 @@ try {
   c = await draft();
   check('they set the sort and the limit in the config', [c.transform.sort, c.transform.limit], [{ path: 'distance_m', dir: 'desc' }, 2]);
   await settle();
-  check('the preview follows: two results, farthest first', await ev(`[...document.querySelectorAll('#preview .sample .row strong, #preview .sample .card h3')].map(e => e.textContent)`), farthest);
+  check('the preview follows: two results, farthest first', await ev(`[...PV().querySelectorAll('.sample .row strong, .sample .card h3')].map(e => e.textContent)`), farthest);
 
   console.log('run live');
-  await ev(`(() => { const i = document.querySelector('#preview input[type=text]'); i.value = 'Pune'; i.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#preview .choice input').click(); })()`);
+  await ev(`(() => { const i = PV().querySelector('input[type=text]'); i.value = 'Pune'; i.dispatchEvent(new Event('input', { bubbles: true })); PV().querySelector('.choice input').click(); })()`);
   await click('#preview button.primary');
-  await waitFor('!document.querySelector("#preview .sample-note")');
-  check('Run live replaces the sample with the (faked) search', [await ev(`document.querySelectorAll('#preview .sample').length`), await ev(`window.__proxy.length`)], [0, 1]);
+  await waitFor('!PV().querySelector(".sample-note")');
+  check('Run live replaces the sample with the (faked) search', [await ev(`PV().querySelectorAll('.sample').length`), await ev(`document.getElementById('preview').contentWindow.__proxy.length`)], [0, 1]);
 
   console.log('look: start from a style');
   await step('look');
@@ -78,7 +78,7 @@ try {
   await click('[data-key="preset:two-tone"]'); await settle();
   c = await draft();
   check('Two tone sets the way people answer, the layout, the background, the picture and the results', [c.theme.structure, c.theme.layout, c.theme.backdrop, c.theme.cover, c.results.layout], ['strip', 'duotone', 'wash', 'meditating', 'list']);
-  check('the preview wears it, and the admin does not', [await ev(`document.querySelector('#preview').dataset.layout`), await ev(`getComputedStyle(document.documentElement).backgroundColor`) === adminBg], ['duotone', true]);
+  check('the preview wears it, and the admin does not', [await ev(`PV().documentElement.dataset.layout`), await ev(`getComputedStyle(document.documentElement).backgroundColor`) === adminBg], ['duotone', true]);
   check('the chosen starting point is marked clearly', await ev(`[...document.querySelectorAll('.preset')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.querySelector('b').textContent)`), ['Two tone']);
   await click('[data-key="backdrop:dots"]'); await settle();
   check('fine-tuning one thing means no starting point is marked', await ev(`document.querySelectorAll('.preset[aria-pressed=true]').length`), 0);

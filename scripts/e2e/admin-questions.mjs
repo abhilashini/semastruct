@@ -3,7 +3,7 @@
 // Makes no real searches and writes nothing.
 //   npm run e2e:questions
 import { fileURLToPath } from 'node:url';
-import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { checker, freePort, openBrowser, sleep, startServer, docOf, selOf } from './cdp.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const port = await freePort();
 const server = startServer({ cwd: ROOT, port });
@@ -16,15 +16,15 @@ try {
   const J = JSON.stringify;
   const settle = () => sleep(350);
   const draft = () => ev('JSON.parse(localStorage["semastruct.draft"]).config');
-  const q = (sel) => ev(`document.querySelector(${J(sel)})?.textContent ?? null`);
-  const click = (sel, text) => ev(`(() => { const bs = [...document.querySelectorAll(${J(sel)})].filter(b => ${text === undefined ? 'true' : `b.textContent.replace(/^✓ /, '').trim() === ${J(text)} || b.getAttribute('aria-label') === ${J(text)}`}); if (!bs[0]) throw new Error(${J('nothing to click: ' + sel + ' ' + text)}); bs[0].click(); })()`);
-  const set = (sel, value, event = 'input') => ev(`(() => { const c = document.querySelector(${J(sel)}); if (!c) throw new Error(${J('no ' + sel)}); c.focus(); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
+  const q = (sel) => ev(`${docOf(sel)}.querySelector(${J(selOf(sel))})?.textContent ?? null`);
+  const click = (sel, text) => ev(`(() => { const bs = [...${docOf(sel)}.querySelectorAll(${J(selOf(sel))})].filter(b => ${text === undefined ? 'true' : `b.textContent.replace(/^✓ /, '').trim() === ${J(text)} || b.getAttribute('aria-label') === ${J(text)}`}); if (!bs[0]) throw new Error(${J('nothing to click: ' + sel + ' ' + text)}); bs[0].click(); })()`);
+  const set = (sel, value, event = 'input') => ev(`(() => { const c = ${docOf(sel)}.querySelector(${J(selOf(sel))}); if (!c) throw new Error(${J('no ' + sel)}); c.focus(); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
   const step = async (id) => { await click(`[data-step-id=${id}]`); await settle(); };
   const row = (n) => `[data-section=settings] [data-param=${n}]`;
   const pressed = (n) => ev(`[...document.querySelectorAll(${J(row(n) + ' > .top .seg button')})].filter(b => b.classList.contains('on')).map(b => b.textContent)`);
   const flagShown = (n) => ev(`!document.querySelector(${J(row(n) + ' > .flag')}).hidden`);
-  await go(`http://localhost:${port}/core/admin/`);
-  await waitFor('document.querySelector("#preview form")');
+  await go(`http://localhost:${port}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
+  await waitFor('PV().querySelector("form")');
 
   console.log('the id follows the name');
   await set('[data-section=idea] input', 'Recipe  Suggestor, v2!');

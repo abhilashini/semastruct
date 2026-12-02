@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { checker, freePort, openBrowser, sleep, startServer, docOf, selOf } from './cdp.mjs';
 import { repliesTable } from './replies-table.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const INTO_REPO = process.argv.includes('--into-repo');
@@ -66,15 +66,15 @@ try {
   const { ev, go, waitFor } = b;
   const J = JSON.stringify;
   const settle = () => sleep(300);
-  const q = (sel) => ev(`document.querySelector(${J(sel)})?.textContent ?? null`);
-  const click = (sel, text) => ev(`(() => { const bs = [...document.querySelectorAll(${J(sel)})].filter(b => ${text === undefined ? 'true' : `b.textContent.replace(/^[✓+] ?/, '').trim() === ${J(text)} || b.textContent.trim() === ${J(text)} || b.getAttribute('aria-label') === ${J(text)}`}); if (!bs[0]) throw new Error(${J('nothing to click: ' + sel + ' ' + text)}); bs[0].click(); })()`);
-  const set = (sel, value, event = 'input') => ev(`(() => { const c = document.querySelector(${J(sel)}); if (!c) throw new Error(${J('no ' + sel)}); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
+  const q = (sel) => ev(`${docOf(sel)}.querySelector(${J(selOf(sel))})?.textContent ?? null`);
+  const click = (sel, text) => ev(`(() => { const bs = [...${docOf(sel)}.querySelectorAll(${J(selOf(sel))})].filter(b => ${text === undefined ? 'true' : `b.textContent.replace(/^[✓+] ?/, '').trim() === ${J(text)} || b.textContent.trim() === ${J(text)} || b.getAttribute('aria-label') === ${J(text)}`}); if (!bs[0]) throw new Error(${J('nothing to click: ' + sel + ' ' + text)}); bs[0].click(); })()`);
+  const set = (sel, value, event = 'input') => ev(`(() => { const c = ${docOf(sel)}.querySelector(${J(selOf(sel))}); if (!c) throw new Error(${J('no ' + sel)}); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
   const control = (scope, text, nth = 0) => `(() => { const ls = [...document.querySelectorAll(${J(scope + ' label')})].filter(l => l.textContent.trim() === ${J(text)}); const l = ls[${nth}]; if (!l) throw new Error(${J('no label ' + text + ' in ' + scope)}); return l.htmlFor ? document.getElementById(l.htmlFor) : l.querySelector('input'); })()`;
   const fill = (scope, text, value, nth = 0, event = 'input') => ev(`(() => { const c = ${control(scope, text, nth)}; c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
   const step = async (id) => { await click(`[data-step-id=${id}]`); await settle(); };
   const draftAll = () => ev('JSON.parse(localStorage["semastruct.draft"])');
-  await go(`http://localhost:${port}/core/admin/`);
-  await waitFor('document.querySelector("#preview form")');
+  await go(`http://localhost:${port}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
+  await waitFor('PV().querySelector("form")');
 
   console.log('1. the idea');
   await fill('[data-section=idea]', 'Give it a name', EXPECTED.config.title);
@@ -119,10 +119,10 @@ try {
   check('the app is as written', built, EXPECTED.config);
 
   console.log('5. what a visitor sees');
-  await ev(`(() => { const r = document.querySelectorAll('#preview .choice input'); r[1].click(); r[7].click(); r[9].click(); document.querySelector('#preview form').requestSubmit(); })()`);
-  await waitFor('document.querySelector("#preview .response")');
-  check('a conflict answer gets the steps, its advice, the warning, the level and the length', await ev(`[...document.querySelectorAll('#preview .response > *')].filter(e => !e.classList.contains('because')).map(e => e.className)`), ['block-steps', 'block-reco', 'block-warning', 'block-text', 'block-text']);
-  check('and no longer repeats what was chosen next to each part', await ev(`document.querySelectorAll('#preview .because').length`), 0);
+  await ev(`(() => { const r = PV().querySelectorAll('.choice input'); r[1].click(); r[7].click(); r[9].click(); PV().querySelector('form').requestSubmit(); })()`);
+  await waitFor('PV().querySelector(".response")');
+  check('a conflict answer gets the steps, its advice, the warning, the level and the length', await ev(`[...PV().querySelectorAll('.response > *')].filter(e => !e.classList.contains('because')).map(e => e.className)`), ['block-steps', 'block-reco', 'block-warning', 'block-text', 'block-text']);
+  check('and no longer repeats what was chosen next to each part', await ev(`PV().querySelectorAll('.because').length`), 0);
 
   console.log(INTO_REPO ? '6. create apps/star in THIS repo' : '6. create apps/star (temp copy)');
   await click('.checklist .actions button', 'Create the app folder'); await sleep(1000);

@@ -15,7 +15,7 @@
 - No code in JSON. Matching is declarative only: equals, any-of, numeric range, joined by AND. No OR, no nesting, no expressions. A `transform` uses a fixed operator set.
 - Configs never contain URLs or secrets. They name a provider; the provider owns host, key, and allowed params. Keys never go through the admin.
 - Extend by registering a module (question type, provider, operator, layout, content block, look name). A new source, app, or look never edits `core/` or `core/admin/`.
-- The look is names only (`structure`, `layout`, `voice`, `backdrop`, `cover`, plus accent and mode). Never free colours or CSS. The admin's own look does not change with the app's.
+- The look is names only (`structure`, `layout`, `voice`, `backdrop`, `cover`, plus accent and mode). Never free colours or CSS. The admin's own look does not change with the app's: the preview is a separate window.
 - Never commit keys, and never gitignore `.kiro/`. Keep the core small; a new feature must justify its size.
 ## The admin
 - It follows the author's intent, not the API: Idea, Questions, Replies (matrix only), Results, Look, Share.

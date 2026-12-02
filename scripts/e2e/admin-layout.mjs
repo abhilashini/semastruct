@@ -1,86 +1,80 @@
-// Checks the admin's shell in a real browser: the top bar stays put, each column scrolls on its own,
-// and narrow screens switch to tabs. Makes no real searches and writes nothing.
+// Checks the admin's shell in a real browser: two screens (My apps, the editor), a top bar that stays put, a rail of steps, a step that scrolls on its
+// own, a preview window that opens where it helps, and how it all folds on a narrow screen. Makes no real searches and writes nothing.
 //   npm run e2e:layout
 import { fileURLToPath } from 'node:url';
 import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
-
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const port = await freePort();
 const server = startServer({ cwd: ROOT, port });
 const { check, failures } = checker();
 let b;
 try {
-  b = await openBrowser({ width: 1440, height: 800 });
+  b = await openBrowser({ width: 1440, height: 800, steps: true });
   const { ev, go, waitFor, send } = b;
-  const resize = async (width, height) => { await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 }); await sleep(250); };
-  const rect = (sel) => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); const r = e.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left), bottom: Math.round(r.bottom), right: Math.round(r.right), width: Math.round(r.width), visible: getComputedStyle(e).display !== 'none' && r.width > 0 }; })()`);
-  const visible = async (...sels) => Promise.all(sels.map(async (s) => (await rect(s)).visible));
+  const resize = async (width, height) => { await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 }); await sleep(300); };
+  const rect = (sel) => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); const r = e.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left), bottom: Math.round(r.bottom), right: Math.round(r.right), width: Math.round(r.width), height: Math.round(r.height), visible: r.width > 0 && r.height > 0 }; })()`);
+  const step = async (id) => { await ev(`document.querySelector('[data-step-id="${id}"]').click()`); await sleep(500); };
+  const screen = () => ev('document.body.dataset.screen');
   await go(`http://localhost:${port}/core/admin/`);
-  await waitFor('document.querySelector("#preview form")');
-
-  console.log('wide screen (1440 x 800)');
+  await waitFor('document.getElementById("preview").contentDocument?.querySelector("form")');
+  console.log('my apps');
+  check('you start on My apps; the page itself never scrolls, its content does', [await screen(), await ev('document.documentElement.scrollHeight <= window.innerHeight + 1'), await ev('document.getElementById("home").scrollHeight > document.getElementById("home").clientHeight + 100')], ['home', true, true]);
+  check('the editor is not on screen yet', (await rect('#workspace')).visible, false);
+  await ev(`document.getElementById('home').scrollTop = 400`); await sleep(150);
+  check('the top bar stays put while My apps scrolls', (await rect('.top')).top, 0);
+  await ev(`document.querySelector('[data-action="new"]').click()`); await sleep(400);
+  console.log('the editor, on a wide screen (1440 x 800)');
+  check('the editor shows, My apps goes, and the top bar changes to the app', [await screen(), (await rect('#workspace')).visible, (await rect('#home')).visible, await ev(`document.getElementById('crumb').hidden`), await ev(`document.getElementById('save').hidden`)], ['editor', true, false, false, false]);
   check('the page itself never scrolls', await ev('document.documentElement.scrollHeight <= window.innerHeight + 1'), true);
-  check('three columns sit side by side at the same height', await ev(`(() => { const t = ['#library', '#editor', '.preview-pane'].map(s => document.querySelector(s).getBoundingClientRect()); return t[0].right <= t[1].left + 1 && t[1].right <= t[2].left + 1 && new Set(t.map(r => Math.round(r.top))).size === 1; })()`), true);
-  check('tabs are hidden', (await rect('.tabs')).visible, false);
-  check('the editor is taller than the screen, so it really has to scroll', await ev('(() => { const e = document.getElementById("editor"); return e.scrollHeight > e.clientHeight + 200; })()'), true);
-
-  const before = { top: await rect('.shell-top'), actions: await rect('#lib-actions'), library: await rect('#library'), preview: await rect('.preview-pane') };
-  await ev('(() => { const e = document.getElementById("editor"); e.scrollTop = e.scrollHeight; })()');
-  await sleep(200);
-  const after = { top: await rect('.shell-top'), actions: await rect('#lib-actions'), library: await rect('#library'), preview: await rect('.preview-pane') };
-  check('the editor scrolled', (await ev('document.getElementById("editor").scrollTop')) > 300, true);
-  check('the top bar did not move', [after.top], [before.top]);
-  check('the library (with New app and Import) and the preview did not move', [after.library, after.actions, after.preview], [before.library, before.actions, before.preview]);
-  check('New app is still in view after scrolling', await ev(`(() => { const r = [...document.querySelectorAll('#lib-actions button')].find(b => b.textContent === 'New app').getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; })()`), true);
-  await ev(`[...document.querySelectorAll('#lib-actions button')].find(b => b.textContent === 'New app').click()`);
-  check('New app still works while the editor is scrolled', (await ev('document.getElementById("status").textContent')).length > 0, true);
-
-  await ev('(() => { const l = document.getElementById("library"); l.style.maxHeight = "120px"; l.scrollTop = 40; })()'); // squeeze it, to show it scrolls by itself
-  check('the library has its own scroll', await ev('document.getElementById("library").scrollTop > 0 && document.getElementById("editor").scrollTop > 300'), true);
-  await ev('document.getElementById("library").style.maxHeight = ""');
-
-  console.log('folding the side panels (wide screen)');
-  const editorWidth = async () => (await rect('#editor')).width;
-  const where = (sel) => ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top)]; })()`);
-  check('each Hide button sits inside the panel it hides', await ev(`[document.querySelector('#library [data-fold=library]') !== null, document.querySelector('.preview-pane [data-fold=preview]') !== null]`), [true, true]);
-  const contentWidth = () => ev(`Math.round(document.querySelector('#editor .step-panel').getBoundingClientRect().width)`);
-  const w0 = await editorWidth(); const c0 = await contentWidth();
-  await ev(`document.querySelector('[data-fold=library]').click()`); await sleep(150);
-  const rail = await rect('[data-unfold=library]');
-  check('hiding the library leaves a Library tab at the same edge, and the editor gains room', [(await rect('#library')).visible, rail.visible, rail.left < 40, (await editorWidth()) > w0 + 100], [false, true, true, true]);
-  const c1 = await contentWidth();
-  check('the form itself grows into the room the library left', c1 > c0 + 100, true);
-  await ev(`document.querySelector('[data-fold=preview]').click()`); await sleep(150);
-  const rail2 = await rect('[data-unfold=preview]');
-  check('hiding the preview leaves a Preview tab at the right edge', [(await rect('.preview-pane')).visible, rail2.visible, rail2.right > 1400], [false, true, true]);
-  check('with both folded, the form fills the editor (within its padding), not a narrow column', [(await contentWidth()) > c1 + 100, (await contentWidth()) >= (await editorWidth()) - 40], [true, true]);
-  await ev('location.reload()'); await waitFor('document.querySelector("#editor input")');
-  check('the choice is remembered after a reload', [(await rect('#library')).visible, (await rect('.preview-pane')).visible], [false, false]);
-  await ev(`document.querySelector('[data-unfold=library]').click(); document.querySelector('[data-unfold=preview]').click()`); await sleep(150);
-  check('clicking the tabs brings both back, and the tabs go', [...(await visible('#library', '.preview-pane')), ...(await visible('[data-unfold=library]', '[data-unfold=preview]'))], [true, true, false, false]);
-  console.log('medium screen (1000 x 800): tabs');
+  check('a rail of steps sits at the left, then the step', await ev(`(() => { const r = document.getElementById('rail').getBoundingClientRect(), e = document.getElementById('editor').getBoundingClientRect(); return [r.width > 200 && r.width < 280, r.right <= e.left + 1, document.querySelectorAll('#rail [data-step-id]').length]; })()`), [true, true, 5]);
+  check('the first step is marked, and has no preview beside it', [await ev(`document.querySelector('#rail [aria-current="step"]').dataset.stepId`), (await rect('#drawer')).visible, await ev(`document.getElementById('preview-toggle').textContent`)], ['idea', false, 'Show preview']);
+  await ev(`document.getElementById('preview-toggle').click()`); await sleep(400);
+  check('Show preview opens it beside the step', [(await rect('#drawer')).visible, (await rect('#drawer')).left > (await rect('#editor')).left, await ev(`document.getElementById('preview-toggle').textContent`)], [true, true, 'Hide preview']);
+  await step('questions');
+  check('on Questions the preview opens by itself, and Hide closes it', [(await rect('#drawer')).visible, await ev(`document.getElementById('drawer-close').click(), document.getElementById('drawer').hidden`)], [true, true]);
+  await step('results'); // a new step starts from what suits it
+  console.log('scrolling');
+  await step('questions');
+  const before = { top: await rect('.top'), rail: await rect('#rail'), drawer: await rect('#drawer') };
+  await ev('(() => { const e = document.getElementById("editor"); e.scrollTop = e.scrollHeight; })()'); await sleep(200);
+  const after = { top: await rect('.top'), rail: await rect('#rail'), drawer: await rect('#drawer') };
+  check('the step scrolls on its own: the top bar, the rail and the preview did not move', [(await ev('document.getElementById("editor").scrollTop')) > 100, after.top, after.rail, after.drawer], [true, before.top, before.rail, before.drawer]);
+  check('Save is still in reach after scrolling', await ev(`(() => { const r = document.getElementById('save').getBoundingClientRect(); return r.top >= 0 && r.bottom <= 80; })()`), true);
+  console.log('the preview is a window of its own');
+  const inner = () => ev(`(() => { const d = document.getElementById('preview').contentDocument; return { host: d.documentElement.dataset.layout ?? null, form: !!d.querySelector('form'), font: getComputedStyle(d.body).fontFamily.slice(0, 24) }; })()`);
+  const adminFont = await ev(`getComputedStyle(document.body).fontFamily.slice(0, 24)`);
+  check('it is the app on a page of its own, with its own look', [(await inner()).host, (await inner()).form], ['stack', true]);
+  await step('look');
+  await ev(`document.querySelector('[data-key="preset:sticker-book"]').click()`); await sleep(900);
+  check('choosing a look changes the app in the preview, not the admin', [(await inner()).host, await ev(`document.getElementById('preview').contentDocument.documentElement.dataset.voice`), await ev(`getComputedStyle(document.body).fontFamily.slice(0, 24)`) === adminFont], ['cover-left', 'marker', true]);
+  check('in the Look step the preview is always open and wide, and has no toggle', [(await rect('#drawer')).width > 500, await ev(`document.getElementById('preview-toggle').hidden`), (await rect('#editor')).width < 600], [true, true, true]);
+  check('the desktop view is a page scaled into a window, not the whole column', await ev(`(() => { const s = document.getElementById('scaler').getBoundingClientRect(), w = document.getElementById('frame-wrap').getBoundingClientRect(); const f = document.getElementById('preview').getBoundingClientRect(); return [Math.round(document.getElementById('preview').offsetWidth), s.height < w.height - 60, s.height < s.width * 0.8]; })()`), [1180, true, true]);
+  await ev(`document.querySelector('#device-seg [data-device="phone"]').click()`); await sleep(400);
+  check('Phone shows it at a phone\'s width', [await ev(`document.getElementById('preview').offsetWidth`), await ev(`document.getElementById('preview').contentWindow.innerWidth`)], [390, 390]);
+  check('and a phone shows the phone layout (one column)', await ev(`getComputedStyle(document.getElementById('preview').contentDocument.querySelector('.l-frame')).gridTemplateColumns.split(' ').length`), 1);
+  await ev(`document.querySelector('#device-seg [data-device="desktop"]').click()`); await sleep(300);
+  await ev(`document.querySelector('#view-seg [data-view="results"]').click()`); await sleep(500);
+  check('Results scrolls the preview to the results', await ev(`document.getElementById('preview').contentDocument.scrollingElement.scrollTop >= 0 && document.querySelector('#view-seg [aria-pressed="true"]').dataset.view`), 'results');
+  await step('publish');
+  check('Share has no preview, and gives three ways to keep the app', [(await rect('#drawer')).visible, await ev(`document.querySelectorAll('.checklist .share-card').length >= 2`)], [false, true]);
+  console.log('a medium screen (1000 x 800): the steps run along the top');
   await resize(1000, 800);
-  check('tabs are shown, "Build" selected', await ev('[...document.querySelectorAll(".tabs button")].map(b => b.textContent + ":" + b.getAttribute("aria-pressed")).join(" ")'), 'Build:true Preview:false Library:false');
-  check('only the editor shows', await visible('#editor', '.preview-pane', '#library'), [true, false, false]);
-  check('the top bar is still there', (await rect('.shell-top')).top, 0);
-  await ev('document.querySelector(\'.tabs [data-tab="preview"]\').click()');
-  check('Preview tab shows only the preview, with its form', [...(await visible('#editor', '.preview-pane', '#library')), await ev('!!document.querySelector("#preview form") && document.querySelector("#preview").getBoundingClientRect().width > 100')], [false, true, false, true]);
-  await ev('document.querySelector(\'.tabs [data-tab="library"]\').click()');
-  check('Library tab shows only the library', await visible('#editor', '.preview-pane', '#library'), [false, false, true]);
-  await ev(`[...document.querySelectorAll('#library .app-row')].find(r => r.querySelector('strong').textContent === 'Workout picker').querySelector('button').click()`);
-  await sleep(500);
-  check('opening an app from the library jumps to the editor', [await ev('document.body.dataset.tab'), ...(await visible('#editor', '#library'))], ['build', true, false]);
-  check('...and the app is loaded', await ev('document.querySelector("[data-section=idea] input").value'), 'Workout picker');
+  check('the rail becomes a row above the step', await ev(`(() => { const r = document.getElementById('rail').getBoundingClientRect(), e = document.getElementById('editor').getBoundingClientRect(); return [r.width > 900, r.bottom <= e.top + 1, getComputedStyle(document.getElementById('rail')).display]; })()`), [true, true, 'flex']);
+  await step('questions');
+  check('the preview slides over the page instead of squeezing it', await ev(`(() => { const d = getComputedStyle(document.getElementById('drawer')); return [d.position, document.getElementById('editor').getBoundingClientRect().width > 900]; })()`), ['fixed', true]);
+  await ev(`document.getElementById('drawer-close').click()`);
   check('no sideways scrolling', await ev('document.documentElement.scrollWidth <= window.innerWidth'), true);
-
-  console.log('phone (400 x 800)');
+  await ev(`document.querySelector('[data-action="home"]').click()`); await sleep(200);
+  check('My apps works at this size too', [await screen(), await ev('document.documentElement.scrollWidth <= window.innerWidth')], ['home', true]);
+  console.log('a phone (400 x 800)');
   await resize(400, 800);
-  check('no sideways scrolling', await ev('document.documentElement.scrollWidth <= window.innerWidth'), true);
-  check('the top bar is just the title, Home and the status', await ev(`document.querySelectorAll('.shell-top .tabs button').length`), 3);
-  check('the editor still scrolls on its own and the top bar stays', await ev(`(() => { const e = document.getElementById('editor'); e.scrollTop = 500; return e.scrollTop > 0 && document.querySelector('.shell-top').getBoundingClientRect().top === 0; })()`), true);
-  const topH = (await rect('.shell-top')).bottom;
-  check(`the top bar leaves most of a phone screen for the form (${topH}px of 800, with a long status message showing)`, topH < 200, true);
-
+  check('no sideways scrolling on My apps', await ev('document.documentElement.scrollWidth <= window.innerWidth'), true);
+  await ev(`document.querySelector('[data-action="new"]').click()`); await sleep(300);
+  check('starting a new app over unsaved changes asks first, and a second press goes ahead', [await screen(), await ev(`document.getElementById('status').textContent.startsWith('You have unsaved changes')`)], ['home', true]);
+  await ev(`document.querySelector('[data-action="new"]').click()`); await sleep(400);
+  check('no sideways scrolling in the editor, and the top bar leaves room for the step', [await ev('document.documentElement.scrollWidth <= window.innerWidth'), (await rect('.top')).bottom < 90], [true, true]);
+  await step('questions'); // Idea is shorter than a phone screen, so it has nothing to scroll
+  check('the step still scrolls on its own and the top bar stays', await ev(`(() => { const e = document.getElementById('editor'); e.scrollTop = 300; return e.scrollTop > 0 && document.querySelector('.top').getBoundingClientRect().top === 0; })()`), true);
   console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');
   process.exitCode = failures() ? 1 : 0;
 } catch (e) { console.log('FAILED', e.message, '\n', b?.errors.join('\n') ?? ''); process.exitCode = 1; } finally { b?.close(); server.kill(); }

@@ -1,14 +1,15 @@
 // @ts-check
-// The steps around the editor: a nav with problem counts, Back/Next, a Publish checklist, and "Show all".
+// The steps around the editor: a rail with problem counts, Back and Next, the Share checklist, and "Show everything".
 // It only hides and shows the section slots; it never changes the config.
 import { h } from '../../dom.js';
 import { checkApp } from '../bundle.js';
 import { neighbour, problemsByStep, STEP_OF_SECTION, stepsFor, stepOfPath } from '../steps.js';
 const KEY = 'semastruct.steps';
 /**
- * @param {{editor: HTMLElement, state: ReturnType<typeof import('../state.js').createState>, providers: any, storage: Pick<Storage, 'getItem' | 'setItem'>, jsonEl: HTMLElement, actions?: {save: () => void, exportApp: () => void, generate?: () => void}}} o
+ * @param {{editor: HTMLElement, rail: HTMLElement, state: ReturnType<typeof import('../state.js').createState>, providers: any, storage: Pick<Storage, 'getItem' | 'setItem'>, jsonEl: HTMLElement,
+ *   actions?: {save: () => void, exportApp: () => void, generate?: () => void}, onStep?: (step: string, all: boolean) => void}} o
  */
-export function createStepper({ editor, state, providers, storage, jsonEl, actions }) {
+export function createStepper({ editor, rail, state, providers, storage, jsonEl, actions, onStep }) {
   let showAll = storage.getItem(KEY) === 'all';
   let current = 'idea';
   for (const slot of editor.querySelectorAll('.section-slot')) {
@@ -18,13 +19,10 @@ export function createStepper({ editor, state, providers, storage, jsonEl, actio
   jsonEl.dataset.step = 'publish';
   const checklist = h('section', { class: 'panel step-panel checklist', 'data-step': 'publish', 'data-section': 'publish' });
   jsonEl.before(checklist);
-  const nav = h('nav', { class: 'stepper', 'aria-label': 'Steps' });
-  const toggle = h('button', { type: 'button', class: 'mini', onclick: () => setAll(!showAll) });
-  const back = h('button', { type: 'button', class: 'secondary', onclick: () => go(neighbour(current, -1, stepsFor(state.get().config))) }, 'Back');
+  const back = h('button', { type: 'button', class: 'secondary', onclick: () => go(neighbour(current, -1, stepsFor(state.get().config))) }, '\u2190 Back');
   const next = h('button', { type: 'button', class: 'primary', onclick: () => go(neighbour(current, 1, stepsFor(state.get().config))) }, 'Next');
-  const footer = h('div', { class: 'step-footer' }, back, next);
-  const lead = h('p', { class: 'hint step-hint' });
-  editor.prepend(h('div', { class: 'stepbar' }, nav, lead));
+  const footer = h('div', { class: 'pager step-footer' }, back, next);
+  const toggle = h('button', { type: 'button', class: 'link', onclick: () => setAll(!showAll) });
   editor.append(footer);
   /** @param {boolean} on */
   function setAll(on) {
@@ -45,42 +43,50 @@ export function createStepper({ editor, state, providers, storage, jsonEl, actio
     if (!list.some((s) => s.id === current)) current = list[0].id;
     const issues = checkApp(config, matrix, { providers });
     const counts = problemsByStep(issues);
+    const at = list.findIndex((s) => s.id === current);
     for (const el of editor.querySelectorAll('[data-step]')) /** @type {HTMLElement} */ (el).hidden = !showAll && /** @type {HTMLElement} */ (el).dataset.step !== current;
-    nav.replaceChildren(
-      ...list.map((s, i) =>
-        h('button', { type: 'button', class: 'step', 'aria-current': s.id === current && !showAll ? 'step' : null, 'data-step-id': s.id, onclick: () => go(s.id) },
-          h('span', { class: 'step-n' }, String(i + 1)), s.label, counts[s.id] ? h('span', { class: 'badge bad', title: `${counts[s.id]} to fix` }, String(counts[s.id])) : null)),
+    rail.replaceChildren(
+      h('div', { class: 'label' }, 'Build'),
+      ...list.map((s, i) => {
+        const done = !counts[s.id] && i < at;
+        return h('button', { type: 'button', class: `step${done ? ' done' : ''}`, 'aria-current': s.id === current && !showAll ? 'step' : null, 'data-step-id': s.id, onclick: () => go(s.id) },
+          h('span', { class: 'n' }, done ? '\u2713' : String(i + 1)), h('span', { class: 'step-label' }, s.label), counts[s.id] ? h('span', { class: 'badge bad', title: `${counts[s.id]} to fix` }, String(counts[s.id])) : null);
+      }),
+      h('p', { class: 'note' }, 'Your work is saved in this browser as you go.'),
       toggle,
     );
-    toggle.textContent = showAll ? 'Show one step' : 'Show all';
+    toggle.textContent = showAll ? 'Show one step at a time' : 'Show everything on one page';
     toggle.setAttribute('aria-pressed', String(showAll));
-    lead.textContent = showAll ? '' : (list.find((s) => s.id === current)?.hint ?? '');
     footer.hidden = showAll;
-    back.disabled = !neighbour(current, -1, list);
-    next.hidden = !neighbour(current, 1, list);
+    back.hidden = !neighbour(current, -1, list);
+    const after = neighbour(current, 1, list);
+    next.hidden = !after;
+    if (after) next.textContent = `Next: ${list.find((s) => s.id === after)?.label} \u2192`;
     drawChecklist(issues, counts, list);
+    onStep?.(current, showAll);
   }
   /** @param {{path: string, message: string}[]} issues @param {Record<string, number>} counts @param {{id: string, label: string}[]} list */
   function drawChecklist(issues, counts, list) {
     const rows = list.filter((s) => s.id !== 'publish').map((s) =>
       h('li', { class: counts[s.id] ? 'bad' : 'ok' },
-        h('strong', {}, s.label), counts[s.id] ? ` needs ${counts[s.id]} fix${counts[s.id] === 1 ? '' : 'es'}: ` : ' is ready. ',
-        ...issues.filter((i) => stepOfPath(i.path) === s.id).map((i) => h('span', { class: 'issue' }, `${i.message} `)),
-        counts[s.id] ? h('button', { type: 'button', class: 'mini', onclick: () => go(s.id) }, `Go to ${s.label}`) : null));
+        h('span', { class: `tick ${counts[s.id] ? 'bad' : 'ok'}`, 'aria-hidden': 'true' }, counts[s.id] ? '!' : '\u2713'),
+        h('span', {}, h('strong', {}, s.label), counts[s.id] ? ` needs ${counts[s.id]} fix${counts[s.id] === 1 ? '' : 'es'}: ` : ' is ready. ',
+          ...issues.filter((i) => stepOfPath(i.path) === s.id).map((i) => h('span', { class: 'issue' }, `${i.message} `)),
+          counts[s.id] ? h('button', { type: 'button', class: 'link', onclick: () => go(s.id) }, `Go to ${s.label}`) : null)));
     const total = issues.length;
+    const card = (/** @type {string} */ title, /** @type {string} */ text, /** @type {any} */ button) => h('div', { class: 'share-card' }, h('div', { class: 't' }, h('b', {}, title), h('span', { class: 'muted' }, text)), button);
     const buttons = actions ? h('div', { class: 'actions' },
-      h('button', { type: 'button', class: 'primary', onclick: actions.save }, 'Save'),
-      h('button', { type: 'button', class: 'secondary', onclick: actions.exportApp }, 'Export'),
-      actions.generate ? h('button', { type: 'button', class: 'secondary', onclick: actions.generate, title: 'Write apps/<id>/ on this machine' }, 'Create the app folder') : null) : null;
+      card('Save in this browser', 'Keeps it in My apps on this device.', h('button', { type: 'button', class: 'primary', onclick: actions.save }, 'Save')),
+      card('Export a file', 'One file you can keep, send, or import later.', h('button', { type: 'button', class: 'secondary', onclick: actions.exportApp }, 'Export')),
+      actions.generate ? card('Create the app folder', `Writes apps/${state.get().config.id}/ on this computer, ready to deploy.`, h('button', { type: 'button', class: 'secondary', onclick: actions.generate }, 'Create the app folder')) : null) : null;
     checklist.replaceChildren(h('h2', {}, 'Ready to share?'),
       h('p', { class: total ? 'error-text' : 'sub' }, total ? `${total} thing${total === 1 ? '' : 's'} to fix before this app can be saved.` : 'Everything checks out.'),
-      h('ul', { class: 'checklist-rows' }, rows), buttons,
-      h('p', { class: 'hint' }, `Saving keeps it in this browser. Creating the app folder writes apps/${state.get().config.id}/. Exporting gives you one file.`));
+      h('ul', { class: 'checklist-rows' }, rows), buttons);
   }
   state.subscribe((_s, kind) => {
     if (kind === 'load') current = 'idea';
     draw();
   });
   draw();
-  return { go, setAll, get current() { return current; } };
+  return { go, setAll, get current() { return current; }, get all() { return showAll; } };
 }
