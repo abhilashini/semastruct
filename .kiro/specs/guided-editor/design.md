@@ -21,7 +21,7 @@ flowchart LR
 - `ui/idea.js`: name, promise, and the source list. Switching source removes the questions made for the old one and resets result fields.
 - `ui/settings.js`, `ui/questions.js`: one card per API setting (ask, mix, decide) and the question editor shown inside it. `maps.js`, `bindings.js`, `search.js`, `ui/combobox.js` do the work.
 - `ui/results.js`, `ui/transform.js`: click-to-assign spots, order and amount. `fields.js` lists real values from the sample.
-- `ui/look.js`, `looks.js`: presets and details. `ui/notes.js` holds four tabs: `ui/replies.js` (a table of replies), `ui/words.js`, `ui/combinations.js`, `ui/matrix-json.js`. `replies.js` and `coverage.js` hold their logic.
+- `ui/look.js`, `looks.js`: presets and details. `ui/notes.js` has two tabs: `ui/replies.js` (a table: a dropdown per question, then what to show, Done freezes the row) and `ui/matrix-json.js`. `ui/words.js` and `ui/combinations.js` are written but not shown. A reply the table cannot show is edited in Paste JSON.
 ### Core (`core/`)
 - `themes.js` lists the look names. `looks.css` styles each. `boot.js` shows one question at a time when `flow` is `one`.
 - `answers.js`: says answers in words, and reads and writes the share link, keeping only values a question could produce.

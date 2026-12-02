@@ -83,8 +83,6 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
 .chosen input { flex: 1; min-width: 12rem; }
 /* matrix responses: content blocks */
 .response { display: grid; gap: 12px; }
-.because { margin: 10px 0 0; padding-top: 10px; border-top: var(--bw) solid var(--line); font-size: .8rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.response > .because:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
 .block-text { margin: 0; white-space: pre-wrap; }
 .block-text strong { display: block; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .block-text p { margin: 2px 0 0; }

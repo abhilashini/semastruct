@@ -6,6 +6,10 @@
       "description": "Given a category, find recipes in that category"
     },
     {
+      "id": "memory-tricks",
+      "title": "Memory tricks"
+    },
+    {
       "id": "adventure",
       "title": "Micro Adventure Planner",
       "description": "Find places nearby that match your vibe and time you can spare for the activity."

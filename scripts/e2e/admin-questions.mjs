@@ -85,7 +85,7 @@ try {
   await step('idea'); await set('#source-select', '__matrix', 'change'); await settle();
   check('a matrix app does, and its settings are gone', [await ev(`!!document.querySelector('[data-step-id=notes]')`), await ev(`document.querySelectorAll('[data-section=settings] .row-card').length`)], [true, 0]);
   await step('notes');
-  check('the Replies step offers to build one', await ev(`!!document.querySelector('[data-section=notes] #add-reply')`), true);
+  check('the Replies step offers to build one', await ev(`!!document.querySelector('[data-section=notes] [data-write=new]')`), true);
   console.log('the new-source note');
   await step('idea'); await set('#source-select', '__new', 'change');
   check('"Add a new data source" explains the way in, and changes nothing', [await ev(`!document.querySelector('[data-section=idea] .note').hidden`), (await draft()).data_source.type], [true, 'local_matrix']);

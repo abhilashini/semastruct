@@ -43,12 +43,13 @@ export async function boot(root, { config: configPath, extend }) {
 /**
  * @param {HTMLElement} root
  * @param {any} config a validated config
- * @param {{configUrl?: string, matrix?: any, themeTarget?: HTMLElement, sample?: {items: any[], note: string}, submitLabel?: string}} [opts]
+ * @param {{configUrl?: string, matrix?: any, themeTarget?: HTMLElement, sample?: {items: any[], note: string}, submitLabel?: string, live?: {initial?: Record<string, any>, onAnswers?: (answers: Record<string, any>) => void}}} [opts]
  *   `matrix` replaces the matrix file. `themeTarget` is where the theme attributes go
  *   (the whole page for a standalone app; the root itself for a preview). `sample` shows labelled example
- *   results before anything is searched (the admin preview). `submitLabel` renames the button.
+ *   results before anything is searched (the admin preview). `submitLabel` renames the button. `live` (the admin preview of a
+ *   matrix app) shows results as soon as every required question is answered, starts from `initial`, and reports answers.
  */
-export function mount(root, config, { configUrl = location.href, matrix, themeTarget = root, sample, submitLabel = 'Show results', share = false } = {}) {
+export function mount(root, config, { configUrl = location.href, matrix, themeTarget = root, sample, submitLabel = 'Show results', share = false, live } = {}) {
   applyTheme(themeTarget, config.theme);
   const controls = config.questions.map((/** @type {any} */ q) => ({ q, ui: get('question', q.type).render(q) }));
   const layout = get('layout', config.results.layout);
@@ -166,6 +167,14 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
   }
 
   root.replaceChildren(h('header', {}, h('h1', {}, config.title), config.description ? h('p', { class: 'lead' }, config.description) : null), form, results);
+  if (live) {
+    const ready = () => controls.every(({ q, ui }) => { const v = ui.read(); return !q.required || !(v === '' || (Array.isArray(v) && v.length === 0)); });
+    for (const { q, ui } of controls) if (live.initial && Object.hasOwn(live.initial, q.id)) ui.write?.(live.initial[q.id]);
+    if (!stepwise) submit.hidden = true; // results follow the answers, so there is nothing to press
+    const update = () => { if (!stepwise && ready()) form.requestSubmit(); };
+    form.addEventListener('change', () => { live.onAnswers?.(Object.fromEntries(controls.map(({ q, ui }) => [q.id, ui.read()]))); update(); });
+    update();
+  }
   if (share) {
     // A link carries answers. Put them in the form and search, as if the visitor had answered.
     const saved = decodeAnswers(location.hash, config.questions);

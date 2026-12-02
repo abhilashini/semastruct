@@ -2,6 +2,7 @@
 // Live validation and the preview. After each edit (debounced) the app is validated; a valid app
 // is mounted with the real core, an invalid one shows its problems instead.
 import { h } from '../../dom.js';
+import { decodeAnswers, encodeAnswers } from '../../answers.js';
 import { mount } from '../../boot.js';
 import { checkApp } from '../bundle.js';
 import { appKey, describeIssues } from '../live.js';
@@ -19,6 +20,8 @@ export function createPreview({ state, providers, previewRoot, validityEl, issue
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
   let mountedKey = '';
+  /** The visitor's last answers, so editing a reply does not reset them. @type {Record<string, any>} */
+  let lastAnswers = {};
 
   /** @param {{path: string, message: string}[]} issues */
   function showIssues(issues) {
@@ -66,6 +69,7 @@ export function createPreview({ state, providers, previewRoot, validityEl, issue
         matrix: matrix === undefined ? undefined : structuredClone(matrix),
         sample: sampleResults(config, matrix, info) ?? undefined,
         submitLabel: config.data_source?.type === 'api' ? 'Run live' : undefined,
+        live: config.data_source?.type === 'local_matrix' ? { initial: decodeAnswers(`#${encodeAnswers(lastAnswers)}`, config.questions ?? []), onAnswers: (a) => { lastAnswers = a; } } : undefined,
       });
     } catch (err) {
       previewRoot.replaceChildren(h('p', { class: 'status error', role: 'alert' }, `The preview could not start: ${err instanceof Error ? err.message : 'unknown error'}`));

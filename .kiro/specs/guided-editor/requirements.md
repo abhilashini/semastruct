@@ -48,4 +48,4 @@
 2. Blocks SHALL be text, recommendation, steps, and warning, and a new block type SHALL register without editing the core. The older `parts` file SHALL keep working.
 3. The builder SHALL offer questions and answers from a list. Validation SHALL name a question, answer or `{{name}}` that does not exist.
 4. The builder SHALL show which answer combinations have no reply of their own.
-5. Text MAY have several ways to say it, and words MAY be swapped by the answers. The pick SHALL stay the same for a given link, and change on a new search.
+5. Text MAY have several ways to say it, and words MAY be swapped by the answers (written in JSON for now). The pick SHALL stay the same for a given link, and change on a new search.

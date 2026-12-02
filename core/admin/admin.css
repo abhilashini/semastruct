@@ -296,3 +296,19 @@ details.more > summary { cursor: pointer; color: var(--accent); }
 .ways, .way { display: grid; gap: 6px; }
 .reads { margin: 0; padding: 6px 10px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--card)); border-radius: 0 8px 8px 0; font-size: .9rem; }
 #matrix-json { width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: .8rem; }
+/* ---- Replies table ---- */
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.reply-table { border-collapse: collapse; }
+.reply-table td, .reply-table th { padding: 8px 10px; }
+.reply-table select { width: 100%; min-width: 130px; }
+.reply-table td.show { min-width: 240px; }
+.reply-table td.acts { white-space: nowrap; }
+.reply-table tr.frozen td { background: color-mix(in srgb, var(--accent) 4%, var(--card)); }
+.reply-table .any { color: var(--muted); }
+.reply-table tr.editor td { background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+.reply-table .edit { position: sticky; left: 12px; width: max-content; max-width: min(760px, calc(100vw - 80px)); display: grid; gap: 10px; }
+.reply-table .edit textarea { width: min(640px, 100%); }
+.reply-table .edit .wide { width: min(640px, 100%); }
+.edit-actions { display: flex; gap: 8px; }
+button.placeholder { width: 100%; text-align: left; border: 1px dashed var(--line); background: none; color: var(--muted); border-radius: 8px; padding: 8px 10px; font: inherit; cursor: pointer; }
+button.placeholder:hover { border-color: var(--accent); color: var(--text); }

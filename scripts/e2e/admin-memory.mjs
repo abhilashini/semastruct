@@ -2,6 +2,7 @@
 //   npm run e2e:memory
 import { fileURLToPath } from 'node:url';
 import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { repliesTable } from './replies-table.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const port = await freePort();
 const server = startServer({ cwd: ROOT, port });
@@ -44,36 +45,21 @@ try {
   check('the questions got readable ids from their wording', (await draft()).config.questions.map((x) => [x.id, x.label]), [[WID, WHAT], [SID, STYLE]]);
   console.log('3. the replies, in the table');
   await step('notes');
-  const editor = (n) => `[data-editor="${n}"]`;
-  const pick = async (n, qid, v) => { await click(`[data-cell="${n}.${qid}"] button`); await settle(); await click(`tr.picker .chip[data-value="${v}"]`); await settle(); };
-  // reply 1: for everyone, three steps
-  await click('#add-reply'); await settle();
-  await click('[data-add-block="steps"]'); await settle(); await click(`${editor(0)} [data-block="0.0"] button.danger`); await settle();
-  await fill(editor(0), 'Steps: One step per line', 'Chunk it into groups of 3 to 5.\nGive each group a cue you can see, hear or tell.\nSay it back after 10 minutes, then tomorrow.');
-  // replies 2 to 5: one method for each kind of thing
-  for (const [i, kind] of WHATS.entries()) {
-    const n = i + 1;
-    await click('#add-reply'); await settle();
-    await pick(n, WID, kind);
-    await click('[data-add-block="recommendation"]'); await settle(); await click(`${editor(n)} [data-block="${n}.0"] button.danger`); await settle();
-    await fill(editor(n), 'Recommendation: Title', RECS[i][0]); await fill(editor(n), 'Recommendation: Description', RECS[i][1]);
-  }
-  check('so far, the four kinds are covered by their own reply, and the styles are not', (await q('[data-coverage]')).includes('12 answer combinations'), true);
-  // reply 6: for pictures, two ways to say it, with the answer put in by clicking its button
-  await click('#add-reply'); await settle();
-  await pick(5, SID, 'pictures');
-  await set('[data-way="5.0.0"]', 'Make the picture big and strange. '); await ev(`document.querySelector('[data-way="5.0.0"]').focus()`);
-  await click(`[data-token="${WID}"]`); await settle();
-  await click('[data-add-way="5.0"]'); await settle();
-  await set('[data-way="5.0.1"]', 'The stranger the picture, the better it sticks.');
-  check('the reads line shows the answer filled in', (await q(`${editor(5)} .reads`)).startsWith('Reads: Make the picture big and strange. a list'), true);
+  const table = repliesTable({ ev, settle });
+  // row 1: for everyone, three steps
+  await table.add({ kind: 'steps', text: 'Chunk it into groups of 3 to 5.\nGive each group a cue you can see, hear or tell.\nSay it back after 10 minutes, then tomorrow.' });
+  // rows 2 to 5: one method for each kind of thing
+  for (const [i, kind] of WHATS.entries()) await table.add({ when: { [WID]: kind }, kind: 'recommendation', title: RECS[i][0], text: RECS[i][1] });
+  // rows 6 to 8: a tip for each way of learning
+  const TIPS = ['Make the picture big and strange. The stranger it is, the better it sticks.', 'Say it aloud with a beat. A tune you already know works as a hook.', 'Make yourself the hero. Each item is something that happens to you, in order.'];
+  for (const [i, style] of STYLES.entries()) await table.add({ when: { [SID]: style }, text: TIPS[i] });
   const m = (await draft()).matrix;
-  check('reply 6 holds two ways, the first with the answer placed in it', m.entries[5], { match: { [SID]: 'pictures' }, content: [{ type: 'text', text: [`Make the picture big and strange. {{${WID}}}`, 'The stranger the picture, the better it sticks.'] }] });
+  check('eight rows, each with its answers and one thing to show', m.entries.map((e) => [Object.values(e.match).join('+'), e.content[0].type]), [['', 'steps'], ['a list', 'recommendation'], ['steps in order', 'recommendation'], ['a new word', 'recommendation'], ['a name or face', 'recommendation'], ['pictures', 'text'], ['sounds and rhythm', 'text'], ['stories', 'text']]);
+  check('every kind of thing and every way of learning has a reply, so all 12 combinations are covered', (await q('[data-coverage]')).includes('12 have a reply'), true);
   console.log('4. what a visitor sees');
-  await settle(); await waitFor('document.querySelectorAll("#preview .choice input").length === 7');
-  await ev(`(() => { const r = document.querySelectorAll('#preview .choice input'); r[2].click(); r[4].click(); document.querySelector('#preview form').requestSubmit(); })()`);
-  await waitFor('document.querySelector("#preview .response")');
-  check('"a new word" and "pictures" get the steps, the keyword method and the picture tip', [await q('#preview .block-reco h3'), (await q('#preview .response')).includes('Chunk it'), (await q('#preview .response')).includes('picture')], ['Keyword method', true, true]);
+  await ev(`(() => { const r = document.querySelectorAll('#preview .choice input'); r[2].click(); r[5].click(); })()`);
+  await waitFor('document.querySelector("#preview .response")'); await settle();
+  check('"a new word" and "sounds and rhythm" get the steps, the keyword method and the sound tip', [await q('#preview .block-reco h3'), (await q('#preview .response')).includes('Chunk it'), (await q('#preview .response')).includes('with a beat')], ['Keyword method', true, true]);
 } catch (err) {
   console.error('FAILED', err instanceof Error ? err.message : err);
   crashed = true;

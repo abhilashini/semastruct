@@ -1,0 +1,98 @@
+{
+  "entries": [
+    {
+      "match": {},
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Chunk it into groups of 3 to 5.",
+            "Give each group a cue you can see, hear or tell.",
+            "Say it back after 10 minutes, then tomorrow."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_do_you_need_to_remember": "a list"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Memory palace",
+          "description": "Walk through a place you know. Leave one item in each spot."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_do_you_need_to_remember": "steps in order"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Acronym",
+          "description": "Make a word from the first letter of each step."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_do_you_need_to_remember": "a new word"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Keyword method",
+          "description": "Find a word you know that sounds like the new one, and picture them together."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_do_you_need_to_remember": "a name or face"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Name, feature, link",
+          "description": "Pick one feature of the face and link the name to it."
+        }
+      ]
+    },
+    {
+      "match": {
+        "how_do_you_learn_best": "pictures"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Make the picture big and strange. The stranger it is, the better it sticks."
+        }
+      ]
+    },
+    {
+      "match": {
+        "how_do_you_learn_best": "sounds and rhythm"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Say it aloud with a beat. A tune you already know works as a hook."
+        }
+      ]
+    },
+    {
+      "match": {
+        "how_do_you_learn_best": "stories"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Make yourself the hero. Each item is something that happens to you, in order."
+        }
+      ]
+    }
+  ]
+}

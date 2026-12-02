@@ -3,6 +3,7 @@
 //   npm run e2e:matrix
 import { fileURLToPath } from 'node:url';
 import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { repliesTable } from './replies-table.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const port = await freePort();
 const server = startServer({ cwd: ROOT, port });
@@ -42,72 +43,56 @@ try {
   for (const n of [1, 2]) await ev(`(() => { const c = ${label(card(n), 'Required')}; if (!c.checked) c.click(); })()`);
   await settle();
 
-  console.log('write the replies');
+  console.log('write the replies, in the table');
   await step('notes');
-  check('before anything is written, nothing is covered, and it says what is missing', (await q('[data-coverage]')).startsWith('6 answer combinations'), true);
-  const row = (n) => `tr[data-reply="${n}"]`;
-  const editor = (n) => `[data-editor="${n}"]`;
-  const pickAnswer = async (n, qid, ...values) => { await click(`[data-cell="${n}.${qid}"] button`); await settle(); for (const v of values) { await click(`tr.picker .chip[data-value="${v}"]`); await settle(); } };
-  const addBlock = async (type) => { await click(`[data-add-block="${type}"]`); await settle(); };
-  const dropFirstBlock = async (n) => { await click(`${editor(n)} [data-block="${n}.0"] button.danger`); await settle(); };
-  const type = (sel, text) => set(sel, text);
-  // 1: always, a list of steps
-  await click('#add-reply'); await settle();
-  await addBlock('steps'); await dropFirstBlock(0);
-  await fill(editor(0), 'Steps: One step per line', 'Sit down.\nBreathe slowly.');
-  // 2: when mood is Anxious, a recommendation
-  await click('#add-reply'); await settle();
-  await pickAnswer(1, 'mood', 'Anxious');
-  await addBlock('recommendation'); await dropFirstBlock(1);
-  await fill(editor(1), 'Recommendation: Title', 'Box breathing'); await fill(editor(1), 'Recommendation: Description', 'Spend {{time}} minutes on it.');
-  // 3: when mood is Anxious or Tired, and time is the first answer; text and a warning
-  await click('#add-reply'); await settle();
-  await pickAnswer(2, 'mood', 'Anxious', 'Tired');
-  await pickAnswer(2, 'time', '5');
-  await type('[data-way="2.0.0"]', 'Quick one.');
-  await addBlock('warning');
-  await type('[data-way="2.1.0"]', 'Stop if dizzy.');
+  const t = repliesTable({ ev, settle });
+  check('before anything is written: one empty row, and nothing is covered', [await ev(`[...document.querySelectorAll('.reply-table tbody tr')].map(r => r.dataset.reply).join()`), (await q('[data-coverage]')).startsWith('6 answer combinations')], ['new', true]);
+  await t.add({ kind: 'steps', text: 'Sit down.\nBreathe slowly.' });
+  check('Done freezes the row and a new empty row appears under it', await ev(`[...document.querySelectorAll('.reply-table tbody tr')].map(r => r.dataset.reply + ':' + r.className).join()`), '0:frozen,new:draft');
+  await t.add({ when: { mood: 'Anxious' }, kind: 'recommendation', title: 'Box breathing', text: 'Spend {{time}} minutes on it.' });
+  await t.add({ when: { mood: 'Tired', time: '5' }, text: 'Quick one.' });
+  await t.add({ when: { mood: 'Tired' }, kind: 'warning', text: 'Stop if dizzy.' });
   const m = await matrix();
-  check('the builder wrote the matrix file', m, { entries: [
+  check('the table wrote the matrix file', m, { entries: [
     { match: {}, content: [{ type: 'steps', items: ['Sit down.', 'Breathe slowly.'] }] },
     { match: { mood: 'Anxious' }, content: [{ type: 'recommendation', title: 'Box breathing', description: 'Spend {{time}} minutes on it.' }] },
-    { match: { mood: ['Anxious', 'Tired'], time: 5 }, content: [{ type: 'text', text: 'Quick one.' }, { type: 'warning', text: 'Stop if dizzy.' }] },
+    { match: { mood: 'Tired', time: 5 }, content: [{ type: 'text', text: 'Quick one.' }] },
+    { match: { mood: 'Tired' }, content: [{ type: 'warning', text: 'Stop if dizzy.' }] },
   ] });
-  check('3 of 6 are covered, and the missing ones say which', [(await q('[data-coverage]')).includes('3 have a reply'), (await q('[data-coverage] .gap')).includes('Tired + 15 min')], [true, true]);
-
-  console.log('what a visitor sees');
+  check('4 of 6 are covered, and the missing ones say which', [(await q('[data-coverage]')).includes('4 have a reply'), (await q('[data-coverage] .gap')).includes('Restless + Under 5 min')], [true, true]);
+  console.log('Edit, Cancel and Remove');
+  await t.click('[data-edit="1"]'); await settle();
+  await t.fire('[data-title="1"]', 'Changed title', 'input');
+  await t.click('[data-cancel="1"]'); await settle();
+  check('Cancel closes the editor and keeps the old reply', [await ev(`document.querySelectorAll('tr.editor').length`), (await matrix()).entries[1].content[0].title], [0, 'Box breathing']);
+  await t.click('[data-edit="1"]'); await settle();
+  await t.fire('[data-title="1"]', 'Square breathing', 'input');
+  await t.click('[data-done="1"]'); await settle();
+  check('Edit then Done changes that reply only', (await matrix()).entries.map((e) => e.content[0].title ?? e.content[0].type), ['steps', 'Square breathing', 'text', 'warning']);
+  await t.click('[data-remove="3"]'); await settle();
+  check('Remove takes the reply out', (await matrix()).entries.length, 3);
+  console.log('what a visitor sees: results follow the answers at once');
+  await ev(`(() => { const r = document.querySelectorAll('#preview .choice input'); r[0].click(); r[3].click(); })()`);
+  await waitFor(`document.querySelector("#preview .response")`);
   await settle();
-  await ev(`(() => { const r = document.querySelectorAll('#preview .choice input'); r[0].click(); r[3].click(); document.querySelector('#preview form').requestSubmit(); })()`);
-  await waitFor('document.querySelector("#preview .response")');
-  check('the response shows each block, in order', await ev(`[...document.querySelectorAll('#preview .response > *')].map(e => e.className)`), ['block-steps', 'because', 'block-reco', 'because', 'block-text', 'block-warning']);
-  check('a recommendation is filled with the answers, and each group says why', [await q('#preview .block-reco p'), await ev(`[...document.querySelectorAll('#preview .because')].map(e => e.textContent)`)], ['Spend 5 minutes on it.', ['Because you chose Anxious', 'Because you chose Anxious, Under 5 min']]);
-
+  check('Anxious gets the steps and the tip, with no "Because you chose" line', [await ev(`[...document.querySelectorAll('#preview .response > *')].map(e => e.className)`), await q('#preview .block-reco p')], [['block-steps', 'block-reco'], 'Spend 5 minutes on it.']);
+  await ev(`(() => { const r = document.querySelectorAll('#preview .choice input'); r[1].click(); })()`); await settle();
+  check('changing an answer changes the results with no button pressed', await ev(`[...document.querySelectorAll('#preview .response > *')].map(e => e.className)`), ['block-steps', 'block-text']);
+  await t.add({ when: { mood: 'Restless' }, text: 'Walk for a minute.' }); await settle();
+  check('adding a reply keeps the answers chosen in the preview', await ev(`[...document.querySelectorAll('#preview .choice input')].filter(i => i.checked).length`), 2);
   console.log('mistakes are caught');
   await click('[data-tab=json]'); await settle();
   await ev(`(() => { const t = document.querySelector('#matrix-json'); t.value = t.value.replace('"Anxious"', '"Anxous"'); t.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle();
   check('a typo in an answer is named, and "Use this" is off', [(await q('[data-json-result]')).includes('"Anxous" is not one of the answers to "mood"'), await ev(`document.querySelector('#matrix-use').disabled`)], [true, true]);
   await ev(`(() => { const t = document.querySelector('#matrix-json'); t.value = '{ nope'; t.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle();
   check('bad JSON is said plainly', (await q('[data-json-result]')).includes('not valid JSON'), true);
-  await click('#matrix-restore'); await settle();
-  check('starting again restores a matrix that fits', (await q('[data-json-result]')).startsWith('This fits.'), true);
-  console.log('pasting a matrix with ways and a word swap');
-  const pasted = { words: { verb: { by: ['mood', 'time'], table: { Anxious: { '5': ['Slow'] } }, fallback: ['Ease'] } }, entries: [{ match: { mood: 'Anxious' }, content: [{ type: 'text', text: ['{{verb}} down for {{time}} minutes.', 'Try to {{verb}} for {{time}} minutes.'] }] }] };
-  await set('#matrix-json', JSON.stringify(pasted));
-  await settle();
+  console.log('a reply the table cannot show');
+  const pasted = { entries: [{ match: { mood: 'Anxious' }, content: [{ type: 'text', text: ['One way.', 'Another way.'] }] }] };
+  await set('#matrix-json', JSON.stringify(pasted)); await settle();
   await click('#matrix-use'); await settle();
   check('Use this stores it as it was pasted', await matrix(), pasted);
   await click('[data-tab=replies]'); await settle();
-  check('the two ways are shown, each with how it reads', [await ev(`document.querySelectorAll('[data-way^="0.0."]').length`), (await q('[data-editor="0"] .reads')).startsWith('Reads: ')], [2, true]);
-  await click('[data-tab=words]'); await settle();
-  check('the word swap is listed by name', await ev(`document.querySelector('[data-word=verb] h3')?.textContent`), '{{verb}}');
-  await click('[data-tab=combos]'); await settle();
-  await click('#only-missing'); await settle();
-  check('All combinations can show only the ones with no reply of their own', await ev(`document.querySelectorAll('tr[data-combo]').length`), 4);
-  await ev(`document.querySelector('tr[data-combo]').click()`); await settle();
-  check('clicking a combination goes back to the replies', await ev(`document.querySelector('[data-tab=replies]').classList.contains('on')`), true);
-  await ev(`(() => { const t = document.querySelector('[data-tab=json]'); t.click(); const a = document.querySelector('#matrix-json'); a.value = a.value.replace('{{verb}} down', '{{nope}} down'); a.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle();
-  check('a name that is not a question or word is named', (await q('[data-json-result]')).includes('nope'), true);
-  await ev(`document.querySelector('#matrix-restore').click()`); await settle();
+  check('it is listed, says where to change it, and can be removed but not edited here', [(await q('[data-reply="0"] .fine')).includes('Paste JSON'), await ev(`!!document.querySelector('[data-edit="0"]')`), await ev(`!!document.querySelector('[data-remove="0"]')`)], [true, false, true]);
   await step('publish');
   check('and the Share step is not blocked once it fits', (await q('.checklist-rows li.bad')) === null || !(await q('.checklist-rows li.bad')).includes('Replies'), true);
 } catch (err) {

@@ -1,0 +1,52 @@
+{
+  "id": "memory-tricks",
+  "title": "Memory tricks",
+  "description": "",
+  "questions": [
+    {
+      "id": "what_do_you_need_to_remember",
+      "type": "single",
+      "label": "What do you need to remember?",
+      "options": [
+        {
+          "label": "a list"
+        },
+        {
+          "label": "steps in order"
+        },
+        {
+          "label": "a new word"
+        },
+        {
+          "label": "a name or face"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "how_do_you_learn_best",
+      "type": "single",
+      "label": "How do you learn best?",
+      "options": [
+        {
+          "label": "pictures"
+        },
+        {
+          "label": "sounds and rhythm"
+        },
+        {
+          "label": "stories"
+        }
+      ],
+      "required": true
+    }
+  ],
+  "data_source": {
+    "type": "local_matrix",
+    "file": "memory_tricks.json"
+  },
+  "results": {
+    "layout": "response",
+    "fields": {}
+  }
+}

@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { repliesTable } from './replies-table.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const INTO_REPO = process.argv.includes('--into-repo');
 const ID = 'star-answer-coach'; // made from the name
@@ -30,6 +31,8 @@ const RESPONSES = [
   { when: { length: '60' }, blocks: [{ type: 'warning', text: 'One minute is about 150 words. Give Situation and Task one sentence each, and spend the rest on Action and Result.' }] },
   { when: { length: '120' }, blocks: [text('Two minutes is about 300 words. Spend roughly half of it on Action.')] },
 ];
+// the table holds one thing to show per row, so a reply with two parts is two rows with the same answers
+const ROWS = RESPONSES.flatMap((r) => r.blocks.map((block) => ({ when: r.when, block })));
 const EXPECTED = {
   config: {
     id: ID, title: 'STAR Answer Coach', description: 'Pick the kind of question and how senior you are, and get a structure for a STAR answer.',
@@ -38,7 +41,7 @@ const EXPECTED = {
     results: { layout: 'response', fields: {} },
     theme: { accent: 'teal', style: 'fieldguide', fields: 'list', density: 'spacious', surface: 'flat' },
   },
-  matrix: { entries: RESPONSES.map((r) => ({ match: Object.fromEntries(Object.entries(r.when).map(([k, v]) => [k, /^\d+$/.test(v) ? Number(v) : v])), content: r.blocks })) },
+  matrix: { entries: ROWS.map((r) => ({ match: Object.fromEntries(Object.entries(r.when).map(([k, v]) => [k, /^\d+$/.test(v) ? Number(v) : v])), content: [r.block] })) },
 };
 // ---- the temp copy
 const work = INTO_REPO ? ROOT : mkdtempSync(join(tmpdir(), 'semastruct-star-'));
@@ -97,24 +100,12 @@ try {
   await settle();
   check('the questions are as written', (await draftAll()).config.questions, EXPECTED.config.questions);
 
-  console.log('3. the replies');
+  console.log('3. the replies, in the table');
   await step('notes');
-  const editor = (n) => `[data-editor="${n}"]`;
-  for (const [n, r] of RESPONSES.entries()) {
-    await click('#add-reply'); await settle();
-    for (const [key, value] of Object.entries(r.when)) {
-      await click(`[data-cell="${n}.${key}"] button`); await settle();
-      await click(`tr.picker .chip[data-value="${value}"]`); await settle();
-    }
-    for (const [j, blk] of r.blocks.entries()) {
-      const first = j === 0 && blk.type === 'text'; // a new reply starts with one text block
-      if (!first) { await click(`[data-add-block="${blk.type}"]`); await settle(); }
-      if (j === 0 && !first) { await click(`${editor(n)} [data-block="${n}.0"] button.danger`); await settle(); }
-      const at = `${editor(n)} [data-block="${n}.${j}"]`;
-      if (blk.type === 'text' || blk.type === 'warning') await set(`[data-way="${n}.${j}.0"]`, blk.text);
-      if (blk.type === 'recommendation') { await fill(at, 'Recommendation: Title', blk.title); await fill(at, 'Recommendation: Description', blk.description); }
-      if (blk.type === 'steps') await fill(at, 'Steps: One step per line', blk.items.join('\n'));
-    }
+  const table = repliesTable({ ev, settle });
+  for (const { when, block } of ROWS) {
+    const kind = { text: 'text', warning: 'warning', steps: 'steps', recommendation: 'recommendation' }[block.type];
+    await table.add({ when, kind, title: block.title, text: block.type === 'steps' ? block.items.join('\n') : block.type === 'recommendation' ? block.description : block.text });
   }
   await settle();
   check('the replies are as written', (await draftAll()).matrix, EXPECTED.matrix);
@@ -131,7 +122,7 @@ try {
   await ev(`(() => { const r = document.querySelectorAll('#preview .choice input'); r[1].click(); r[7].click(); r[9].click(); document.querySelector('#preview form').requestSubmit(); })()`);
   await waitFor('document.querySelector("#preview .response")');
   check('a conflict answer gets the steps, its advice, the warning, the level and the length', await ev(`[...document.querySelectorAll('#preview .response > *')].filter(e => !e.classList.contains('because')).map(e => e.className)`), ['block-steps', 'block-reco', 'block-warning', 'block-text', 'block-text']);
-  check('and says what each came from', await ev(`[...document.querySelectorAll('#preview .because')].map(e => e.textContent)`), ['Because you chose Conflict', 'Because you chose Senior', 'Because you chose 2 minutes']);
+  check('and no longer repeats what was chosen next to each part', await ev(`document.querySelectorAll('#preview .because').length`), 0);
 
   console.log(INTO_REPO ? '6. create apps/star in THIS repo' : '6. create apps/star (temp copy)');
   await click('.checklist .actions button', 'Create the app folder'); await sleep(1000);
