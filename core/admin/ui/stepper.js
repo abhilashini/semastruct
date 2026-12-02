@@ -7,9 +7,9 @@ import { neighbour, problemsByStep, STEP_OF_SECTION, stepsFor, stepOfPath } from
 const KEY = 'semastruct.steps';
 /**
  * @param {{editor: HTMLElement, rail: HTMLElement, state: ReturnType<typeof import('../state.js').createState>, providers: any, storage: Pick<Storage, 'getItem' | 'setItem'>, jsonEl: HTMLElement,
- *   actions?: {save: () => void, exportApp: () => void, generate?: () => void}, onStep?: (step: string, all: boolean) => void}} o
+ *   actions?: {save: () => void, exportApp: () => void, generate?: () => void}, startOver?: () => boolean, onStep?: (step: string, all: boolean) => void}} o
  */
-export function createStepper({ editor, rail, state, providers, storage, jsonEl, actions, onStep }) {
+export function createStepper({ editor, rail, state, providers, storage, jsonEl, actions, startOver, onStep }) {
   let showAll = storage.getItem(KEY) === 'all';
   let current = 'idea';
   for (const slot of editor.querySelectorAll('.section-slot')) {
@@ -23,6 +23,11 @@ export function createStepper({ editor, rail, state, providers, storage, jsonEl,
   const next = h('button', { type: 'button', class: 'primary', onclick: () => go(neighbour(current, 1, stepsFor(state.get().config))) }, 'Next');
   const footer = h('div', { class: 'pager step-footer' }, back, next);
   const toggle = h('button', { type: 'button', class: 'link', onclick: () => setAll(!showAll) });
+  // Start over: the first press may only ask (when there is unsaved work), so the button says so for a few seconds.
+  const OVER = 'Start over from scratch';
+  const over = h('button', { type: 'button', class: 'link start-over', 'data-action': 'start-over', onclick: () => {
+    if (startOver?.() === false) { over.textContent = 'Press again to start over'; setTimeout(() => { over.textContent = OVER; }, 5000); } else over.textContent = OVER;
+  } }, OVER);
   editor.append(footer);
   /** @param {boolean} on */
   function setAll(on) {
@@ -54,6 +59,7 @@ export function createStepper({ editor, rail, state, providers, storage, jsonEl,
       }),
       h('p', { class: 'note' }, 'Your work is saved in this browser as you go.'),
       toggle,
+      startOver ? over : null,
     );
     toggle.textContent = showAll ? 'Show one step at a time' : 'Show everything on one page';
     toggle.setAttribute('aria-pressed', String(showAll));

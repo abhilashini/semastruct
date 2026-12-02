@@ -78,6 +78,8 @@ const showIssues = (issues) => preview.showIssues(issues);
 
 // ---------- unsaved-change guard ----------
 let discardArmed = false;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let discardTimer;
 let overwriteArmed = /** @type {string | null} */ (null);
 
 function isDirty() {
@@ -94,8 +96,9 @@ function discardOk() {
     return true;
   }
   discardArmed = true;
+  clearTimeout(discardTimer);
   say('You have unsaved changes. Repeat the action to discard them, or save in the Share step first.', 'warn');
-  setTimeout(() => (discardArmed = false), 5000);
+  discardTimer = setTimeout(() => (discardArmed = false), 5000);
   return false;
 }
 
@@ -195,6 +198,18 @@ function newApp() {
   if (!discardOk()) return;
   load({ config: freshConfig(), from: null });
   say('Started a new app.', 'ok');
+}
+/**
+ * Start over from scratch: the working copy goes back to a blank app, and the editor to its first step. Apps already saved are not touched.
+ * It asks first only when there is work that is not saved (the same rule as opening another app). Returns false while it is waiting for the second press.
+ */
+function startOver() {
+  if (!discardOk()) return false;
+  load({ config: freshConfig(), from: null });
+  previewChoice = null;
+  el('editor').scrollTop = 0;
+  say('Started over with a blank app. The apps you saved are untouched.', 'ok');
+  return true;
 }
 
 /** @param {string} id */
@@ -361,7 +376,7 @@ state.subscribe((s) => {
 sections.rebuildAll();
 const jsonPanel = createJsonPanel(state);
 el('editor').append(jsonPanel.el);
-stepper = createStepper({ editor: el('editor'), rail: el('rail'), state, providers, storage: pickStorage(), jsonEl: jsonPanel.el, actions: { save, exportApp, generate: canGenerate ? generate : undefined }, onStep });
+stepper = createStepper({ editor: el('editor'), rail: el('rail'), state, providers, storage: pickStorage(), jsonEl: jsonPanel.el, actions: { save, exportApp, generate: canGenerate ? generate : undefined }, startOver, onStep });
 preview.run();
 refreshLibrary();
 showScreen(restored ? 'editor' : 'home');

@@ -60,6 +60,7 @@ try {
   console.log('a medium screen (1000 x 800): the steps run along the top');
   await resize(1000, 800);
   check('the rail becomes a row above the step', await ev(`(() => { const r = document.getElementById('rail').getBoundingClientRect(), e = document.getElementById('editor').getBoundingClientRect(); return [r.width > 900, r.bottom <= e.top + 1, getComputedStyle(document.getElementById('rail')).display]; })()`), [true, true, 'flex']);
+  check('Start over is still there as the last step in the row', await ev(`(() => { const b = document.querySelector('#rail [data-action="start-over"]'); const r = b.getBoundingClientRect(); const rail = document.getElementById('rail').getBoundingClientRect(); return [r.width > 0, r.right <= rail.right + 1]; })()`), [true, true]);
   await step('questions');
   check('the preview slides over the page instead of squeezing it', await ev(`(() => { const d = getComputedStyle(document.getElementById('drawer')); return [d.position, document.getElementById('editor').getBoundingClientRect().width > 900]; })()`), ['fixed', true]);
   await ev(`document.getElementById('drawer-close').click()`);

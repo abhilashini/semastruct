@@ -300,7 +300,8 @@ button.placeholder:hover { border-color: var(--accent); color: var(--text); }
 .rail .step[aria-current="step"] .n { background: var(--ink); color: #fff; }
 .rail .step .badge { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border: 0; border-radius: 11px; background: var(--badbg); color: var(--bad); font-size: .78rem; font-weight: 700; display: grid; place-items: center; }
 .rail .note { margin: 28px 4px 0; padding: 20px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; font-size: .86rem; color: var(--muted); }
-.rail .link { margin: 12px 4px 0; font-size: .85rem; }
+.rail .link { margin: 12px 4px 0; font-size: .85rem; display: block; }
+.rail .start-over { margin-top: 8px; }
 .stage { overflow-y: auto; padding: 48px 56px 64px; scrollbar-gutter: stable; }
 .stage > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .shell[data-step="look"]:not([data-all]) .stage { padding: 40px 40px 56px; border-right: 1px solid var(--line); }
@@ -396,6 +397,7 @@ button.mini.danger { color: var(--bad); }
   .shell, .shell[data-preview="open"], .shell[data-step="look"]:not([data-all]) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .rail { display: flex; gap: 6px; padding: 10px 16px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; align-items: center; }
   .rail .label, .rail .note, .rail .link { display: none; }
+  .rail .start-over { display: inline; margin: 0 0 0 auto; padding-left: 12px; white-space: nowrap; }
   .rail .step { width: auto; margin: 0; white-space: nowrap; }
   .stage { padding: 28px 20px 48px; }
   .drawer { position: fixed; z-index: 30; top: var(--topbar); right: 0; bottom: 0; width: min(480px, 100%); box-shadow: -20px 0 50px -30px rgba(0, 0, 0, .4); }

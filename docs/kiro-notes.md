@@ -79,3 +79,15 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 - The Replies table was ported only after a mock the author could click. The port passed on the first run, because the mock had already settled what it was. The first two mocks did not, because they were built from the agent's idea of the screen.
 - A throwaway mock came before the real CSS: five rounds of looking at screenshots settled the look (four ways to ask, layouts, voices, accents). The real `looks.css` was then a port of the mock, and an e2e could check each claim the mock made.
 - A screenshot reader refused a second look at a file it had already read, even though a script had rewritten it. Saving each capture under a new name fixed it, and fits the rule to read an image only after its script finishes.
+## Custom agent: provider-writer
+- A custom agent file in `.kiro/agents/` loads the provider docs and two example providers. It may write only under `api/_providers/`, `test/` and `.env.example`.
+- First run, on iNaturalist: it made one live call, posted a plan, and stopped. Eight values were listed as "needs your input", with none chosen.
+- After the author answered, it wrote the provider, a sample, a fixture, 16 offline tests and two registry lines. `npm test` (359) and `npm run validate` passed.
+- It broke three values on purpose to prove the tests can fail: ten tests failed. It then restored them.
+- Not verified: the deny rules (`core/**`, `.env*`) were never triggered, and it did not run e2e or the admin.
+## What the agents flagged themselves
+- The rate limit sat behind a Cloudflare challenge, so the provider agent wrote a hedged sentence. The author found the real figure in the terms of use.
+- Five of 40 live photos are "all rights reserved". It left the choice to the author, who kept them with their credit shown.
+- It noticed the samples script rebuilds only three providers, so the new sample has no rebuild check.
+- The main agent twice misstated the hours left before the deadline (34, then 27; the real figure was about 50). A number in a plan is worth one `date` command.
+- Start over exposed two test traps: an e2e used the name of a real app that was added later (tests now use unique names), and the two-press guard's old timer could disarm a newer press (the timer is now cleared).
