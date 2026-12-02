@@ -1,0 +1,145 @@
+{
+  "id": "nature-near-me",
+  "title": "Nature near me",
+  "description": "Pick a place, a kind of life and a month, and see what people have actually spotted nearby.",
+  "questions": [
+    {
+      "id": "city",
+      "type": "text",
+      "label": "Which city or town are you in?",
+      "required": true
+    },
+    {
+      "id": "kind",
+      "type": "single",
+      "label": "What do you want to spot?",
+      "required": true,
+      "options": [
+        {
+          "label": "Birds",
+          "maps_to": "Aves"
+        },
+        {
+          "label": "Mammals",
+          "maps_to": "Mammalia"
+        },
+        {
+          "label": "Reptiles",
+          "maps_to": "Reptilia"
+        },
+        {
+          "label": "Amphibians",
+          "maps_to": "Amphibia"
+        },
+        {
+          "label": "Insects",
+          "maps_to": "Insecta"
+        },
+        {
+          "label": "Plants",
+          "maps_to": "Plantae"
+        },
+        {
+          "label": "Fungi",
+          "maps_to": "Fungi"
+        }
+      ]
+    },
+    {
+      "id": "month",
+      "type": "single",
+      "label": "Which month?",
+      "required": true,
+      "options": [
+        {
+          "label": "January",
+          "maps_to": "1"
+        },
+        {
+          "label": "February",
+          "maps_to": "2"
+        },
+        {
+          "label": "March",
+          "maps_to": "3"
+        },
+        {
+          "label": "April",
+          "maps_to": "4"
+        },
+        {
+          "label": "May",
+          "maps_to": "5"
+        },
+        {
+          "label": "June",
+          "maps_to": "6"
+        },
+        {
+          "label": "July",
+          "maps_to": "7"
+        },
+        {
+          "label": "August",
+          "maps_to": "8"
+        },
+        {
+          "label": "September",
+          "maps_to": "9"
+        },
+        {
+          "label": "October",
+          "maps_to": "10"
+        },
+        {
+          "label": "November",
+          "maps_to": "11"
+        },
+        {
+          "label": "December",
+          "maps_to": "12"
+        }
+      ]
+    },
+    {
+      "id": "radius_km",
+      "type": "slider",
+      "label": "Search radius in km",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "default": 10
+    }
+  ],
+  "data_source": {
+    "type": "api",
+    "provider": "inaturalist",
+    "params": {
+      "city": "{{city}}",
+      "kind": "{{kind}}",
+      "month": "{{month}}",
+      "radius_km": "{{radius_km}}"
+    }
+  },
+  "results": {
+    "layout": "grid",
+    "fields": {
+      "title": "common_name",
+      "subtitle": "{{scientific_name}} · seen {{sightings}} times nearby",
+      "image": "photo",
+      "link": "https://www.inaturalist.org/taxa/{{taxon_id}}",
+      "body": "photo_credit"
+    }
+  },
+  "transform": {
+    "limit": 12
+  },
+  "theme": {
+    "structure": "stepper",
+    "layout": "cover-left",
+    "voice": "marker",
+    "backdrop": "waves",
+    "cover": "running",
+    "accent": "mist"
+  }
+}

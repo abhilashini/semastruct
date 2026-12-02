@@ -1,0 +1,52 @@
+{
+  "items": [
+    {
+      "common_name": "Egyptian Goose",
+      "scientific_name": "Alopochen aegyptiaca",
+      "sightings": 616,
+      "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/130517490/medium.jpeg",
+      "photo_credit": "(c) Luís Lourenço, some rights reserved (CC BY-NC-ND), uploaded by Luís Lourenço",
+      "taxon_id": 72486
+    },
+    {
+      "common_name": "Eurasian Coot",
+      "scientific_name": "Fulica atra",
+      "sightings": 542,
+      "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/123574818/medium.jpg",
+      "photo_credit": "(c) Wei Li Jiang, some rights reserved (CC BY-NC), uploaded by Wei Li Jiang",
+      "taxon_id": 482
+    },
+    {
+      "common_name": "Grey Heron",
+      "scientific_name": "Ardea cinerea",
+      "sightings": 418,
+      "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/73516715/medium.jpg",
+      "photo_credit": "(c) Frank Sengpiel, some rights reserved (CC BY), uploaded by Frank Sengpiel",
+      "taxon_id": 4954
+    },
+    {
+      "common_name": "Greylag Goose",
+      "scientific_name": "Anser anser",
+      "sightings": 397,
+      "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/61334030/medium.jpg",
+      "photo_credit": "(c) Frans Vandewalle, some rights reserved (CC BY-NC)",
+      "taxon_id": 7018
+    },
+    {
+      "common_name": "Rock Pigeon",
+      "scientific_name": "Columba livia",
+      "sightings": 373,
+      "photo": "https://inaturalist-open-data.s3.amazonaws.com/photos/466776975/medium.jpg",
+      "photo_credit": "(c) Birds of Gilgit-Baltistan, some rights reserved (CC BY-SA)",
+      "taxon_id": 3017
+    },
+    {
+      "common_name": "Mute Swan",
+      "scientific_name": "Cygnus olor",
+      "sightings": 359,
+      "photo": "https://static.inaturalist.org/photos/264781420/medium.jpg",
+      "photo_credit": "(c) Mark Sikking, all rights reserved, uploaded by Mark Sikking",
+      "taxon_id": 6921
+    }
+  ]
+}

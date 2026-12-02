@@ -20,6 +20,12 @@
       "description": "Find places nearby that match your vibe and time you can spare for the activity."
     },
     {
+      "id": "nature-near-me",
+      "title": "Nature near me",
+      "description": "Pick a place, a kind of life and a month, and see what people have actually spotted nearby.",
+      "image": "/core/covers/running.svg"
+    },
+    {
       "id": "resume-star-v1",
       "title": "Resume Star v1",
       "description": "Given a sentence rewrite it in STAR format"
