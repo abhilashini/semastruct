@@ -26,7 +26,8 @@
     "e2e:star": "node scripts/e2e/admin-star.mjs",
     "e2e:memory": "node scripts/e2e/admin-memory.mjs",
     "e2e:looks": "node scripts/e2e/looks.mjs",
+    "e2e:problems": "node scripts/e2e/admin-problems.mjs",
     "e2e:share": "node scripts/e2e/share.mjs",
-    "e2e": "npm run e2e:home && npm run e2e:layout && npm run e2e:library && npm run e2e:adventure && npm run e2e:questions && npm run e2e:results && npm run e2e:matrix && npm run e2e:star && npm run e2e:memory && npm run e2e:looks && npm run e2e:share && npm run e2e:admin"
+    "e2e": "npm run e2e:home && npm run e2e:layout && npm run e2e:library && npm run e2e:adventure && npm run e2e:questions && npm run e2e:problems && npm run e2e:results && npm run e2e:matrix && npm run e2e:star && npm run e2e:memory && npm run e2e:looks && npm run e2e:share && npm run e2e:admin"
   }
 }

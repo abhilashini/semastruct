@@ -94,7 +94,7 @@ export function renderSettings(state, ctx) {
     if (mode === 'ask') inner.push(askPart(p));
     else if (mode === 'mix') inner.push(mixPart(p, sync));
     else if (mode === 'decide') inner.push(decidePart(p, sync));
-    return h('div', { class: `row-card${p.required ? ' needed' : ''}`, 'data-param': p.name }, top, ...inner, flag);
+    return h('div', { class: `row-card${p.required ? ' needed' : ''}`, 'data-param': p.name, 'data-path': `$.data_source.params.${p.name}` }, top, ...inner, flag);
   }
   /** @param {any} p */
   function askPart(p) {

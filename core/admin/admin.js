@@ -135,6 +135,10 @@ function onStep(step, all) {
   syncDrawer();
 }
 narrow.addEventListener('change', () => { previewChoice = null; syncDrawer(); });
+// The chip that counts the problems is also the way to the first one.
+const chip = el('validity');
+chip.addEventListener('click', () => { if (chip.classList.contains('bad')) stepper?.goToProblem(); });
+chip.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && chip.classList.contains('bad')) { e.preventDefault(); stepper?.goToProblem(); } });
 el('preview-toggle').addEventListener('click', () => { previewChoice = !previewOpen(); syncDrawer(); });
 el('drawer-close').addEventListener('click', () => { previewChoice = false; syncDrawer(); });
 for (const b of document.querySelectorAll('#device-seg button')) b.addEventListener('click', () => {

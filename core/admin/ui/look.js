@@ -66,7 +66,7 @@ export function renderLook(state, ctx = {}) {
     h('b', {}, p.name), h('span', {}, p.note), h('span', { class: 'dots', 'aria-hidden': 'true' }, [ACCENT_FILL[p.look.accent], '#1f1d1a', '#e9e5dc'].map((c) => h('i', { style: `background:${c}` })))));
   const quoteNeeded = now.cover === 'quote' && COVER_LAYOUTS.includes(now.layout);
   const quote = quoteNeeded ? h('div', { class: 'quote-fields' },
-    textField({ label: 'The quote', value: config.quote?.text ?? '', hint: 'Shown beside the questions. Without it, the picture shows your description.', multiline: true, rows: 3, onInput: (v) => update((c) => setQuote(c, 'text', v), 'text') }),
+    textField({ label: 'The quote', path: '$.quote.text', value: config.quote?.text ?? '', hint: 'Shown beside the questions. Without it, the picture shows your description.', multiline: true, rows: 3, onInput: (v) => update((c) => setQuote(c, 'text', v), 'text') }),
     h('div', { class: 'two' }, textField({ label: 'Whose words', value: config.quote?.by ?? '', onInput: (v) => update((c) => setQuote(c, 'by', v), 'text') }), textField({ label: 'Their role', value: config.quote?.role ?? '', onInput: (v) => update((c) => setQuote(c, 'role', v), 'text') }))) : null;
   const modes = names('mode').map((name) => h('button', { type: 'button', 'aria-pressed': String(name === mode), 'data-key': `mode:${name}`, onclick: () => update((c) => setIn(c, ['theme', 'mode'], name)) }, cap(name)));
   return h('section', { class: 'panel step-panel look' },

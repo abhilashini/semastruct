@@ -62,7 +62,7 @@ export function renderResults(state, ctx = {}) {
       text.hidden = !own;
       text.querySelector('input')?.setAttribute('id', `own-${key}`);
       text.querySelector('label')?.setAttribute('for', `own-${key}`);
-      return h('div', { class: `part${on ? ' on' : ''}`, 'data-part': key },
+      return h('div', { class: `part${on ? ' on' : ''}`, 'data-part': key, 'data-path': `$.results.fields.${key}` },
         h('label', { class: 'part-switch', for: `show-${key}` }, toggle, h('span', {}, name)),
         h('div', { class: 'field' }, select), text);
     }));

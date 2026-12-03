@@ -63,8 +63,8 @@ export function renderIdea(state, { providers, info = {}, takenIds = () => [] })
     h('h2', {}, "What's your micro app about?"),
     h('p', { class: 'sub' }, "Say it the way you'd tell a friend."),
     // The app's id (its folder name) always follows its name, whether the app has been saved or not.
-    textField({ label: 'Give it a name', value: config.title, onInput: (v) => state.update((s) => ({ ...s, config: renameApp(s.config, v, takenIds(), s.from) }), 'text') }),
+    textField({ label: 'Give it a name', path: '$.title', value: config.title, onInput: (v) => state.update((s) => ({ ...s, config: renameApp(s.config, v, takenIds(), s.from) }), 'text') }),
     textField({ label: 'What does it promise a visitor?', value: config.description ?? '', onInput: edit('description') }),
-    h('div', { class: 'field' }, h('label', { for: 'source-select' }, 'Where will the answers come from?'), select, about),
+    h('div', { class: 'field', 'data-path': '$.data_source' }, h('label', { for: 'source-select' }, 'Where will the answers come from?'), select, about),
     addNote);
 }

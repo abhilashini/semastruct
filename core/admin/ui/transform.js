@@ -11,12 +11,12 @@ import { drawer, textField } from './field.js';
 export const signature = (/** @type {any} */ config) =>
   `${config.transform?.filter?.length ?? 0}|${config.data_source?.provider ?? ''}|${config.questions?.[0]?.id ?? ''}`;
 let counter = 0;
-/** A labelled select. @param {string} label @param {{value: string, label: string}[]} options @param {string} value @param {(v: string) => void} onChange */
-function pick(label, options, value, onChange) {
+/** A labelled select. @param {string} label @param {{value: string, label: string}[]} options @param {string} value @param {(v: string) => void} onChange @param {string} [path] */
+function pick(label, options, value, onChange, path) {
   const id = `rf${++counter}`;
   const select = /** @type {HTMLSelectElement} */ (h('select', { id }, options.map((o) => h('option', { value: o.value, selected: o.value === value }, o.label))));
   select.addEventListener('change', () => onChange(select.value));
-  return h('div', { class: 'field' }, h('label', { for: id }, label), select);
+  return h('div', { class: 'field', 'data-path': path ?? null }, h('label', { for: id }, label), select);
 }
 /** @param {ReturnType<typeof import('../state.js').createState>} state @param {{info?: Record<string, any>}} [ctx] */
 export function renderTransform(state, ctx = {}) {
@@ -47,9 +47,9 @@ export function renderTransform(state, ctx = {}) {
     { value: '', label: 'As the source gives them' },
     ...(current && !known ? [{ value: current, label: `${t.sort.path} (your own)` }] : []),
     ...orders,
-  ], current, (v) => change((c) => setSort(c, v ? sortOf(v) : undefined), 'structure'));
+  ], current, (v) => change((c) => setSort(c, v ? sortOf(v) : undefined), 'structure'), '$.transform.sort');
   const limit = textField({
-    label: 'How many items should be shown?', type: 'number', value: t.limit ?? '', hint: 'Fewer is kinder. Leave empty to show all of them.',
+    label: 'How many items should be shown?', path: '$.transform.limit', type: 'number', value: t.limit ?? '', hint: 'Fewer is kinder. Leave empty to show all of them.',
     onInput: (v) => { const n = Number(v); change((c) => setLimit(c, v.trim() !== '' && Number.isInteger(n) && n > 0 ? n : undefined)); },
   });
   // ---- keep only some (folded away)
@@ -73,7 +73,7 @@ export function renderTransform(state, ctx = {}) {
       value.querySelector('input')?.setAttribute('list', listId);
       value.append(h('datalist', { id: listId }, suggestions.map((s) => h('option', { value: s }))));
     }
-    return h('div', { class: 'rule' }, h('p', { class: 'hint' }, 'Keep a result only when…'),
+    return h('div', { class: 'rule', 'data-path': `$.transform.filter[${i}]` }, h('p', { class: 'hint' }, 'Keep a result only when…'),
       fieldControl(`Rule ${i + 1}: this field`, r.path ?? '', (v) => change((c) => updateFilter(c, i, { path: v }))),
       pick(`Rule ${i + 1}: it`, ops, r.op, (v) => change((c) => updateFilter(c, i, { op: v }))),
       value,

@@ -40,9 +40,10 @@ export function questionEditor(state, ctx, i, { param, inline = false } = {}) {
       h('button', { type: 'button', class: 'mini', disabled: i === 0, 'aria-label': `Move question ${i + 1} up`, onclick: () => change((c) => moveQuestion(c, i, i - 1), 'structure') }, 'Up'),
       h('button', { type: 'button', class: 'mini', disabled: i === last, 'aria-label': `Move question ${i + 1} down`, onclick: () => change((c) => moveQuestion(c, i, i + 1), 'structure') }, 'Down'),
       inline ? null : h('button', { type: 'button', class: 'mini danger', 'aria-label': `Remove question ${i + 1}`, onclick: () => change((c) => removeQuestion(c, i), 'structure') }, 'Remove')));
-  if (!editor) return h('article', { class: 'qcard' }, head, jsonBox());
+  const at = `$.questions[${i}]`;
+  if (!editor) return h('article', { class: 'qcard', 'data-path': at }, head, jsonBox());
   const body = [
-    textField({ label: inline ? 'What should it ask?' : 'Label', value: q.label ?? '', onInput: (v) => change((c) => updateQuestion(c, i, { label: v })) }),
+    textField({ label: inline ? 'What should it ask?' : 'Label', path: `${at}.label`, value: q.label ?? '', onInput: (v) => change((c) => updateQuestion(c, i, { label: v })) }),
     checkField({ label: 'Required', checked: Boolean(q.required), onChange: (on) => change((c) => updateQuestion(c, i, { required: on ? true : undefined })) }),
     (editor.fields ?? []).length ? h('div', { class: 'extra-fields' }, (editor.fields ?? []).map((/** @type {any} */ f) => extraField(f))) : null,
   ];
@@ -50,14 +51,14 @@ export function questionEditor(state, ctx, i, { param, inline = false } = {}) {
     const opts = optionsEditor();
     body.push(inline ? drawer(`choices-${q.id}`, 'Wording and values of the choices', opts) : opts);
   }
-  return h('article', { class: 'qcard' }, head, ...body);
+  return h('article', { class: 'qcard', 'data-path': at }, head, ...body);
   /** @param {{key: string, label: string, kind: string, info?: string}} f */
   function extraField(f) {
     const set = (/** @type {any} */ value) => change((c) => updateQuestion(c, i, { [f.key]: value }));
     if (f.kind === 'bool') return checkField({ label: f.label, checked: Boolean(q[f.key]), onChange: (on) => set(on ? true : undefined) });
     const live = f.info ? liveFor(f.key, () => state.get().config.questions[i] ?? q) : undefined;
-    if (f.kind === 'number') return textField({ label: f.label, info: f.info, live, type: 'number', value: q[f.key] ?? '', onInput: (v) => { const n = Number(v); set(v.trim() !== '' && Number.isFinite(n) ? n : undefined); } });
-    return textField({ label: f.label, info: f.info, live, value: q[f.key] ?? '', onInput: (v) => set(v) });
+    if (f.kind === 'number') return textField({ label: f.label, info: f.info, live, path: `${at}.${f.key}`, type: 'number', value: q[f.key] ?? '', onInput: (v) => { const n = Number(v); set(v.trim() !== '' && Number.isFinite(n) ? n : undefined); } });
+    return textField({ label: f.label, info: f.info, live, path: `${at}.${f.key}`, value: q[f.key] ?? '', onInput: (v) => set(v) });
   }
   function optionsEditor() {
     const options = q.options ?? [];
@@ -67,7 +68,7 @@ export function questionEditor(state, ctx, i, { param, inline = false } = {}) {
     const setMaps = (j, v) => edit((l) => { if (v === '') delete l[j].maps_to; else l[j].maps_to = toValue(v); return l; });
     const live = () => state.get().config.questions[i]?.options ?? [];
     const rows = options.map((/** @type {any} */ o, /** @type {number} */ j) => {
-      const label = textField({ label: `Option ${j + 1} label`, value: o.label ?? '', onInput: (v) => edit((l) => { l[j].label = v; return l; }) });
+      const label = textField({ label: `Option ${j + 1} label`, path: `${at}.options[${j}].label`, value: o.label ?? '', onInput: (v) => edit((l) => { l[j].label = v; return l; }) });
       let maps;
       if (param?.type === 'enum' && param.values?.length) {
         maps = createCombobox({
@@ -86,10 +87,10 @@ export function questionEditor(state, ctx, i, { param, inline = false } = {}) {
       }
       const sentenceMode = state.get().config.theme?.structure === 'sentence' && q.type === 'single';
       const say = sentenceMode ? textField({ label: 'In a sentence', live: liveFor('say', () => state.get().config.questions[i] ?? q), info: 'What this choice says inside a sentence. Example: the choice "Foodie" can say "a food trip", so it reads "I want a food trip".', value: o.say ?? '', placeholder: String(o.label ?? '').toLowerCase(), onInput: (v) => edit((l) => { if (v === '') delete l[j].say; else l[j].say = v; return l; }) }) : null;
-      return h('div', { class: say ? 'opt-row with-say' : 'opt-row' }, label, maps, say,
+      return h('div', { class: say ? 'opt-row with-say' : 'opt-row', 'data-path': `${at}.options[${j}]` }, label, maps, say,
         h('button', { type: 'button', class: 'mini danger', disabled: options.length <= 1, 'aria-label': `Remove option ${j + 1} of question ${i + 1}`, onclick: () => edit((l) => l.filter((/** @type {any} */ _, /** @type {number} */ k) => k !== j), 'structure') }, 'Remove'));
     });
-    return h('div', { class: 'options' }, h('p', { class: 'hint' }, param ? `"Maps to" is the ${param.name} value sent to the API${param.type === 'enum' ? '. Type to search the list' : ''}.` : '"Maps to" is the value used in the query; it defaults to the label.'), rows,
+    return h('div', { class: 'options', 'data-path': `${at}.options` }, h('p', { class: 'hint' }, param ? `"Maps to" is the ${param.name} value sent to the API${param.type === 'enum' ? '. Type to search the list' : ''}.` : '"Maps to" is the value used in the query; it defaults to the label.'), rows,
       h('button', { type: 'button', class: 'mini', onclick: () => edit((l) => [...l, { label: `Option ${l.length + 1}` }], 'structure') }, 'Add option'));
   }
   /** A question type without an editor description is edited as JSON. */
@@ -132,7 +133,7 @@ export function renderQuestions(state, ctx = {}) {
     change((c) => addQuestion(c, { ...blank, id: questionIdFrom(c, text), label: text }), 'structure');
   } }, 'Add');
   const cards = config.questions.flatMap((/** @type {any} */ q, /** @type {number} */ i) => (asked.has(q.id) ? [] : [questionEditor(state, ctx, i, { param: mixedIn(q.id) ? undefined : feeds[q.id] })]));
-  return h('section', { class: 'panel step-panel' },
+  return h('section', { class: 'panel step-panel', 'data-path': '$.questions' },
     h('h2', {}, api ? 'Extra questions' : 'What will you ask?'),
     h('p', { class: 'sub' }, api ? 'Questions that are not a setting of their own, such as ones you combine into a text setting.' : 'Your visitors will answer these questions. Next you will write what to show for each combination of answers.'),
     cards.length ? cards : h('p', { class: 'hint' }, api ? 'None yet.' : 'No questions yet.'),

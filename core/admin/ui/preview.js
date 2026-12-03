@@ -38,6 +38,8 @@ export function createPreview({ state, providers, frame, wrap, validityEl, noteE
     validityEl.hidden = false;
     validityEl.textContent = issues.length ? `${issues.length} thing${issues.length === 1 ? '' : 's'} to fix` : '\u2713 All good';
     validityEl.className = `chip ${issues.length ? 'bad' : 'ok'}`;
+    if (issues.length) { validityEl.setAttribute('tabindex', '0'); validityEl.setAttribute('role', 'button'); validityEl.title = 'Go to the first thing to fix'; }
+    else { validityEl.removeAttribute('tabindex'); validityEl.setAttribute('role', 'status'); validityEl.removeAttribute('title'); }
   }
   /** Be upfront: preview searches are real. Say which service and what it costs. @param {any} config */
   function showNote(config) {
@@ -57,7 +59,7 @@ export function createPreview({ state, providers, frame, wrap, validityEl, noteE
     const blocking = issues.filter((i) => !/^\$\.questions\[\d+\]\.phrase$/.test(i.path));
     if (blocking.length) {
       mountedKey = '';
-      send({ type: 'message', text: 'Fix the problems to see the preview. The Share step lists them.' });
+      send({ type: 'message', text: 'Fix the problems to see the preview. They are marked in the steps, and the red chip at the top takes you to the first one.' });
       return;
     }
     const key = appKey(config, matrix);
