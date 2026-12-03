@@ -34,7 +34,7 @@ export function providerSchema() {
   return Object.fromEntries(
     Object.entries(providers).map(([id, p]) => [
       id,
-      { params: p.allowedInputs, required: p.inputs.filter((x) => x.required).map((x) => x.name), oneOf: p.oneOf ?? [] },
+      { params: p.allowedInputs, required: p.inputs.filter((x) => x.required).map((x) => x.name), oneOf: p.oneOf ?? [], attribution: p.attribution },
     ]),
   );
 }

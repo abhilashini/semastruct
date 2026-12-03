@@ -8,6 +8,7 @@ export default defineProvider({
   label: 'TheMealDB',
   keyEnv: null,
   quota: 'The site and API remain free at point of access for testing and personal projects.',
+  attribution: { text: 'Recipes from TheMealDB', url: 'https://www.themealdb.com/' },
   inputs: [
     {
       name: 'category',

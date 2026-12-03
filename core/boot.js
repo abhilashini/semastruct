@@ -3,6 +3,7 @@
 import './builtins.js';
 import { h } from './dom.js';
 import { decodeAnswers, decodeSeed, describeAnswers, encodeAnswers } from './answers.js';
+import { safeUrl } from './fields.js';
 import { get, register } from './registry.js';
 import { icon } from './icons.js';
 import { runApp } from './run.js';
@@ -38,7 +39,7 @@ export async function boot(root, { config: configPath, extend }) {
     if (extend) (await extend()).default?.({ register });
     const issues = validateConfig(config, { providers });
     if (issues.length) return showProblem(root, 'This app has a configuration problem.', issues.map((i) => `${i.path}: ${i.message}`));
-    mount(root, config, { configUrl, themeTarget: document.documentElement, share: true });
+    mount(root, config, { configUrl, themeTarget: document.documentElement, share: true, source: providers[config.data_source?.provider]?.attribution });
   } catch (err) {
     showProblem(root, err instanceof Error ? err.message : 'Something went wrong.');
   }
@@ -47,13 +48,13 @@ export async function boot(root, { config: configPath, extend }) {
 /**
  * @param {HTMLElement} root
  * @param {any} config a validated config
- * @param {{configUrl?: string, matrix?: any, themeTarget?: HTMLElement, sample?: {items: any[], note: string}, submitLabel?: string, live?: {initial?: Record<string, any>, onAnswers?: (answers: Record<string, any>) => void}}} [opts]
- *   `matrix` replaces the matrix file. `themeTarget` is where the theme attributes go
+ * @param {{source?: {text: string, url: string}, configUrl?: string, matrix?: any, themeTarget?: HTMLElement, sample?: {items: any[], note: string}, submitLabel?: string, live?: {initial?: Record<string, any>, onAnswers?: (answers: Record<string, any>) => void}}} [opts]
+ *   `source` is who the data comes from, shown under the results. `matrix` replaces the matrix file. `themeTarget` is where the theme attributes go
  *   (the whole page for a standalone app; the root itself for a preview). `sample` shows labelled example
  *   results before anything is searched (the admin preview). `submitLabel` renames the button. `live` (the admin preview of a
  *   matrix app) shows results as soon as every required question is answered, starts from `initial`, and reports answers.
  */
-export function mount(root, config, { configUrl = location.href, matrix, themeTarget = root, sample, submitLabel = 'Show results', share = false, live } = {}) {
+export function mount(root, config, { source, configUrl = location.href, matrix, themeTarget = root, sample, submitLabel = 'Show results', share = false, live } = {}) {
   applyTheme(themeTarget, config.theme);
   const look = { ...DEFAULT_LOOK, ...(config.theme ?? {}) };
   const controls = config.questions.map((/** @type {any} */ q) => ({ q, ui: get('question', q.type).render(q) }));
@@ -65,6 +66,8 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
     const timeline = config.results.layout === 'timeline' && !note.byTime;
     return { lines: [h('p', { class: 'sort-note' }, icon('sort'), `${note.text}${timeline ? ' The dates are not in date order.' : ''}`)], context: { ranked: timeline } };
   };
+  /** Who the data comes from, as a link, or nothing for an app with no outside source. */
+  const sourceNote = () => (source && safeUrl(source.url) ? [h('p', { class: 'source-note' }, h('a', { href: safeUrl(source.url), target: '_blank', rel: 'noopener noreferrer' }, source.text))] : []);
   const results = h('section', { class: 'results', 'aria-live': 'polite' });
   const submit = /** @type {HTMLButtonElement} */ (h('button', { type: 'submit', class: 'primary' }, submitLabel));
   const matrixApp = config.data_source?.type === 'local_matrix';
@@ -167,7 +170,7 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
       if (mine !== latest) return;
       results.replaceChildren(
         chosenBar(answers, seed),
-        ...(items.length ? ((order) => [...order.lines, layout.render(items, config.results.fields, order.context)])(ordering(items)) : [h('p', { class: 'status' }, 'No results. Try different answers.')]),
+        ...(items.length ? ((order) => [...order.lines, layout.render(items, config.results.fields, order.context), ...sourceNote()])(ordering(items)) : [h('p', { class: 'status' }, 'No results. Try different answers.')]),
       );
       if (share) history.replaceState(null, '', `#${encodeAnswers(answers, usesSeed ? seed : undefined)}`);
     } catch (err) {

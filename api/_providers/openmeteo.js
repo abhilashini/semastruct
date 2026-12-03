@@ -471,6 +471,7 @@ export default defineProvider({
   label: 'Best outdoor time (Open-Meteo)',
   keyEnv: null,
   quota: 'Weather data by Open-Meteo.com (CC BY 4.0), free for non-commercial use under 10,000 calls a day, 5,000 an hour and 600 a minute, and hosts such as Vercel may be limited sooner.',
+  attribution: { text: 'Weather data by Open-Meteo.com', url: 'https://open-meteo.com/' },
   inputs: [
     { name: 'city', label: 'City', type: 'text', required: true, help: 'The city or town. Add a country after a comma to narrow it, such as "Paris, France".' },
     {

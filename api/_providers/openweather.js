@@ -23,6 +23,7 @@ export default defineProvider({
   label: 'OpenWeather 5-day forecast',
   keyEnv: KEY_ENV,
   quota: 'Each search counts against your OpenWeather free plan (60 calls per minute).',
+  attribution: { text: 'Weather data from OpenWeather', url: 'https://openweathermap.org/' },
   // Either a city, or a latitude with a longitude.
   oneOf: [['q'], ['lat', 'lon']],
   inputs: [

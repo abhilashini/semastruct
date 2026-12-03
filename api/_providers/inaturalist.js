@@ -72,6 +72,7 @@ export default defineProvider({
   label: 'iNaturalist (nature sightings)',
   keyEnv: null,
   quota: 'Free, no key. iNaturalist throttles at 100 requests a minute and asks for 60 a minute or less and under 10,000 a day, and may block heavy use without notice; searches are cached for about 5 minutes, and photos should show their credit.',
+  attribution: { text: 'Sightings and photos from iNaturalist', url: 'https://www.inaturalist.org/' },
   inputs: [
     { name: 'city', label: 'City', type: 'text', required: true, help: 'The city or town to look around.' },
     { name: 'kind', label: 'Kind of life', type: 'enum', required: true, help: 'Which group of living things to look for.', values: [...KINDS] },

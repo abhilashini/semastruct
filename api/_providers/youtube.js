@@ -10,6 +10,7 @@ export default defineProvider({
   label: 'YouTube',
   keyEnv: KEY_ENV,
   quota: 'Each search costs 100 of the 10,000 free YouTube quota units per day. This server reuses an answer for 12 hours and makes at most 80 fresh searches a day.',
+  attribution: { text: 'Videos from YouTube', url: 'https://www.youtube.com/' },
   // 80 searches x 100 units = 8,000 of the 10,000 daily units, which leaves room for the author's own tests and the admin's "Run live".
   limits: { cacheMs: 12 * 60 * 60 * 1000, perMinute: 10, perDay: 80 },
   inputs: [

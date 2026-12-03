@@ -196,15 +196,22 @@ test('places: unknown city is a 404', async () => {
   });
 });
 
-test('/api/providers lists each provider\'s params, required params, and either-or groups only', async () => {
+test('/api/providers lists each provider\'s params, required params, either-or groups and its credit line only', async () => {
   await withServer(providersEndpoint, async (base) => {
     const { body } = await json(base);
     assert.deepEqual(body, providerSchema());
     for (const id of ['openweather', 'places', 'youtube']) assert.ok(id in body, id);
     assert.deepEqual(Object.keys(body).sort(), Object.keys(providerSchema()).sort());
-    assert.deepEqual(body.youtube, { params: ['q', 'maxResults'], required: ['q'], oneOf: [] });
+    const { attribution, ...youtube } = body.youtube;
+    assert.deepEqual(youtube, { params: ['q', 'maxResults'], required: ['q'], oneOf: [] });
+    assert.deepEqual(Object.keys(attribution).sort(), ['text', 'url']);
     assert.deepEqual(body.places.required, ['city', 'tag']);
     assert.deepEqual(body.openweather.oneOf, [['q'], ['lat', 'lon']]);
-    assert.ok(!JSON.stringify(body).match(/https?:|KW/));
+    // No address and no key name leaves this endpoint, except a provider's public credit link, which has no query string for a key to hide in.
+    const bare = Object.values(body).map(({ attribution: a, ...rest }) => ({ rest, a }));
+    for (const { rest, a } of bare) {
+      assert.ok(!JSON.stringify(rest).match(/https?:|KW/));
+      assert.match(a.url, /^https:\/\/[^?#\s]+$/);
+    }
   });
 });

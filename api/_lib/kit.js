@@ -25,6 +25,11 @@ export function kitProblems(def) {
   if (!filled(def.id)) bad.push('id is required');
   if (!filled(def.label)) bad.push('label is required');
   if (!filled(def.quota)) bad.push('quota is required');
+  if (def.attribution !== undefined) {
+    const a = def.attribution;
+    if (!isObj(a) || !filled(a.text) || a.text.length > 80) bad.push('attribution needs text of at most 80 characters');
+    else if (typeof a.url !== 'string' || !/^https:\/\/[^\s]+$/.test(a.url)) bad.push('attribution needs an https url');
+  }
   if (def.limits !== undefined) {
     if (!isObj(def.limits)) bad.push('limits must be an object');
     else for (const [k, v] of Object.entries(def.limits)) {

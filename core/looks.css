@@ -297,6 +297,8 @@
 /* how the results are ordered, in one quiet line */
 .sort-note { display: flex; align-items: center; gap: 7px; margin: 0 0 var(--res-gap); font-size: .82em; color: var(--muted); }
 .sort-note .ico { width: 1.1em; height: 1.1em; color: var(--ink); }
+.source-note { margin: var(--res-gap) 0 0; font-size: .78em; color: var(--muted); }
+.source-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 /* timeline: a line that runs from marker to marker. A date and a time make each marker a little calendar page; without them it is a line of dots. */
 .timeline { list-style: none; margin: 0; padding: 0; display: grid; --mark: 22px; }
 .timeline.dated { --mark: var(--tile); }

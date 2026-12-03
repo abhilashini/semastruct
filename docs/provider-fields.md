@@ -10,6 +10,7 @@ What each field of `defineProvider({...})` means. The shape is in `api/_lib/prov
 - `label`: what the author sees in the source list.
 - `keyEnv`: the name of an env var that holds the API key, or `null` when none is needed. The value is never in code or config.
 - `quota`: one sentence about limits or terms, shown to the author.
+- `attribution`: `{ text, url }`, who the data comes from. It is shown as a link under the results. Text up to 80 characters, an https link. Every registered provider must have one, and a test checks it.
 ## inputs
 - A list of settings an author can fill. Each has a `name` (for configs), a `label` (for people, shown in the admin), a `type`, `required`, and a one-line `help`.
 - `type: 'text'` is free text. `'number'` may have `min`, `max` and `default`. `'enum'` is a choice and needs `values`: a list of `{ value, label }`.

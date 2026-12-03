@@ -56,6 +56,7 @@ try {
   await go(`http://localhost:${port}/apps/workout/#answers=${encodeURIComponent(JSON.stringify({ energy: 'gentle', goal: 'relaxing', minutes: 20, equipment: 'no equipment' }))}`, 300);
   await send('Page.reload'); await sleep(900);
   check('its results show, with no stray "null" above them', [await ev(`document.querySelectorAll('.results article').length`), await ev(`document.querySelector('.results').textContent.includes('null')`)], [1, false]);
+  check('and a line under them says where the data comes from, as a link', await ev(`(() => { const a = document.querySelector('.results .source-note a'); return [a?.textContent, a?.href, a?.rel]; })()`), ['Videos from YouTube', 'https://www.youtube.com/', 'noopener noreferrer']);
 } catch (err) {
   console.error('FAILED', err instanceof Error ? err.message : err);
   crashed = true;

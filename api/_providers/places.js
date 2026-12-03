@@ -24,6 +24,7 @@ export default defineProvider({
   label: 'Places (OpenStreetMap)',
   keyEnv: null,
   quota: 'Uses free OpenStreetMap servers and needs no key. Please keep test searches light.',
+  attribution: { text: 'Map data © OpenStreetMap contributors', url: 'https://www.openstreetmap.org/copyright' },
   inputs: [
     { name: 'city', label: 'City', type: 'text', required: true, help: 'The city or town to search around.' },
     {

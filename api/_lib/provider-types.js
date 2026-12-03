@@ -47,6 +47,7 @@
  * @property {string} label         what the author sees in the source list
  * @property {string | null} keyEnv the name of the env var holding the API key, or null when none is needed
  * @property {string} quota         one sentence about limits or terms
+ * @property {{text: string, url: string}} [attribution]   who the data comes from: a line shown under the results, linking to them
  * @property {{cacheMs?: number, perMinute?: number, perDay?: number}} [limits]   protection for a source with a small quota, all optional:
  *   `cacheMs` how long an answer is reused, `perMinute` how often one IP may ask this source per minute, `perDay` how many real requests
  *   one server instance makes per day. When the day's requests are spent, or the source fails, an older answer is sent if there is one.
