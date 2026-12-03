@@ -34,3 +34,17 @@ export function upsertApp(appsDir, { id, title, description, image }) {
   renameSync(temp, file); // replace in one step so a crash cannot leave half a file
   return next;
 }
+/**
+ * Take an app out of the list. Returns false when it was not listed.
+ * @param {string} appsDir @param {string} id
+ */
+export function removeFromManifest(appsDir, id) {
+  const { apps } = readManifest(appsDir);
+  const next = apps.filter((a) => a.id !== id);
+  if (next.length === apps.length) return false;
+  const file = join(appsDir, 'index.json');
+  const temp = `${file}.tmp`;
+  writeFileSync(temp, JSON.stringify({ apps: next }, null, 2) + '\n');
+  renameSync(temp, file);
+  return true;
+}

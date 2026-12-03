@@ -3,3 +3,6 @@
 node_modules/
 .DS_Store
 # NOTE: never ignore .kiro/ - the hackathon requires it in the repo
+
+# Apps removed from the admin wait here so they can be moved back.
+apps/.trash/

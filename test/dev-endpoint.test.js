@@ -199,3 +199,33 @@ test('a fresh server process generates over HTTP (the real dev setup, nothing pr
     child.kill();
   }
 });
+test('remove moves the folder to apps/.trash/ and takes it out of the list; it is refused from anywhere else', async () => {
+  const s = await start();
+  const post = (body, headers = s.good) => s.request('POST', '/__dev/remove', { headers, body });
+  try {
+    for (const id of ['keep', 'drop']) await s.request('POST', '/__dev/generate', { headers: s.good, body: { bundle: bundleOf(app(id, id)) } });
+    const refused = await post({ id: 'drop' }, { 'content-type': 'application/json', origin: 'http://evil.example', 'x-semastruct-dev': '1' });
+    assert.equal(refused.status, 403);
+    assert.equal(existsSync(join(s.appsDir, 'drop/config.json')), true, 'a refused request removes nothing');
+    const done = await post({ id: 'drop' });
+    assert.deepEqual([done.status, done.body.trashed], [200, '.trash/drop']);
+    assert.equal(existsSync(join(s.appsDir, 'drop')), false);
+    assert.equal(existsSync(join(s.appsDir, '.trash/drop/config.json')), true, 'kept, so it can be moved back');
+    assert.deepEqual(JSON.parse(readFileSync(join(s.appsDir, 'index.json'), 'utf8')).apps.map((a) => a.id), ['keep']);
+    assert.equal(existsSync(join(s.appsDir, 'keep/config.json')), true);
+    assert.equal((await post({ id: 'drop' })).status, 404, 'already gone');
+    // the same id again later does not overwrite what is in the trash
+    await s.request('POST', '/__dev/generate', { headers: s.good, body: { bundle: bundleOf(app('drop', 'drop')) } });
+    assert.equal((await post({ id: 'drop' })).body.trashed, '.trash/drop-2');
+    for (const id of ['../keep', '..', '.trash', 'a/b', '/etc', '', 5, null]) assert.equal((await post({ id })).status, 400, String(id));
+    assert.equal((await post({})).status, 400);
+    assert.equal(existsSync(join(s.appsDir, 'keep/config.json')), true);
+    assert.equal((await s.request('GET', '/__dev/remove', { headers: s.good })).status, 405);
+  } finally { s.close(); }
+});
+test('remove does not exist when dev is off (as on Vercel)', async () => {
+  const s = await start({ dev: false });
+  try {
+    assert.equal((await s.request('POST', '/__dev/remove', { headers: s.good, body: { id: 'x' } })).status, 404);
+  } finally { s.close(); }
+});

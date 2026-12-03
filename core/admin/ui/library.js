@@ -20,10 +20,11 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus
  *   currentId: string | null,
  *   onOpen: (id: string) => void, onOpenRepo: (id: string) => void,
  *   onDuplicate: (id: string) => void, onDelete: (id: string) => void,
+ *   onDeleteRepo?: (id: string) => void,
  *   stash?: {config: any} | undefined, onOpenStash?: () => void, onDropStash?: () => void,
  * }} o
  */
-export function renderLibrary({ saved, repo, currentId, onOpen, onOpenRepo, onDuplicate, onDelete, stash, onOpenStash, onDropStash }) {
+export function renderLibrary({ saved, repo, currentId, onOpen, onOpenRepo, onDuplicate, onDelete, onDeleteRepo, stash, onOpenStash, onDropStash }) {
   /** One card. `menu` is a list of [label, action, danger?]. */
   const card = (/** @type {{title: string, id: string, note?: string, tag: string, image?: string}} */ app, /** @type {string} */ runHref, /** @type {() => void} */ open, /** @type {[string, () => void, boolean?][]} */ menu, current = false, hint = '') => {
     const items = menu.map(([label, action, danger]) => {
@@ -62,7 +63,7 @@ export function renderLibrary({ saved, repo, currentId, onOpen, onOpenRepo, onDu
   const savedCards = stashCard.concat(saved.map((a) =>
     card({ title: a.title, id: a.id, tag: 'Saved here', note: a.id }, `run.html?app=${encodeURIComponent(a.id)}`, () => onOpen(a.id), [['Duplicate', () => onDuplicate(a.id)], ['Delete', () => onDelete(a.id), true]], a.id === currentId),
   ));
-  const repoCards = repo.map((a) => card({ title: a.title, id: a.id, tag: 'Example', note: a.description || a.id, image: a.image }, `../../apps/${encodeURIComponent(a.id)}/`, () => onOpenRepo(a.id), [], false, ' as an editable copy'));
+  const repoCards = repo.map((a) => card({ title: a.title, id: a.id, tag: 'Example', note: a.description || a.id, image: a.image }, `../../apps/${encodeURIComponent(a.id)}/`, () => onOpenRepo(a.id), onDeleteRepo ? [['Delete from the project', () => onDeleteRepo(a.id), true]] : [], false, ' as an editable copy'));
   return h('div', { class: 'library' },
     h('h2', {}, 'Saved in this browser'),
     h('p', { class: 'sub' }, 'Apps you save show up here. They stay on this device.'),

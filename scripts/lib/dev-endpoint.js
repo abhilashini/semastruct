@@ -1,5 +1,5 @@
 // @ts-check
-// Dev-only endpoints used by the admin's Generate button. They exist only in server.js (local),
+// Dev-only endpoints used by the admin's Generate button and by deleting an example. They exist only in server.js (local),
 // never in api/, and not at all when VERCEL is set. Writing files on request is dangerous, so every
 // request has to prove it came from this machine, from this page, on purpose:
 //   - the socket address is loopback            (not reachable from the network)
@@ -10,6 +10,7 @@ import { MAX_BYTES, parseBundle } from '../../core/admin/bundle.js';
 import { providerSchema } from '../../api/_providers/index.js';
 import '../../core/builtins.js'; // parseBundle validates, which needs the built-ins registered
 import { GenerateError, generateApp } from './generate.js';
+import { RemoveError, removeApp } from './remove.js';
 
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/;
@@ -65,7 +66,7 @@ function readBody(req, limit) {
  */
 export async function handleDev(req, res, { appsDir }) {
   const { pathname } = new URL(req.url ?? '/', 'http://localhost');
-  const write = pathname === '/__dev/generate';
+  const write = pathname === '/__dev/generate' || pathname === '/__dev/remove';
   if (pathname !== '/__dev/ping' && !write) return json(res, 404, { error: 'Not found' });
 
   const allowed = devRequestOk(/** @type {any} */ (req), { write });
@@ -88,6 +89,16 @@ export async function handleDev(req, res, { appsDir }) {
     body = JSON.parse(raw);
   } catch {
     return json(res, 400, { error: 'The request body is not valid JSON.' });
+  }
+  if (pathname === '/__dev/remove') {
+    if (!body || typeof body.id !== 'string') return json(res, 400, { error: 'Send { "id": "<app id>" }.' });
+    try {
+      return json(res, 200, { ok: true, id: body.id, ...removeApp(appsDir, body.id) });
+    } catch (err) {
+      if (err instanceof RemoveError) return json(res, err.code === 'missing' ? 404 : 400, { ok: false, code: err.code, error: err.message });
+      console.error('remove failed:', err instanceof Error ? err.message : err);
+      return json(res, 500, { ok: false, error: 'Could not remove the app.' });
+    }
   }
   if (!body || typeof body.bundle !== 'string' || (body.force !== undefined && typeof body.force !== 'boolean')) {
     return json(res, 400, { error: 'Send { "bundle": "<app file text>", "force": true|false }.' });

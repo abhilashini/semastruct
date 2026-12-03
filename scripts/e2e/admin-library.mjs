@@ -2,7 +2,7 @@
 // Run is on the card only, a menu for Duplicate and Delete, the way back, and keyboard use. Writes nothing to your repo (runs against a temp copy).
 //   npm run e2e:library
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,7 +36,7 @@ try {
   check('every built-in app is a tile (apps added later may be there too)', ['Micro Adventure Planner', 'STAR Answer Coach', 'Workout picker', 'Workout picker (Admin UI version)'].every((t) => built.includes(t)), true);
   check('there are no "Open" or "Open copy" buttons any more', await ev('[...document.querySelectorAll("#library button")].some(b => /^Open/.test(b.textContent))'), false);
   check('an example without a picture still has a card, with a blank thumbnail', await ev(`(() => { const r = ${tile('Workout picker')}; const art = r.querySelector('.art'); return [!!art, art.querySelector('img') === null, art.getBoundingClientRect().height > 40]; })()`), [true, true, true]);
-  check('a built-in tile has a Run link and no menu', await ev(`(() => { const r = ${tile('Workout picker')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab')]; })()`), ['../../apps/workout/', false]);
+  check('a built-in tile has a Run link and a menu with only the project delete (the dev server is local here)', await ev(`(() => { const r = ${tile('Workout picker')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab')]; })()`), ['../../apps/workout/', true]);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`);
   await waitFor('document.querySelector("[data-section=idea] input").value === "Workout picker"');
   check('clicking the card goes to the editor, with an editable copy', [await screen(), await shown('#workspace'), await shown('#home'), await field('Give it a name'), (await status()).includes('editable copy') || (await status()).includes('copy')], ['editor', true, false, 'Workout picker', true]);
@@ -150,6 +150,16 @@ try {
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(500);
   await toolbar('Save'); await sleep(300);
   check('a saved app, with nothing unsaved, starts over in one press, and stays saved', await (async () => { const was = (await savedTiles()).includes('Workout picker'); await press(); await sleep(400); return [was, (await draftNow()).config.title, (await savedTiles()).includes('Workout picker')]; })(), [true, 'My app', true]);
+  console.log('deleting an example (only on the local dev server)');
+  await ev(`document.querySelector('[data-action="home"]')?.click()`); await sleep(200);
+  const exampleMenu = (title) => `${tile(title)}.querySelector('.tile-menu button')`;
+  check('an example has a Delete from the project item, and a saved app keeps its own menu', [await ev(`${exampleMenu('Get recipes')}.textContent`), await ev(`[...[...document.querySelectorAll('#library .app-row')].find(r => r.querySelector('.tag').textContent === 'Saved here').querySelectorAll('.tile-menu button')].map(b => b.textContent)`)], ['Delete from the project', ['Duplicate', 'Delete']]);
+  await ev(`${exampleMenu('Get recipes')}.click()`); await sleep(100);
+  check('the first press only asks', [await ev(`${exampleMenu('Get recipes')}.textContent`), existsSync(join(work, 'apps/get-recipes/config.json'))], ['Really delete?', true]);
+  await ev(`${exampleMenu('Get recipes')}.click()`); await sleep(600);
+  const listed = JSON.parse(readFileSync(join(work, 'apps/index.json'), 'utf8')).apps.map((a) => a.id);
+  check('the second press moves the folder to apps/.trash/ and takes it off the list, here and on disk', [(await tiles()).includes('Get recipes'), existsSync(join(work, 'apps/get-recipes')), existsSync(join(work, 'apps/.trash/get-recipes/config.json')), listed.includes('get-recipes'), listed.length > 0], [false, false, true, false, true]);
+  check('the message says where it went', (await status()).includes('apps/.trash/get-recipes'), true);
   console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');
   process.exitCode = failures() ? 1 : 0;
 } catch (e) { console.log('FAILED', e.message, '\n', b?.errors.join('\n') ?? ''); process.exitCode = 1; } finally { b?.close(); server.kill(); }

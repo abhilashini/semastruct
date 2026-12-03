@@ -169,6 +169,7 @@ function refreshLibrary() {
       onOpenRepo: openRepo,
       onDuplicate: duplicate,
       onDelete: remove,
+      onDeleteRepo: canGenerate ? removeExample : undefined,
       stash: store.getStash(),
       onOpenStash: openStash,
       onDropStash: dropStash,
@@ -251,6 +252,20 @@ function duplicate(id) {
   say(`Saved a copy as "${copy.id}".`, 'ok');
 }
 
+/** Only drawn when the local dev server answers, so it does not exist on the hosted site. The folder moves to apps/.trash/ and can be put back. @param {string} id */
+async function removeExample(id) {
+  let res;
+  try {
+    res = await fetch('/__dev/remove', { method: 'POST', headers: { 'content-type': 'application/json', 'x-semastruct-dev': '1' }, body: JSON.stringify({ id }) });
+  } catch {
+    return say('Could not reach the dev server. Is npm run dev still running?', 'error');
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) return say(body.error ?? 'Could not delete that example.', 'error');
+  repo = await loadRepoApps(fetch.bind(window));
+  refreshLibrary();
+  say(body.trashed ? `Removed "${id}" from the project. Its folder is in apps/${body.trashed}/, so you can move it back.` : `Removed "${id}" from the list.`, 'ok');
+}
 /** @param {string} id */
 function remove(id) {
   const result = store.remove(id);
