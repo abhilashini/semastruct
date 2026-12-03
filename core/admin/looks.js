@@ -42,7 +42,7 @@ export function applyPreset(config, id) {
   return Object.entries(preset.look).reduce((c, [k, v]) => (isMatrix(config) && k === 'results' ? c : setLook(c, k, v)), config);
 }
 /** The fill of each accent, for the swatches in the admin (which has none of the apps' styles). A test keeps these equal to core/style.css. */
-export const ACCENT_FILL = /** @type {Record<string, string>} */ ({ lagoon: '#0d7a85', tangerine: '#ff8a3d', blush: '#ffbfd0', mist: '#b9ccff' });
+export const ACCENT_FILL = /** @type {Record<string, string>} */ ({ lagoon: '#0d7a85', tangerine: '#ff8a3d', blush: '#ffbfd0', mist: '#b9ccff', matcha: '#9ccb5c' });
 /** The layouts where the cover picture is on the page. A drawing also shows in the results pane before there are results. */
 export const COVER_LAYOUTS = ['cover-left', 'cover-right', 'duotone', 'beside'];
 /** How many questions still need words for the sentence, out of how many can be in it. @param {any} config */

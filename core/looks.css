@@ -23,9 +23,9 @@
 @media (prefers-color-scheme: dark) { [data-voice="marker"][data-mode="auto"] { --line: #3a3834; --mark: color-mix(in srgb, var(--accent) 42%, transparent); } }
 
 /* ---------- size: how much room each part takes. Medium is the base. ---------- */
-:root, [data-size="medium"][data-mode] { --pick-fs: 1.02rem; --pick-py: 9px; --ask-fs: 1.12rem; --form-gap: 30px; --step-fs: 2.3rem; --sent-fs: 1.6rem; --pane-px: 38px; --pane-py: 40px; --cell-py: 11px; --col-gap: 48px; }
-[data-size="large"][data-mode] { --pick-fs: 1.15rem; --pick-py: 12px; --ask-fs: 1.2rem; --form-gap: 40px; --step-fs: 3rem; --sent-fs: 1.9rem; --pane-px: 48px; --pane-py: 52px; --cell-py: 14px; --col-gap: 64px; }
-[data-size="small"][data-mode] { --pick-fs: .95rem; --pick-py: 6px; --ask-fs: 1rem; --form-gap: 22px; --step-fs: 1.6rem; --sent-fs: 1.3rem; --pane-px: 26px; --pane-py: 28px; --cell-py: 8px; --col-gap: 36px; }
+:root, [data-size="medium"][data-mode] { --pick-fs: 1.02rem; --pick-py: 9px; --ask-fs: 1.12rem; --form-gap: 30px; --step-fs: 2.3rem; --sent-fs: 1.6rem; --pane-px: 38px; --pane-py: 40px; --cell-py: 11px; --col-gap: 48px; --res-fs: .95rem; --res-gap: 14px; --thumb: 72px; --card-pad: 12px; --tile: 52px; --big: 1.1rem; }
+[data-size="large"][data-mode] { --pick-fs: 1.15rem; --pick-py: 12px; --ask-fs: 1.2rem; --form-gap: 40px; --step-fs: 3rem; --sent-fs: 1.9rem; --pane-px: 48px; --pane-py: 52px; --cell-py: 14px; --col-gap: 64px; --res-fs: 1rem; --res-gap: 18px; --thumb: 104px; --card-pad: 16px; --tile: 60px; --big: 1.25rem; }
+[data-size="small"][data-mode] { --pick-fs: .95rem; --pick-py: 6px; --ask-fs: 1rem; --form-gap: 22px; --step-fs: 1.6rem; --sent-fs: 1.3rem; --pane-px: 26px; --pane-py: 28px; --cell-py: 8px; --col-gap: 36px; --res-fs: .9rem; --res-gap: 10px; --thumb: 56px; --card-pad: 10px; --tile: 46px; --big: 1rem; }
 
 /* ---------- the page: headings, buttons, text boxes, all following the voice ---------- */
 .app { font-size: calc(1rem * var(--scale)); position: relative; isolation: isolate; }
@@ -258,29 +258,64 @@
 .app .card h3, .app .row strong, .app .moment h3 { font: var(--h) 1.05rem / 1.3 var(--display); }
 .app .highlight { border: solid var(--line); border-width: max(1px, var(--gbw)); border-radius: calc(var(--radius) + 2px); background: var(--row-bg, var(--card)); box-shadow: var(--row-shadow); }
 .app .highlight .big { font-family: var(--display); }
-/* timeline: a line with a dot for each moment, and (when the results have one) the date and time in a column on its left */
-.timeline { list-style: none; margin: 0; padding: 0; display: grid; }
-.moment { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 14px; padding-bottom: 26px; }
-.timeline.dated .moment { grid-template-columns: 4.6rem 24px minmax(0, 1fr); }
-.moment:last-child { padding-bottom: 0; }
-.moment .when { text-align: right; padding-top: 1px; }
-.moment .when time { display: grid; justify-items: end; gap: 3px; line-height: 1.1; }
-.when-day { font: var(--h) 1.7rem / 1 var(--display); letter-spacing: -.02em; }
-.when-mon { font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-.when-time { font-size: .8rem; font-weight: 600; color: var(--ink); }
-.when-text { display: block; font-size: .82rem; font-weight: 600; line-height: 1.3; color: var(--ink); }
-.moment .track { position: relative; }
-.moment .track::before { content: ""; position: absolute; left: 50%; top: 7px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--paper-card); border: 3px solid var(--ink); z-index: 1; }
-.moment:first-child .track::before { background: var(--ink); }
-.moment .track::after { content: ""; position: absolute; left: 50%; margin-left: -1px; top: 22px; bottom: -8px; width: 2px; background: color-mix(in srgb, var(--ink) 30%, transparent); }
-.moment:last-child .track::after { display: none; }
-.moment-body h3 { margin: 0 0 3px; }
-.moment-body p { margin: 0 0 4px; }
-@media (max-width: 420px) { .timeline.dated .moment { grid-template-columns: 3.6rem 20px minmax(0, 1fr); column-gap: 10px; } }
 .app .because, .app .chosen { margin-bottom: 20px; }
 .app .pick { border-radius: var(--radius-s); color: var(--ink); border-color: transparent; background: color-mix(in srgb, var(--accent) calc(var(--b) * 11%), transparent); }
 .app .pick:hover { background: var(--accent); color: var(--accent-text); }
 .app .block-reco { border: solid var(--line); border-width: var(--gbw); border-left: 4px solid var(--ink); background: color-mix(in srgb, var(--accent) calc(var(--b) * 7%), var(--row-bg, var(--card))); border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--row-shadow); }
 .app .block-reco h3 { font-family: var(--display); }
+
+/* ---------- results follow the size. The columns follow the width of the results themselves, so beside the questions or on a phone they still fit. ---------- */
+.app .results { container-type: inline-size; font-size: var(--res-fs); }
+.app .grid, .app .list { gap: var(--res-gap); }
+.app .card-body { padding: var(--card-pad); }
+.app .card img { aspect-ratio: 16 / 10; }
+.app .row { padding-top: var(--card-pad); padding-bottom: var(--card-pad); }
+.app .row.has-pic { display: grid; grid-template-columns: var(--thumb) minmax(0, 1fr); gap: 4px 14px; align-items: center; }
+.row .thumb { display: block; width: var(--thumb); aspect-ratio: 1; border-radius: calc(var(--radius) * .7); overflow: hidden; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.row .thumb a { display: block; height: 100%; }
+.row .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.row-text { display: grid; gap: 2px; min-width: 0; }
+.row-text p, .row-text .muted { margin: 0; }
+.row.has-pic .row-text strong { font-size: 1em; }
+.app .highlight { padding: calc(var(--card-pad) * 1.5); }
+.app .highlight .big { font-size: var(--big); }
+.app .response { gap: var(--res-gap); }
+.app .block-reco, .app .block-warning { padding: var(--card-pad) calc(var(--card-pad) + 4px); }
+/* large: one big picture on top, as many cards as fit. Medium: two across when there is room. Small: a compact row, picture first. */
+[data-size="medium"] .app .grid { grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 400px) { [data-size="medium"] .app .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 460px) { [data-size="medium"] .app .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 780px) { [data-size="large"] .app .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+[data-size="small"] .app .grid { grid-template-columns: minmax(0, 1fr); }
+[data-size="small"] .app .card { display: grid; grid-template-columns: var(--thumb) minmax(0, 1fr); align-items: center; gap: 0 10px; padding: var(--card-pad); }
+[data-size="small"] .app .card > a, [data-size="small"] .app .card > img { grid-column: 1; grid-row: 1; width: var(--thumb); }
+[data-size="small"] .app .card img { aspect-ratio: 1; height: auto; width: 100%; object-fit: cover; }
+[data-size="small"] .app .card-body { grid-column: 2; grid-row: 1; padding: 0; }
+[data-size="small"] .app .card:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+[data-size="small"] .app .card:not(:has(img)) .card-body { grid-column: 1; }
+.app .list:has(.has-pic) { border-top: 0; }
+/* timeline: a line that runs from marker to marker. A date and a time make each marker a little calendar page; without them it is a line of dots. */
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; --mark: 22px; }
+.timeline.dated { --mark: var(--tile); }
+.moment { display: grid; grid-template-columns: var(--mark) minmax(0, 1fr); column-gap: 14px; }
+.moment-body { padding-bottom: calc(var(--res-gap) + 6px); min-width: 0; }
+.moment:last-child .moment-body { padding-bottom: 0; }
+.moment-body h3 { margin: 2px 0 2px; }
+.moment-body p { margin: 0 0 3px; }
+.moment .track { position: relative; display: grid; justify-items: center; align-content: start; }
+.moment .track::after { content: ""; position: absolute; left: 50%; top: calc(var(--mark-h, 18px) + 6px); bottom: 6px; border-left: 2px dotted color-mix(in srgb, var(--ink) 40%, transparent); transform: translateX(-1px); }
+.timeline.dated { --mark-h: calc(var(--tile) * .92); }
+.moment:last-child .track::after { display: none; }
+.dot { width: 12px; height: 12px; margin-top: 5px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper-card); }
+.dot.first { background: var(--ink); }
+.cal { display: grid; grid-template-rows: auto 1fr; width: var(--tile); height: calc(var(--tile) * .92); box-sizing: border-box; overflow: hidden; border: 1.5px solid var(--ink); border-radius: var(--radius-s); background: var(--paper-card); text-align: center; }
+.cal-m { font-size: .6rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1; padding: 4px 0 3px; background: color-mix(in srgb, var(--accent) 38%, transparent); color: var(--ink); }
+.cal-d { display: grid; place-items: center; font: var(--h) calc(var(--tile) * .42) / 1 var(--display); letter-spacing: -.02em; }
+.cal.first { border-color: var(--ink); }
+.cal.first .cal-m { background: var(--accent); color: var(--accent-text); }
+.when { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 1px 0 0; font-size: .78em; font-weight: 600; letter-spacing: .02em; color: var(--ink); text-transform: none; }
+.when-time { display: inline-flex; align-items: center; gap: 5px; }
+.ico { width: 1.05em; height: 1.05em; flex: none; }
+[data-voice="poster"] .cal { border-width: 2px; border-color: var(--text); box-shadow: 3px 3px 0 var(--text); border-radius: 0; }
 
 @media (prefers-reduced-motion: reduce) { .app * { transition: none !important; } }

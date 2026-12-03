@@ -4,6 +4,8 @@
 :root, [data-accent="lagoon"] { --a-l: #0d7a85; --a-d: #5fd0dc; --t-l: #ffffff; --t-d: #062a2e; --i-l: #0a6a74; --i-d: #5fd0dc; --b: 1; --deep: #095a63; }
 [data-accent="tangerine"] { --a-l: #ff8a3d; --a-d: #ff9a55; --t-l: #2b1200; --t-d: #2b1200; --i-l: #a83d06; --i-d: #ff9a55; --b: 1.5; --deep: #ff6a1f; }
 [data-accent="blush"] { --a-l: #ffbfd0; --a-d: #ffb3c6; --t-l: #4d0f2a; --t-d: #3a0b20; --i-l: #b0244f; --i-d: #ffb3c6; --b: 2.4; --deep: #ffa6bf; }
+/* matcha: a soft green with a little yellow in it, for things that grow, move or cook */
+[data-accent="matcha"] { --a-l: #9ccb5c; --a-d: #b3dc78; --t-l: #15260a; --t-d: #0f1c05; --i-l: #4a7416; --i-d: #b3dc78; --b: 1.9; --deep: #6fa233; }
 [data-accent="mist"] { --a-l: #b9ccff; --a-d: #a9c0ff; --t-l: #12214f; --t-d: #0f1a3d; --i-l: #2c4cb0; --i-d: #a9c0ff; --b: 2.4; --deep: #9bb5ff; }
 :root { --font: system-ui, -apple-system, "Segoe UI", sans-serif; --display: var(--font); --gap: 20px; --bw: 1px; --shadow: none; --radius: 14px; --radius-s: 10px; --edge: 76px;
   --hcolor: var(--text); --pill: var(--radius-s); --track: -.02em; --mark-bg: none; --ask-w: 400; --ask-c: var(--muted); --h: 600; --scale: 1;

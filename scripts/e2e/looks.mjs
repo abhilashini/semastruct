@@ -114,16 +114,16 @@ try {
 
   console.log('the accents');
   const accents = {};
-  for (const accent of ['lagoon', 'tangerine', 'blush', 'mist']) { await open({ accent, mode: 'light', layout: 'duotone' }, `accent-${accent}`); accents[accent] = await ev(`JSON.stringify([getComputedStyle(document.querySelector('.duo-form')).backgroundImage.slice(0, 40), getComputedStyle(document.documentElement).backgroundColor])`); }
-  check('four accents, all different', pairwise(accents), []);
+  for (const accent of ['lagoon', 'tangerine', 'blush', 'mist', 'matcha']) { await open({ accent, mode: 'light', layout: 'duotone' }, `accent-${accent}`); accents[accent] = await ev(`JSON.stringify([getComputedStyle(document.querySelector('.duo-form')).backgroundImage.slice(0, 40), getComputedStyle(document.documentElement).backgroundColor])`); }
+  check('five accents, all different', pairwise(accents), []);
   check('text colours stay readable on every accent', await (async () => {
     const out = [];
-    for (const mode of ['light', 'dark']) for (const accent of ['lagoon', 'tangerine', 'blush', 'mist']) {
+    for (const mode of ['light', 'dark']) for (const accent of ['lagoon', 'tangerine', 'blush', 'mist', 'matcha']) {
       await open({ accent, mode });
       out.push(await ev(`(() => { const lum = (c) => { const k = c.startsWith('color(') ? 255 : 1; const [r, g, bl] = c.match(/[\\d.]+/g).slice(0, 3).map(Number).map((v) => { v = (v * k) / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * bl; }; const ratio = (a, c) => { const [x, y] = [lum(a), lum(c)].sort((m, n) => n - m); return (x + .05) / (y + .05); }; const probe = document.createElement('i'); document.body.append(probe); const get = (p, v) => { probe.style.cssText = p + ':' + v; return getComputedStyle(probe)[p === 'color' ? 'color' : 'backgroundColor']; }; return [ratio(get('color', 'var(--ink)'), get('background-color', 'var(--bg)')), ratio(get('color', 'var(--accent-text)'), get('background-color', 'var(--accent)'))].every((r) => r >= 4.5); })()`));
     }
     return out;
-  })(), Array(8).fill(true));
+  })(), Array(10).fill(true));
 
   console.log('one question at a time');
   await open({ ...base, structure: 'stepper' }, 'stepper');
@@ -215,15 +215,38 @@ try {
   console.log('the timeline layout');
   await open({ ...base, __results: 'timeline' });
   check('the timeline is registered and the app still starts', await ev(`!!document.querySelector('form')`), true);
-  const drawTimeline = (items, fields, name) => ev(`(async () => { const m = await import('/core/layouts/timeline.js'); document.querySelectorAll('.t-test').forEach((e) => e.remove()); const box = document.createElement('div'); box.className = 'app t-test'; box.style.cssText = 'max-width:420px;padding:20px'; box.append(m.default.render(${JSON.stringify(items)}, ${JSON.stringify(fields)})); document.body.prepend(box); window.scrollTo(0, 0); })()`).then(async () => { await sleep(150); if (shots && name) await b.screenshot(`${shots}/${name}.png`); });
-  const probe = () => ev(`(() => { const t = document.querySelector('.t-test .timeline'); const m = [...t.querySelectorAll('.moment')]; const dot = getComputedStyle(m[0].querySelector('.track'), '::before'); return [getComputedStyle(t).listStyleType, t.classList.contains('dated'), m.length, m.map((x) => x.querySelector('.when')?.textContent ?? null), dot.content !== 'none', m.map((x) => x.querySelector('.when time')?.getAttribute('datetime') ?? null)]; })()`);
-  const slots = [{ start: '2026-12-04T13:00', name: 'Run', why: 'dry' }, { start: '2026-12-05T10:30', name: 'Walk', why: 'mild' }, { start: 'not a date', name: 'Rest', why: 'rain' }];
-  await drawTimeline(slots, { title: 'name', subtitle: 'why', when: 'start' }, 'timeline-dated');
-  check('a timeline with dates shows the day, month and time in a column, and plain words for what is not a date', await probe(), ['none', true, 3, ['4Dec \u00b7 Fri13:00', '5Dec \u00b7 Sat10:30', 'not a date'], true, ['2026-12-04T13:00', '2026-12-05T10:30', null]]);
-  await drawTimeline(slots, { title: 'name', subtitle: 'why' }, 'timeline-plain');
-  check('without a time or date it is a line of dots, with no numbers and no empty column', await probe(), ['none', false, 3, [null, null, null], true, [null, null, null]]);
-  await drawTimeline([{ d: '2026-02-31', name: 'Odd' }, { d: '2026-12-24', name: 'Eve' }], { title: 'name', when: 'd' }, null);
-  check('a date that does not exist is shown as written, not as a wrong day', (await probe())[3].map((t) => t.replace(/\s+/g, ' ')), ['2026-02-31', '24Dec \u00b7 Thu']);
+  /** Draw a layout's result into a results box of a chosen width, so a pane beside the questions can be tried at any size. */
+  const draw = (layout, items, fields, { width = 440, name } = {}) => ev(`(async () => { await import('/core/builtins.js'); const { get } = await import('/core/registry.js'); document.querySelectorAll('.t-test').forEach((e) => e.remove()); const box = document.createElement('div'); box.className = 'app t-test'; box.style.cssText = 'width:${width}px;padding:0'; const res = document.createElement('section'); res.className = 'results'; res.append(get('layout', ${JSON.stringify(layout)}).render(${JSON.stringify(items)}, ${JSON.stringify(fields)})); box.append(res); document.body.prepend(box); window.scrollTo(0, 0); })()`).then(async () => { await sleep(200); if (shots && name) await b.screenshot(`${shots}/${name}.png`); });
+  const timeline = () => ev(`(() => { const t = document.querySelector('.t-test .timeline'); const m = [...t.querySelectorAll('.moment')]; return { list: getComputedStyle(t).listStyleType, dated: t.classList.contains('dated'), n: m.length, cals: m.map((x) => x.querySelector('.cal')?.textContent ?? null), dots: m.filter((x) => x.querySelector('.dot')).length, meta: m.map((x) => x.querySelector('.when')?.textContent ?? null), icons: m.map((x) => x.querySelectorAll('.when .ico').length), line: getComputedStyle(m[0].querySelector('.track'), '::after').borderLeftStyle, lines: m.map((x) => { const tr = x.querySelector('.track').getBoundingClientRect(); return Math.round(tr.height); }) }; })()`);
+  const slots = [{ start: '2026-12-04T13:00', name: 'Run', why: 'dry', text: 'Fri 4 Dec 13:00\u201315:00' }, { start: '2026-12-05T10:30', name: 'Walk', why: 'mild', text: 'Sat 5 Dec' }, { start: 'not a date', name: 'Rest', why: 'rain', text: 'Thu 3 Dec 15:00' }];
+  await open({ ...base, size: 'medium' });
+  await draw('timeline', slots, { title: 'name', subtitle: 'why', when: 'start' }, { name: 'timeline-dated' });
+  let t = await timeline();
+  check('a timeline with dates puts each on a little calendar page, with the weekday and a clock beside the time, and what is not a date stays words on a dot', [t.list, t.dated, t.n, t.cals, t.dots, t.meta.map((m) => m && m.replace(/\s+/g, ' ')), t.icons], ['none', true, 3, ['Dec4', 'Dec5', null], 1, ['Fri13:00', 'Sat10:30', 'not a date'], [1, 1, 1]]);
+  check('the line is drawn dotted, and runs the whole height of each moment so it reaches the next marker', [t.line, t.lines.every((h) => h > 40)], ['dotted', true]);
+  await draw('timeline', slots, { title: 'name', subtitle: 'why', when: 'text' }, { name: 'timeline-words' });
+  t = await timeline();
+  check('times written as words get a clock (or a calendar when there is no time) and a dot on the line', [t.dated, t.dots, t.meta.map((m) => m.replace(/\s+/g, ' ')), t.icons], [false, 3, ['Fri 4 Dec 13:00\u201315:00', 'Sat 5 Dec', 'Thu 3 Dec 15:00'], [1, 1, 1]]);
+  await draw('timeline', slots, { title: 'name', subtitle: 'why' }, { name: 'timeline-plain' });
+  t = await timeline();
+  check('with no time at all it is a line of dots: no icons, no numbers', [t.dated, t.dots, t.meta, t.list], [false, 3, [null, null, null], 'none']);
+  console.log('results follow the size');
+  const items = [1, 2, 3, 4].map((n) => ({ name: `Result ${n}`, by: `Channel ${n}`, pic: 'https://example.invalid/p.png', url: `https://example.com/${n}` }));
+  const fields = { title: 'name', subtitle: 'by', image: 'pic', link: 'url' };
+  const shape = (sel) => ev(`(() => { const box = document.querySelector('.t-test'); const c = [...box.querySelectorAll(${JSON.stringify(sel)})].map((e) => e.getBoundingClientRect()); const cols = new Set(c.map((r) => Math.round(r.left))).size; const img = box.querySelector('img')?.getBoundingClientRect(); return { cols, card: Math.round(c[0].height), img: img ? [Math.round(img.width), Math.round(img.height)] : null }; })()`);
+  const seen = {};
+  for (const size of ['large', 'medium', 'small']) {
+    await open({ ...base, size });
+    await draw('grid', items, fields, { width: 440, name: `cards-${size}` }); seen[`cards-${size}`] = await shape('.card');
+    await draw('list', items, fields, { width: 440, name: `list-${size}` }); seen[`list-${size}`] = await shape('.row');
+  }
+  check('cards in a side pane: one big picture at large, two across at medium, one compact row at small', [seen['cards-large'].cols, seen['cards-medium'].cols, seen['cards-small'].cols], [1, 2, 1]);
+  check('the picture shrinks with the size, and a small card is a row with a thumbnail on its left', [seen['cards-large'].img[1] > seen['cards-medium'].img[1], seen['cards-small'].img[0] <= 60, seen['cards-small'].card < 90], [true, true, true]);
+  check('a list with pictures is a thumbnail and words side by side, not a wall of pictures', [seen['list-large'].img[0] > seen['list-medium'].img[0], seen['list-medium'].img[0] > seen['list-small'].img[0], seen['list-small'].card < 90, seen['list-large'].cols], [true, true, true, 1]);
+  await open({ ...base, size: 'medium' });
+  await draw('list', items, fields, { width: 620 }); const wide = await shape('.row');
+  await draw('list', items, { title: 'name', subtitle: 'by' }, { width: 440 }); const plain = await shape('.row');
+  check('medium lists go two across once the pane has room, and a list without pictures stays a plain list', [wide.cols, plain.img], [2, null]);
 } catch (err) {
   console.error('FAILED', err instanceof Error ? err.message : err);
   crashed = true;

@@ -50,6 +50,15 @@ try {
   check('with the box empty, the pop-up asks you to type words and shows the sentence here', await ev(`(() => { const t = ${leadRow}.querySelector('.tip-live'); return [t.classList.contains('empty'), t.textContent]; })()`), [true, 'Type the words that come before the answer, and the sentence shows here.']);
   await ev(`(() => { const i = document.getElementById(${leadRow}.querySelector('label').htmlFor); i.focus(); i.value = 'I am in'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle();
   check('once words are typed, the pop-up shows how the sentence reads with this question', await ev(`(() => { const t = ${leadRow}.querySelector('.tip-live'); return [t.classList.contains('empty'), t.textContent]; })()`), [false, 'As it reads now\u201cI am in [your answer]\u201d']);
+  console.log('the timeline finds the time in the provider sample');
+  await step('look');
+  await click('[data-key="results:timeline"]'); await settle();
+  check('choosing the timeline fills in "Time or date" from the sample: the ISO start time, not the words', [(await draft()).results.layout, (await draft()).results.fields.when], ['timeline', 'start']);
+  await step('results');
+  check('the Results step shows that part, switched on', await ev(`(() => { const p = document.querySelector('[data-section=results] [data-part=when]'); return [!!p, p?.classList.contains('on'), p?.querySelector('select')?.value]; })()`), [true, true, 'start']);
+  await step('look');
+  await click('[data-key="results:list"]'); await settle();
+  check('with another layout the part is not offered, and the value stays in the file', [await ev(`!!document.querySelector('[data-section=results] [data-part=when]')`), (await draft()).results.fields.when], [false, 'start']);
   await set('#source-select', 'youtube', 'change'); await settle();
   await step('questions');
   check('the required setting says it needs someone to fill it, and no mode is chosen yet', [await pressed('q'), await flagShown('q')], [[], true]);

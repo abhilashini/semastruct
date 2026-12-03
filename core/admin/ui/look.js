@@ -4,6 +4,7 @@
 import { h } from '../../dom.js';
 import { names } from '../../registry.js';
 import { LOOKS, lookKind } from '../../themes.js';
+import { suggestedWhen } from '../fields.js';
 import { ACCENT_FILL, COVER_LAYOUTS, PRESETS, applyPreset, lookOf, presetOf, sentenceWords, setLook, setQuote } from '../looks.js';
 import { setIn } from '../model.js';
 import { textField } from './field.js';
@@ -28,7 +29,7 @@ const GROUPS = /** @type {{key: string, title: string, sub: string}[]} */ ([
 ]);
 /** Rebuilt when a choice changes, so the pressed states stay right. Focus is restored by data-key. */
 export const signature = (/** @type {any} */ config) => `${JSON.stringify(config.theme ?? {})}|${config.results?.layout}|${config.data_source?.type}|${sentenceWords(config).missing}`;
-/** @param {ReturnType<typeof import('../state.js').createState>} state @param {{goTo?: (step: string) => void}} [ctx] */
+/** @param {ReturnType<typeof import('../state.js').createState>} state @param {{goTo?: (step: string) => void, info?: Record<string, any>}} [ctx] */
 export function renderLook(state, ctx = {}) {
   const { config } = state.get();
   const now = /** @type {Record<string, string>} */ (lookOf(config));
@@ -44,8 +45,14 @@ export function renderLook(state, ctx = {}) {
     const wide = g.key === 'cover' || g.key === 'results';
     const sub = off ? 'Shown by the picture, two-tone and results-beside layouts.' : g.sub;
     return section(g.title, sub, [h('div', { class: `grid${wide ? ' wide' : ''}`, role: 'group', 'aria-label': g.title },
-      list.map((name) => h('button', { type: 'button', class: 'opt-b', 'aria-pressed': String(now[g.key] === name), 'data-key': `${g.key}:${name}`, onclick: () => update((c) => setLook(c, g.key, name)) },
+      list.map((name) => h('button', { type: 'button', class: 'opt-b', 'aria-pressed': String(now[g.key] === name), 'data-key': `${g.key}:${name}`, onclick: () => update((c) => withTime(setLook(c, g.key, name), g.key, name)) },
         thumb(g.key, name), WORDS[name] ?? cap(name))))], off ? 'off' : '');
+  };
+  /** Choosing the timeline fills in "Time or date" from the provider's sample, when the sample has one and nothing is set. */
+  const withTime = (/** @type {any} */ c, /** @type {string} */ key, /** @type {string} */ name) => {
+    if (key !== 'results' || name !== 'timeline' || c.results?.fields?.when) return c;
+    const found = suggestedWhen(c, ctx.info);
+    return found ? setIn(c, ['results', 'fields', 'when'], found) : c;
   };
   const swatches = names('accent').map((name) => h('button', { type: 'button', class: 'opt-b', 'aria-pressed': String(now.accent === name), 'aria-label': `Accent ${name}`, 'data-key': `accent:${name}`, onclick: () => update((c) => setLook(c, 'accent', name)) },
     thumb('accent', name), cap(name)));

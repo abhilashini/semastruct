@@ -12,10 +12,10 @@ import { providerParams } from '../api/_providers/index.js';
 const workout = () => JSON.parse(readFileSync(new URL('../apps/workout/config.json', import.meta.url), 'utf8'));
 const check = (c) => validateConfig(c, { providers: providerParams() });
 
-test('presets are registered: 4 accents and 3 modes', () => {
+test('presets are registered: 5 accents and 3 modes', () => {
   assert.deepEqual(names('accent'), ACCENTS);
   assert.deepEqual(names('mode'), MODES);
-  assert.equal(ACCENTS.length, 4);
+  assert.equal(ACCENTS.length, 5);
 });
 
 test('every preset combination validates', () => {

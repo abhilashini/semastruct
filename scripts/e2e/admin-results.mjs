@@ -71,7 +71,7 @@ try {
   console.log('look: start from a style');
   await step('look');
   const adminBg = await ev(`getComputedStyle(document.documentElement).backgroundColor`);
-  check('every choice is on the page as a picture and a word, with no drawer to open', await ev(`(() => { const o = [...document.querySelectorAll('[data-section=look] .opt-b')]; return [o.length, o.every((b) => b.querySelector('.th') && b.textContent.trim().length > 0), document.querySelectorAll('[data-section=look] details').length]; })()`), [38, true, 0]);
+  check('every choice is on the page as a picture and a word, with no drawer to open', await ev(`(() => { const o = [...document.querySelectorAll('[data-section=look] .opt-b')]; return [o.length, o.every((b) => b.querySelector('.th') && b.textContent.trim().length > 0), document.querySelectorAll('[data-section=look] details').length]; })()`), [39, true, 0]);
   check('the picture choices are dimmed until a layout shows them', [await ev(`document.querySelector('[data-section=look] [data-key="cover:rings"]').closest('.sect').classList.contains('off')`), await (async () => { await click('[data-key="layout:cover-left"]'); await settle(); return ev(`document.querySelector('[data-section=look] [data-key="cover:rings"]').closest('.sect').classList.contains('off')`); })()], [true, false]);
   await click('[data-key="voice:poster"]'); await settle();
   await click('[data-key="structure:strip"]'); await settle();

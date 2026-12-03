@@ -2,7 +2,7 @@
 // The Results step, first half: what each result shows. Each part of a result can be switched on or off and pointed at a value
 // from the source. The preview beside it shows the result as it will look.
 import { h } from '../../dom.js';
-import { fieldChoices, matchChoice, sampleOf, slotChoices } from '../fields.js';
+import { fieldChoices, matchChoice, sampleOf, slotChoices, suggestedWhen } from '../fields.js';
 import { setIn } from '../model.js';
 import { textField } from './field.js';
 /** The parts of a result, in the order a person reads them. [config key, name shown] */
@@ -34,7 +34,7 @@ export function renderResults(state, ctx = {}) {
       const options = slotChoices(key, choices);
       const toggle = /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox', id: `show-${key}`, checked: on, disabled: key === 'title', 'aria-label': `Show ${name}` }));
       toggle.addEventListener('change', () => {
-        if (toggle.checked) set(key, remembered[key] ?? options[0]?.value ?? '');
+        if (toggle.checked) set(key, remembered[key] || (key === 'when' ? suggestedWhen(state.get().config, ctx.info) : '') || options[0]?.value || '');
         else { remembered[key] = String(fields()[key] ?? ''); set(key, ''); }
         draw();
       });

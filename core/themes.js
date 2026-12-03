@@ -2,7 +2,7 @@
 // Theme presets: names only, never free colors or CSS. The look of each name lives in core/style.css
 // and core/looks.css. An app's extend.js can register more names.
 import { register } from './registry.js';
-export const ACCENTS = ['lagoon', 'tangerine', 'blush', 'mist'];
+export const ACCENTS = ['lagoon', 'tangerine', 'blush', 'mist', 'matcha'];
 export const MODES = ['auto', 'light', 'dark'];
 /** The look is a few small choices. Each is a name. */
 export const LOOKS = /** @type {Record<string, string[]>} */ ({

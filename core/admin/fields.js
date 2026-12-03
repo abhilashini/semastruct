@@ -2,6 +2,7 @@
 // What a result slot or a refine rule can point at: the provider's own result fields, with a real
 // value from its sample beside each. DOM-free.
 import { fill, get, tokens } from '../template.js';
+import { suggestWhen } from '../when.js';
 
 /** @typedef {{label: string, kind: string, value: string}} FieldChoice */
 
@@ -65,4 +66,9 @@ export const opLabel = (op) => OP_LABELS[op] ?? op;
 /** What ascending and descending mean for a kind of field. @param {string | undefined} kind */
 export function directionLabels(kind) {
   return kind === 'text' ? { asc: 'A to Z', desc: 'Z to A' } : { asc: 'lowest first', desc: 'highest first' };
+}
+/** The result value that holds the time, found in the provider's sample (such as a start time in ISO form), or ''. @param {any} config @param {Record<string, any> | undefined} info */
+export function suggestedWhen(config, info) {
+  const items = config?.data_source?.type === 'api' ? info?.[config.data_source.provider]?.sample?.items : undefined;
+  return suggestWhen(fieldChoices(config, info), items ?? [], get);
 }

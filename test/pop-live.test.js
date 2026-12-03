@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { liveFor, sampleAnswer } from '../core/admin/pop-live.js';
-import { whenParts } from '../core/layouts/timeline.js';
+import { whenParts } from '../core/when.js';
 test('a sample answer follows the question type', () => {
   assert.equal(sampleAnswer({ type: 'text', placeholder: 'e.g. Lisbon' }), 'Lisbon');
   assert.equal(sampleAnswer({ type: 'text' }), '[your answer]');
