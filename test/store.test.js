@@ -115,3 +115,15 @@ test('saving a renamed app moves it: the old entry goes in the same write, and n
   assert.equal(store.save(mk(renamed), undefined, { ...opts, replaces: 'nope' }).ok, true);
   assert.deepEqual(store.list().map((a) => a.id).sort(), ['git-rescue-v2', 'other']);
 });
+test('the stash keeps one set-aside working copy, even an unfinished one, and can be cleared', () => {
+  const store = createStore(fakeStorage(), { now: clock });
+  assert.equal(store.getStash(), undefined);
+  const unfinished = { ...app('half', 'Half done'), questions: [] }; // not a valid app, and still kept
+  assert.equal(store.setStash({ config: unfinished, from: null }).ok, true);
+  assert.equal(store.getStash().config.title, 'Half done');
+  store.setStash({ config: app('next', 'Next one'), matrix: { entries: [] }, from: 'next' });
+  assert.deepEqual([store.getStash().config.title, store.getStash().from, store.getStash().matrix], ['Next one', 'next', { entries: [] }]);
+  assert.deepEqual(store.list(), []); // the library is not touched
+  store.clearStash();
+  assert.equal(store.getStash(), undefined);
+});

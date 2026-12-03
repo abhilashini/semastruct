@@ -91,3 +91,4 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 - It noticed the samples script rebuilds only three providers, so the new sample has no rebuild check.
 - The main agent twice misstated the hours left before the deadline (34, then 27; the real figure was about 50). A number in a plan is worth one `date` command.
 - Start over exposed two test traps: an e2e used the name of a real app that was added later (tests now use unique names), and the two-press guard's old timer could disarm a newer press (the timer is now cleared).
+- Asked to fix an import that kept saying "repeat the action": the file picker takes longer than the 5 s the guard stayed armed. Instead of a longer timer, unsaved work is now set aside in My apps and nothing asks.

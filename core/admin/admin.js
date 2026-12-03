@@ -76,32 +76,20 @@ const preview = createPreview({ state, providers, frame: /** @type {HTMLIFrameEl
 /** @param {{path: string, message: string}[]} issues */
 const showIssues = (issues) => preview.showIssues(issues);
 
-// ---------- unsaved-change guard ----------
-let discardArmed = false;
-/** @type {ReturnType<typeof setTimeout> | undefined} */
-let discardTimer;
+// ---------- unsaved work is set aside, never asked about ----------
 let overwriteArmed = /** @type {string | null} */ (null);
-
 function isDirty() {
   const { config, matrix, from } = state.get();
   const saved = from ? store.get(from) : undefined;
   const baseline = saved ? { config: saved.config, matrix: saved.matrix } : { config: freshConfig(), matrix: undefined };
   return JSON.stringify({ config, matrix }) !== JSON.stringify(baseline);
 }
-
-/** True when it is safe to replace the working copy. Otherwise asks the user to repeat the action. */
-function discardOk() {
-  if (!isDirty() || discardArmed) {
-    discardArmed = false;
-    return true;
-  }
-  discardArmed = true;
-  clearTimeout(discardTimer);
-  say('You have unsaved changes. Repeat the action to discard them, or save in the Share step first.', 'warn');
-  discardTimer = setTimeout(() => (discardArmed = false), 5000);
-  return false;
+const KEPT = ' Your earlier unsaved work is kept in My apps.';
+/** Before the working copy is replaced: when it has unsaved work, set it aside (one slot, shown in My apps). Returns the sentence to add to the message. */
+function setAside() {
+  if (!isDirty()) return '';
+  return store.setStash(state.get()).ok ? KEPT : '';
 }
-
 // ---------- two screens: My apps, and the editor. The preview slides in beside the editor. ----------
 /** @type {boolean | null} null: the step decides whether the preview is open; true or false: the author chose */
 let previewChoice = null;
@@ -181,6 +169,9 @@ function refreshLibrary() {
       onOpenRepo: openRepo,
       onDuplicate: duplicate,
       onDelete: remove,
+      stash: store.getStash(),
+      onOpenStash: openStash,
+      onDropStash: dropStash,
     }),
   );
 }
@@ -195,39 +186,50 @@ function load(next) {
 
 // ---------- actions ----------
 function newApp() {
-  if (!discardOk()) return;
+  const kept = setAside();
   load({ config: freshConfig(), from: null });
-  say('Started a new app.', 'ok');
+  say(`Started a new app.${kept}`, 'ok');
 }
-/**
- * Start over from scratch: the working copy goes back to a blank app, and the editor to its first step. Apps already saved are not touched.
- * It asks first only when there is work that is not saved (the same rule as opening another app). Returns false while it is waiting for the second press.
- */
+/** Start over from scratch: the working copy goes back to a blank app, and the editor to its first step. Apps already saved are not touched. */
 function startOver() {
-  if (!discardOk()) return false;
+  const kept = setAside();
   load({ config: freshConfig(), from: null });
   previewChoice = null;
   el('editor').scrollTop = 0;
-  say('Started over with a blank app. The apps you saved are untouched.', 'ok');
-  return true;
+  say(`Started over with a blank app. The apps you saved are untouched.${kept}`, 'ok');
+}
+/** Open the work that was set aside. What is on screen now is set aside in its place. */
+function openStash() {
+  const record = store.getStash();
+  if (!record) return;
+  store.clearStash();
+  const kept = setAside();
+  load({ config: record.config, matrix: record.matrix, from: record.from });
+  say(`Opened your unsaved work "${record.config.title}".${kept}`, 'ok');
+}
+function dropStash() {
+  store.clearStash();
+  refreshLibrary();
+  say('Removed the unsaved work.', 'ok');
 }
 
 /** @param {string} id */
 function openSaved(id) {
   const record = store.get(id);
-  if (!record || !discardOk()) return;
+  if (!record) return;
+  const kept = setAside();
   load({ config: structuredClone(record.config), matrix: record.matrix === undefined ? undefined : structuredClone(record.matrix), from: id });
-  say(`Opened "${record.config.title}".`, 'ok');
+  say(`Opened "${record.config.title}".${kept}`, 'ok');
 }
 
 /** @param {string} id */
 async function openRepo(id) {
-  if (!discardOk()) return;
   try {
     const { config, matrix } = await loadRepoApp(fetch.bind(window), id);
+    const kept = setAside();
     // A copy gets an id of its own, made from its name, so it never shares an id with the built-in app.
     load({ config: { ...config, id: appIdFrom(config.title, [...store.list().map((a) => a.id), ...repo.map((a) => a.id)]) }, matrix, from: null });
-    say(`Opened a copy of "${config.title}". Saving keeps a copy in this browser and never changes the apps folder.`, 'ok');
+    say(`Opened a copy of "${config.title}". Saving keeps a copy in this browser and never changes the apps folder.${kept}`, 'ok');
   } catch (err) {
     say(err instanceof Error ? err.message : 'Could not open that app.', 'error');
   }
@@ -341,9 +343,9 @@ async function importFile(file) {
     showIssues(parsed.issues);
     return say('Import refused. The file has problems.', 'error');
   }
-  if (!discardOk()) return;
+  const kept = setAside();
   load({ config: parsed.config, matrix: parsed.matrix, from: null });
-  say(`Imported "${parsed.config.title}". Press Save to keep it in this browser.`, 'ok');
+  say(`Imported "${parsed.config.title}". Press Save to keep it in this browser.${kept}`, 'ok');
 }
 
 // ---------- the library's own buttons: starting an app or bringing one in. Saving and exporting live in the Share step. ----------
@@ -364,7 +366,6 @@ el('lib-actions').append(
 
 // ---------- autosave and start ----------
 state.subscribe((s) => {
-  discardArmed = false;
   overwriteArmed = null;
   overwriteGenerate = null;
   const result = store.setDraft(s);
@@ -376,7 +377,7 @@ state.subscribe((s) => {
 sections.rebuildAll();
 const jsonPanel = createJsonPanel(state);
 el('editor').append(jsonPanel.el);
-stepper = createStepper({ editor: el('editor'), rail: el('rail'), state, providers, storage: pickStorage(), jsonEl: jsonPanel.el, actions: { save, exportApp, generate: canGenerate ? generate : undefined }, startOver, onStep });
+stepper = createStepper({ editor: el('editor'), rail: el('rail'), state, providers, storage: pickStorage(), jsonEl: jsonPanel.el, actions: { save, exportApp, generate: canGenerate ? generate : undefined }, startOver, importFile: () => fileInput.click(), onStep });
 preview.run();
 refreshLibrary();
 showScreen(restored ? 'editor' : 'home');

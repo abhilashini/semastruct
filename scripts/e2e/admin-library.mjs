@@ -81,13 +81,13 @@ try {
   check('the second click deletes it', (await tiles()).includes('Library test (copy)'), false);
   check('and the original is still there', (await tiles()).includes('Library test'), true);
 
-  console.log('opening, the unsaved-changes guard, and the keyboard');
+  console.log('opening, the unsaved work set aside, and the keyboard');
+  const stashTiles = () => ev('[...document.querySelectorAll("#library .app-row")].filter(r => r.querySelector(".tag").textContent === "Unsaved work").map(r => r.querySelector("strong").textContent)');
+  const savedTiles = () => ev('[...document.querySelectorAll("#library .app-row")].filter(r => r.querySelector(".tag").textContent === "Saved here").map(r => r.querySelector("strong").textContent)');
   await typeTitle('Edited but not saved');
   check('renaming a saved app renames its folder too, while the saved copy waits under its old name', [await ev('JSON.parse(localStorage["semastruct.draft"]).config.id'), (await tiles()).includes('Library test')], ['edited-but-not-saved', true]);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(300);
-  check('opening another app with unsaved changes asks first', [(await status()).startsWith('You have unsaved changes'), await field('Give it a name')], [true, 'Edited but not saved']);
-  await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(300);
-  check('a second click goes ahead', await field('Give it a name'), 'Workout picker');
+  check('opening another app with unsaved changes goes straight ahead, and sets the unsaved work aside', [await field('Give it a name'), (await status()).includes('kept in My apps'), (await stashTiles())], ['Workout picker', true, ['Edited but not saved']]);
   const enter = async () => {
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13 });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
@@ -96,7 +96,7 @@ try {
   await ev(`document.querySelector('[data-action="home"]').click()`);
   await ev(`${tile('Library test')}.querySelector('.app-main').focus()`);
   await enter();
-  check('Enter on a focused tile works like a click (here it asks about the unsaved copy first)', [(await status()).startsWith('You have unsaved changes'), await field('Give it a name')], [true, 'Workout picker']);
+  check('Enter on a focused tile works like a click', await field('Give it a name'), 'Library test');
   await ev(`document.querySelector('[data-action="home"]').click()`);
   await ev(`${tile('Library test')}.querySelector('.app-main').focus()`);
   await enter();
@@ -128,19 +128,28 @@ try {
   await ev(`document.querySelector('[data-step-id="idea"]').click()`); await sleep(200);
   check('there is a Start over from scratch link in the steps, where the "saved as you go" note is', [await overButton(), await ev(`document.querySelector('#rail .note') !== null`)], ['Start over from scratch', true]);
   await typeTitle('Something I do not want'); await sleep(300);
-  const before = (await tiles()).sort();
-  await press(); await sleep(250);
-  check('with unsaved work, the first press only asks, and nothing is lost', [(await status()).startsWith('You have unsaved changes'), await overButton(), (await draftNow()).config.title], [true, 'Press again to start over', 'Something I do not want']);
+  const before = (await savedTiles()).sort();
   await press(); await sleep(500);
   const d = await draftNow();
-  check('the second press resets everything: a blank app, in the editor, on its first step', [d.config.title, d.config.id, d.from, d.config.questions.length, d.matrix ?? null, await ev(`document.getElementById('workspace').dataset.step`), await screen()], ['My app', 'my-app', null, 1, null, 'idea', 'editor']);
-  check('the Idea step shows the blank name, and the button is back to its own words', [await field('Give it a name'), await overButton()], ['My app', 'Start over from scratch']);
-  check('the apps you saved are untouched', (await tiles()).sort(), before);
+  check('one press resets everything: a blank app, in the editor, on its first step', [d.config.title, d.config.id, d.from, d.config.questions.length, d.matrix ?? null, await ev(`document.getElementById('workspace').dataset.step`), await screen()], ['My app', 'my-app', null, 1, null, 'idea', 'editor']);
+  check('the work it replaced is set aside in My apps, and the message says so', [await stashTiles(), (await status()).includes('kept in My apps')], [['Something I do not want'], true]);
+  check('the apps you saved are untouched', (await savedTiles()).sort(), before);
   await press(); await sleep(400);
-  check('starting over a blank app asks nothing', [(await status()).startsWith('Started over'), await overButton()], [true, 'Start over from scratch']);
+  check('starting over a blank app sets nothing aside', [(await status()).startsWith('Started over'), (await status()).includes('kept'), await stashTiles()], [true, false, ['Something I do not want']]);
+  await ev(`document.querySelector('[data-action="home"]').click()`);
+  await ev(`${tile('Something I do not want')}.querySelector('.app-main').click()`); await sleep(400);
+  check('opening the unsaved work brings it back, and the card goes away', [await field('Give it a name'), await stashTiles()], ['Something I do not want', []]);
+  console.log('import');
+  check('Import a file is in the steps too, next to Start over', await ev(`document.querySelector('#rail [data-action="import"]')?.textContent`), 'Import a file');
+  const importWith = (title) => ev(`(async () => { const d = JSON.parse(localStorage['semastruct.draft']); const text = JSON.stringify({ semastruct: 1, config: { ...d.config, title: ${JSON.stringify(title)}, id: ${JSON.stringify(title.toLowerCase().replace(/ /g, '-'))} }, ...(d.matrix ? { matrix: d.matrix } : {}) }); const input = document.querySelector('input[type=file]'); const dt = new DataTransfer(); dt.items.add(new File([text], 'x.app.json', { type: 'application/json' })); input.files = dt.files; input.dispatchEvent(new Event('change')); })()`);
+  await typeTitle('Work in progress'); await sleep(300);
+  await importWith('Imported one'); await sleep(600);
+  check('importing over unsaved work goes ahead at once, and sets that work aside', [await field('Give it a name'), (await status()).includes('kept in My apps'), await stashTiles()], ['Imported one', true, ['Work in progress']]);
+  await importWith('Imported two'); await sleep(600);
+  check('importing again works at once too (this used to ask again and again)', [await field('Give it a name'), await stashTiles()], ['Imported two', ['Imported one']]);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(500);
   await toolbar('Save'); await sleep(300);
-  check('a saved app, with nothing unsaved, starts over in one press, and stays saved', await (async () => { const was = (await tiles()).includes('Workout picker'); await press(); await sleep(400); return [was, (await draftNow()).config.title, (await tiles()).includes('Workout picker')]; })(), [true, 'My app', true]);
+  check('a saved app, with nothing unsaved, starts over in one press, and stays saved', await (async () => { const was = (await savedTiles()).includes('Workout picker'); await press(); await sleep(400); return [was, (await draftNow()).config.title, (await savedTiles()).includes('Workout picker')]; })(), [true, 'My app', true]);
   console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');
   process.exitCode = failures() ? 1 : 0;
 } catch (e) { console.log('FAILED', e.message, '\n', b?.errors.join('\n') ?? ''); process.exitCode = 1; } finally { b?.close(); server.kill(); }

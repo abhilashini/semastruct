@@ -71,8 +71,7 @@ try {
   await resize(400, 800);
   check('no sideways scrolling on My apps', await ev('document.documentElement.scrollWidth <= window.innerWidth'), true);
   await ev(`document.querySelector('[data-action="new"]').click()`); await sleep(300);
-  check('starting a new app over unsaved changes asks first, and a second press goes ahead', [await screen(), await ev(`document.getElementById('status').textContent.startsWith('You have unsaved changes')`)], ['home', true]);
-  await ev(`document.querySelector('[data-action="new"]').click()`); await sleep(400);
+  check('starting a new app over unsaved changes goes straight to the editor', await screen(), 'editor');
   check('no sideways scrolling in the editor, and the top bar leaves room for the step', [await ev('document.documentElement.scrollWidth <= window.innerWidth'), (await rect('.top')).bottom < 90], [true, true]);
   await step('questions'); // Idea is shorter than a phone screen, so it has nothing to scroll
   check('the step still scrolls on its own and the top bar stays', await ev(`(() => { const e = document.getElementById('editor'); e.scrollTop = 300; return e.scrollTop > 0 && document.querySelector('.top').getBoundingClientRect().top === 0; })()`), true);

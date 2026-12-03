@@ -4,6 +4,7 @@ import { checkApp } from './bundle.js';
 
 const LIBRARY = 'semastruct.library';
 const DRAFT = 'semastruct.draft';
+const STASH = 'semastruct.stash';
 const STORAGE_PROBLEM = 'Browser storage is full or blocked. Your work is kept on this page only. Export it to keep a copy.';
 
 /**
@@ -75,6 +76,22 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     /** @param {{config: any, matrix?: any, from?: string | null}} state */
     setDraft(state) {
       return write(DRAFT, state);
+    },
+    /** The one working copy that was set aside because something else replaced it. @returns {{config: any, matrix?: any, from: string | null, updatedAt: string} | undefined} */
+    getStash() {
+      const s = read(STASH);
+      return s && typeof s.config === 'object' && s.config ? /** @type {any} */ (s) : undefined;
+    },
+    /** @param {{config: any, matrix?: any, from?: string | null}} state */
+    setStash(state) {
+      return write(STASH, { config: state.config, ...(state.matrix === undefined ? {} : { matrix: state.matrix }), from: state.from ?? null, updatedAt: now() });
+    },
+    clearStash() {
+      try {
+        storage.removeItem(STASH);
+      } catch {
+        /* nothing to clear */
+      }
     },
     clearDraft() {
       try {

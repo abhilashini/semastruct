@@ -20,9 +20,10 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus
  *   currentId: string | null,
  *   onOpen: (id: string) => void, onOpenRepo: (id: string) => void,
  *   onDuplicate: (id: string) => void, onDelete: (id: string) => void,
+ *   stash?: {config: any} | undefined, onOpenStash?: () => void, onDropStash?: () => void,
  * }} o
  */
-export function renderLibrary({ saved, repo, currentId, onOpen, onOpenRepo, onDuplicate, onDelete }) {
+export function renderLibrary({ saved, repo, currentId, onOpen, onOpenRepo, onDuplicate, onDelete, stash, onOpenStash, onDropStash }) {
   /** One card. `menu` is a list of [label, action, danger?]. */
   const card = (/** @type {{title: string, id: string, note?: string, tag: string, image?: string}} */ app, /** @type {string} */ runHref, /** @type {() => void} */ open, /** @type {[string, () => void, boolean?][]} */ menu, current = false, hint = '') => {
     const items = menu.map(([label, action, danger]) => {
@@ -52,13 +53,15 @@ export function renderLibrary({ saved, repo, currentId, onOpen, onOpenRepo, onDu
         h('span', { class: 'art', 'aria-hidden': 'true' }, picture ? h('img', { src: picture, alt: '', loading: 'lazy' }) : null),
         h('span', { class: 'tag' }, app.tag), h('strong', {}, app.title), h('span', { class: 'muted' }, app.note ?? app.id)),
       h('div', { class: 'app-side' },
-        h('a', { class: 'mini', href: runHref, target: '_blank', rel: 'noopener', 'aria-label': `Run ${app.title}` }, 'Run'),
+        runHref ? h('a', { class: 'mini', href: runHref, target: '_blank', rel: 'noopener', 'aria-label': `Run ${app.title}` }, 'Run') : null,
         menu.length ? h('div', { class: 'menu-wrap' }, kebab, menuBox) : null),
     );
   };
-  const savedCards = saved.map((a) =>
+  // Work that something else replaced (a new app, an import) waits here, one copy, until it is opened or removed.
+  const stashCard = stash && onOpenStash ? [card({ title: String(stash.config.title ?? 'Untitled'), id: 'unsaved', tag: 'Unsaved work', note: 'Set aside before you started something else' }, '', onOpenStash, [['Remove', () => onDropStash?.(), true]])] : [];
+  const savedCards = stashCard.concat(saved.map((a) =>
     card({ title: a.title, id: a.id, tag: 'Saved here', note: a.id }, `run.html?app=${encodeURIComponent(a.id)}`, () => onOpen(a.id), [['Duplicate', () => onDuplicate(a.id)], ['Delete', () => onDelete(a.id), true]], a.id === currentId),
-  );
+  ));
   const repoCards = repo.map((a) => card({ title: a.title, id: a.id, tag: 'Example', note: a.description || a.id, image: a.image }, `../../apps/${encodeURIComponent(a.id)}/`, () => onOpenRepo(a.id), [], false, ' as an editable copy'));
   return h('div', { class: 'library' },
     h('h2', {}, 'Saved in this browser'),
