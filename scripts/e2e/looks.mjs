@@ -215,6 +215,15 @@ try {
   console.log('the timeline layout');
   await open({ ...base, __results: 'timeline' });
   check('the timeline is registered and the app still starts', await ev(`!!document.querySelector('form')`), true);
+  const drawTimeline = (items, fields, name) => ev(`(async () => { const m = await import('/core/layouts/timeline.js'); document.querySelectorAll('.t-test').forEach((e) => e.remove()); const box = document.createElement('div'); box.className = 'app t-test'; box.style.cssText = 'max-width:420px;padding:20px'; box.append(m.default.render(${JSON.stringify(items)}, ${JSON.stringify(fields)})); document.body.prepend(box); window.scrollTo(0, 0); })()`).then(async () => { await sleep(150); if (shots && name) await b.screenshot(`${shots}/${name}.png`); });
+  const probe = () => ev(`(() => { const t = document.querySelector('.t-test .timeline'); const m = [...t.querySelectorAll('.moment')]; const dot = getComputedStyle(m[0].querySelector('.track'), '::before'); return [getComputedStyle(t).listStyleType, t.classList.contains('dated'), m.length, m.map((x) => x.querySelector('.when')?.textContent ?? null), dot.content !== 'none', m.map((x) => x.querySelector('.when time')?.getAttribute('datetime') ?? null)]; })()`);
+  const slots = [{ start: '2026-12-04T13:00', name: 'Run', why: 'dry' }, { start: '2026-12-05T10:30', name: 'Walk', why: 'mild' }, { start: 'not a date', name: 'Rest', why: 'rain' }];
+  await drawTimeline(slots, { title: 'name', subtitle: 'why', when: 'start' }, 'timeline-dated');
+  check('a timeline with dates shows the day, month and time in a column, and plain words for what is not a date', await probe(), ['none', true, 3, ['4Dec \u00b7 Fri13:00', '5Dec \u00b7 Sat10:30', 'not a date'], true, ['2026-12-04T13:00', '2026-12-05T10:30', null]]);
+  await drawTimeline(slots, { title: 'name', subtitle: 'why' }, 'timeline-plain');
+  check('without a time or date it is a line of dots, with no numbers and no empty column', await probe(), ['none', false, 3, [null, null, null], true, [null, null, null]]);
+  await drawTimeline([{ d: '2026-02-31', name: 'Odd' }, { d: '2026-12-24', name: 'Eve' }], { title: 'name', when: 'd' }, null);
+  check('a date that does not exist is shown as written, not as a wrong day', (await probe())[3].map((t) => t.replace(/\s+/g, ' ')), ['2026-02-31', '24Dec \u00b7 Thu']);
 } catch (err) {
   console.error('FAILED', err instanceof Error ? err.message : err);
   crashed = true;

@@ -11,7 +11,7 @@ import { tokens } from './template.js';
 const ID = /^[a-z][a-z0-9_]*$/;
 const APP_ID = /^[a-z0-9][a-z0-9-]*$/;
 const FILE = /^[\w-]+(\.[\w-]+)*\.json$/;
-const FIELDS = ['title', 'subtitle', 'image', 'link', 'body'];
+const FIELDS = ['title', 'subtitle', 'image', 'link', 'body', 'when'];
 
 /** @param {any} v */
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);

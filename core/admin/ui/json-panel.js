@@ -59,7 +59,9 @@ export function createJsonPanel(state) {
   state.subscribe(() => sync());
   sync();
 
-  const el = h('details', { class: 'panel json-panel', id: 'json-panel' }, h('summary', {}, 'Advanced: view or edit as JSON'),
+  const el = h('details', { class: 'panel json-panel', id: 'json-panel' },
+    h('summary', {}, h('span', { class: 'adv-tag' }, 'Advanced \u00b7 optional'), h('b', {}, 'View or edit the whole app as JSON')),
+    h('p', { class: 'adv-note' }, 'You do not need this. Everything here can be done in the steps. It is for people who are comfortable with JSON, and a change here replaces what the steps show.'),
     h('div', { class: 'stack' }, transform.field, transform.error, config.field, config.error));
   return { el, /** Call after a different app is opened: clears errors and redraws both boxes. */ reset: () => sync(true) };
 }

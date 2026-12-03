@@ -27,7 +27,7 @@ export function resolveField(spec, item) {
 /**
  * @param {Record<string, string>} fields
  * @param {any} item
- * @returns {{title: string, subtitle: string, image: string, link: string, body: string}}
+ * @returns {{title: string, subtitle: string, image: string, link: string, body: string, when: string}}
  */
 export function resolveFields(fields, item) {
   return {
@@ -36,5 +36,6 @@ export function resolveFields(fields, item) {
     image: safeUrl(resolveField(fields.image, item)),
     link: safeUrl(resolveField(fields.link, item)),
     body: resolveField(fields.body, item),
+    when: resolveField(fields.when, item),
   };
 }

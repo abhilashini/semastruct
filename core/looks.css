@@ -90,20 +90,28 @@
 .cover[data-art="orbit"] i:nth-child(4) { width: 14%; aspect-ratio: 1; left: 44%; top: 46%; background: #1f1d1a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .cover[data-art="rings"] { background: repeating-radial-gradient(circle at 78% 26%, transparent 0 20px, color-mix(in srgb, var(--ink) 45%, transparent) 20px 22px), color-mix(in srgb, var(--accent) calc(var(--b) * 9%), #fff); }
 .cover[data-art="stripes"] { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) calc(var(--b) * 12%), #fff) 0 14px, color-mix(in srgb, var(--accent) calc(var(--b) * 22%), #fff) 14px 28px); }
-.cover[data-art="quote"] { background: color-mix(in srgb, var(--accent) calc(var(--b) * 5%), var(--card)); justify-content: center; align-items: center; text-align: center; }
-.cover .quote { max-width: 19em; display: grid; gap: 14px; justify-items: center; }
-.cover .qm { width: 100%; display: flex; align-items: center; gap: 16px; color: var(--ink); font: 700 2.6rem / 1 Georgia, serif; height: 36px; }
-.cover .qm::before, .cover .qm::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--text) 16%, transparent); }
-.cover .quote p { margin: 0; font: calc(1.25rem * var(--scale)) / 1.5 var(--display); }
-.cover .quote b { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
-.cover .quote span { font-size: .85rem; color: var(--muted); margin-top: -10px; }
-.cover[data-art="running"], .cover[data-art="meditating"], .cover[data-art="jumping"] {
-  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) calc(var(--b) * 22%), #fff) 0 37%, transparent 37.4%), color-mix(in srgb, var(--accent) calc(var(--b) * 8%), #fff); }
-.cover .doodle { position: absolute; left: 6%; top: 6%; width: 88%; height: 70%; object-fit: contain; }
+/* quote: the colour of the accent, a big opening mark, the words set in the display type, and the author under a short rule */
+.cover[data-art="quote"] { background: linear-gradient(155deg, var(--acc), var(--deep)); color: var(--acc-text); justify-content: flex-end; align-items: stretch; text-align: left; padding: 34px 32px; }
+.cover[data-art="quote"]::after { content: ""; position: absolute; right: -70px; top: -70px; width: 240px; height: 240px; border-radius: 50%; border: 30px solid color-mix(in srgb, var(--acc-text) 14%, transparent); pointer-events: none; }
+.cover .quote { position: relative; z-index: 2; display: grid; gap: 14px; justify-items: start; }
+.cover .qm { font: 700 7.5rem / .6 Georgia, serif; height: 3.4rem; color: color-mix(in srgb, var(--acc-text) 42%, transparent); }
+.cover .qm ~ .qm { display: none; }
+.cover .quote p { margin: 0; max-width: 15em; font: var(--h) calc(clamp(1.7rem, 2.6vw, 2.15rem) * var(--scale)) / 1.25 var(--display); letter-spacing: -.015em; }
+.cover .quote b { display: flex; align-items: center; gap: 12px; margin-top: 6px; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.cover .quote b::before { content: ""; width: 32px; height: 2px; background: currentColor; }
+.cover .quote span { font-size: .85rem; opacity: .82; margin-top: -8px; }
+/* each drawing sits on its own shape: a circle, a tilted rounded square, a soft blob */
+.cover[data-art="running"], .cover[data-art="meditating"], .cover[data-art="jumping"] { background: color-mix(in srgb, var(--accent) calc(var(--b) * 8%), #fff); }
+.cover[data-art="running"]::before, .cover[data-art="meditating"]::before, .cover[data-art="jumping"]::before { content: ""; position: absolute; left: 50%; top: 42%; width: 76%; aspect-ratio: 1; z-index: 0; background: color-mix(in srgb, var(--accent) calc(var(--b) * 22%), #fff); }
+.cover[data-art="meditating"]::before { border-radius: 50%; transform: translate(-50%, -50%); }
+.cover[data-art="running"]::before { width: 68%; border-radius: 26%; transform: translate(-50%, -50%) rotate(12deg); }
+.cover[data-art="jumping"]::before { border-radius: 58% 42% 47% 53% / 46% 56% 44% 54%; transform: translate(-50%, -50%) rotate(-8deg); }
+.cover .doodle { position: absolute; z-index: 1; left: 6%; top: 6%; width: 88%; height: 70%; object-fit: contain; }
 
 @media (max-width: 760px) {
   .cover { min-height: 180px; }
   .cover .doodle { left: auto; right: 4%; top: 6%; width: 44%; height: 88%; }
+  .cover[data-art="running"]::before, .cover[data-art="meditating"]::before, .cover[data-art="jumping"]::before { left: 74%; top: 50%; width: auto; height: 86%; }
 }
 
 /* ---------- backdrops: layers behind the page ---------- */
@@ -250,8 +258,25 @@
 .app .card h3, .app .row strong, .app .moment h3 { font: var(--h) 1.05rem / 1.3 var(--display); }
 .app .highlight { border: solid var(--line); border-width: max(1px, var(--gbw)); border-radius: calc(var(--radius) + 2px); background: var(--row-bg, var(--card)); box-shadow: var(--row-shadow); }
 .app .highlight .big { font-family: var(--display); }
-.timeline { border-left-color: var(--ink); }
-.moment::before { background: var(--ink); }
+/* timeline: a line with a dot for each moment, and (when the results have one) the date and time in a column on its left */
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; }
+.moment { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 14px; padding-bottom: 26px; }
+.timeline.dated .moment { grid-template-columns: 4.6rem 24px minmax(0, 1fr); }
+.moment:last-child { padding-bottom: 0; }
+.moment .when { text-align: right; padding-top: 1px; }
+.moment .when time { display: grid; justify-items: end; gap: 3px; line-height: 1.1; }
+.when-day { font: var(--h) 1.7rem / 1 var(--display); letter-spacing: -.02em; }
+.when-mon { font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.when-time { font-size: .8rem; font-weight: 600; color: var(--ink); }
+.when-text { display: block; font-size: .82rem; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.moment .track { position: relative; }
+.moment .track::before { content: ""; position: absolute; left: 50%; top: 7px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--paper-card); border: 3px solid var(--ink); z-index: 1; }
+.moment:first-child .track::before { background: var(--ink); }
+.moment .track::after { content: ""; position: absolute; left: 50%; margin-left: -1px; top: 22px; bottom: -8px; width: 2px; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.moment:last-child .track::after { display: none; }
+.moment-body h3 { margin: 0 0 3px; }
+.moment-body p { margin: 0 0 4px; }
+@media (max-width: 420px) { .timeline.dated .moment { grid-template-columns: 3.6rem 20px minmax(0, 1fr); column-gap: 10px; } }
 .app .because, .app .chosen { margin-bottom: 20px; }
 .app .pick { border-radius: var(--radius-s); color: var(--ink); border-color: transparent; background: color-mix(in srgb, var(--accent) calc(var(--b) * 11%), transparent); }
 .app .pick:hover { background: var(--accent); color: var(--accent-text); }

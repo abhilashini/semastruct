@@ -6,10 +6,10 @@ import { fieldChoices, matchChoice, sampleOf, slotChoices } from '../fields.js';
 import { setIn } from '../model.js';
 import { textField } from './field.js';
 /** The parts of a result, in the order a person reads them. [config key, name shown] */
-const SLOTS = [['title', 'Headline'], ['subtitle', 'Small print'], ['image', 'Picture'], ['link', 'Link'], ['body', 'Details']];
+const SLOTS = [['title', 'Headline'], ['subtitle', 'Small print'], ['image', 'Picture'], ['link', 'Link'], ['body', 'Details'], ['when', 'Time or date']];
 const OWN = '__own';
 /** The choices follow the source, so rebuild when it changes. */
-export const signature = (/** @type {any} */ config) => `${config.data_source?.type}:${config.data_source?.provider ?? ''}`;
+export const signature = (/** @type {any} */ config) => `${config.data_source?.type}:${config.data_source?.provider ?? ''}:${config.results?.layout === 'timeline'}`;
 /** @param {ReturnType<typeof import('../state.js').createState>} state @param {{info?: Record<string, any>}} [ctx] */
 export function renderResults(state, ctx = {}) {
   const { config } = state.get();
@@ -26,7 +26,8 @@ export function renderResults(state, ctx = {}) {
   const set = (key, value) => state.update((s) => ({ ...s, config: setIn(s.config, ['results', 'fields', key], value) }), 'text');
   function draw() {
     const now = fields();
-    rows.replaceChildren(...SLOTS.map(([key, name]) => {
+    const timeline = state.get().config.results?.layout === 'timeline'; // the time or date only has a place in a timeline
+    rows.replaceChildren(...SLOTS.filter(([key]) => key !== 'when' || timeline).map(([key, name]) => {
       const value = String(now[key] ?? '');
       const on = value !== '';
       const own = on && !matchChoice(value, choices.filter((c) => slotChoices(key, [c]).length));

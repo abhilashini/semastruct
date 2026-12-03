@@ -21,20 +21,20 @@ export const STEP_OF_SECTION = /** @type {Record<string, string>} */ ({
   transform: 'results', results: 'results',
   look: 'look',
 });
-/** The step where a problem is fixed, from the JSON path the validator reports. @param {string} path */
-export function stepOfPath(path) {
+/** The step where a problem is fixed, from the JSON path the validator reports. @param {string} path @param {boolean} [matrix] a matrix app has no Results step, so its JSON editor is in Replies */
+export function stepOfPath(path, matrix = false) {
   if (/^\$\.(id|title|description)$/.test(path)) return 'idea';
   if (path.startsWith('$.questions') || path.startsWith('$.data_source.params')) return 'questions';
   if (path.startsWith('$.matrix')) return 'notes';
   if (path.startsWith('$.data_source')) return 'idea';
   if (path === '$.results.layout' || path.startsWith('$.theme') || path.startsWith('$.quote')) return 'look';
   if (path.startsWith('$.transform') || path.startsWith('$.results')) return 'results';
-  return 'publish'; // anything else (an unknown key) is fixed in the JSON editor, which lives in the last step
+  return matrix ? 'notes' : 'results'; // anything else (an unknown key) is fixed in the JSON editor, which sits at the end of Results (Replies for a matrix app)
 }
-/** How many problems each step has. @param {{path: string}[]} issues */
-export function problemsByStep(issues) {
+/** How many problems each step has. @param {{path: string}[]} issues @param {boolean} [matrix] */
+export function problemsByStep(issues, matrix = false) {
   const counts = Object.fromEntries(STEPS.map((s) => [s.id, 0]));
-  for (const issue of issues) counts[stepOfPath(issue.path)]++;
+  for (const issue of issues) counts[stepOfPath(issue.path, matrix)]++;
   return counts;
 }
 /** The step before or after, or null at the ends. @param {string} id @param {-1 | 1} direction @param {{id: string}[]} [list] */

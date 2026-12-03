@@ -16,9 +16,11 @@ export function createStepper({ editor, rail, state, providers, storage, jsonEl,
     const step = STEP_OF_SECTION[/** @type {HTMLElement} */ (slot).dataset.section ?? ''];
     if (step) /** @type {HTMLElement} */ (slot).dataset.step = step;
   }
-  jsonEl.dataset.step = 'publish';
+  // The JSON editor is an advanced extra of Results (Replies for a matrix app). Share only shares.
+  const resultsSlot = editor.querySelector('[data-section="transform"]') ?? editor.querySelector('[data-section="results"]'); // the last part of Results
+  if (resultsSlot) resultsSlot.after(jsonEl); else editor.append(jsonEl);
   const checklist = h('section', { class: 'panel step-panel checklist', 'data-step': 'publish', 'data-section': 'publish' });
-  jsonEl.before(checklist);
+  (editor.querySelector('[data-section="look"]') ?? jsonEl).after(checklist);
   const back = h('button', { type: 'button', class: 'secondary', onclick: () => go(neighbour(current, -1, stepsFor(state.get().config))) }, '\u2190 Back');
   const next = h('button', { type: 'button', class: 'primary', onclick: () => go(neighbour(current, 1, stepsFor(state.get().config))) }, 'Next');
   const footer = h('div', { class: 'pager step-footer' }, back, next);
@@ -44,7 +46,9 @@ export function createStepper({ editor, rail, state, providers, storage, jsonEl,
     const list = stepsFor(config);
     if (!list.some((s) => s.id === current)) current = list[0].id;
     const issues = checkApp(config, matrix, { providers });
-    const counts = problemsByStep(issues);
+    const matrixApp = config?.data_source?.type === 'local_matrix';
+    const counts = problemsByStep(issues, matrixApp);
+    jsonEl.dataset.step = matrixApp ? 'notes' : 'results';
     const at = list.findIndex((s) => s.id === current);
     for (const el of editor.querySelectorAll('[data-step]')) /** @type {HTMLElement} */ (el).hidden = !showAll && /** @type {HTMLElement} */ (el).dataset.step !== current;
     rail.replaceChildren(
@@ -75,7 +79,7 @@ export function createStepper({ editor, rail, state, providers, storage, jsonEl,
       h('li', { class: counts[s.id] ? 'bad' : 'ok' },
         h('span', { class: `tick ${counts[s.id] ? 'bad' : 'ok'}`, 'aria-hidden': 'true' }, counts[s.id] ? '!' : '\u2713'),
         h('span', {}, h('strong', {}, s.label), counts[s.id] ? ` needs ${counts[s.id]} fix${counts[s.id] === 1 ? '' : 'es'}: ` : ' is ready. ',
-          ...issues.filter((i) => stepOfPath(i.path) === s.id).map((i) => h('span', { class: 'issue' }, `${i.message} `)),
+          ...issues.filter((i) => stepOfPath(i.path, state.get().config?.data_source?.type === 'local_matrix') === s.id).map((i) => h('span', { class: 'issue' }, `${i.message} `)),
           counts[s.id] ? h('button', { type: 'button', class: 'link', onclick: () => go(s.id) }, `Go to ${s.label}`) : null)));
     const total = issues.length;
     const card = (/** @type {string} */ title, /** @type {string} */ text, /** @type {any} */ button) => h('div', { class: 'share-card' }, h('div', { class: 't' }, h('b', {}, title), h('span', { class: 'muted' }, text)), button);

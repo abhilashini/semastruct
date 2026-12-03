@@ -19,7 +19,7 @@ export function fieldChoices(config, info) {
 }
 
 /** Which kinds of field suit each result slot. */
-const SLOT_KINDS = /** @type {Record<string, string[]>} */ ({ title: ['text', 'number'], subtitle: ['text', 'number'], body: ['text', 'number'], image: ['image'], link: ['link'] });
+const SLOT_KINDS = /** @type {Record<string, string[]>} */ ({ title: ['text', 'number'], subtitle: ['text', 'number'], body: ['text', 'number'], image: ['image'], link: ['link'], when: ['text', 'number'] });
 
 /** The choices that make sense for one slot. @param {string} slot @param {FieldChoice[]} choices */
 export const slotChoices = (slot, choices) => choices.filter((c) => (SLOT_KINDS[slot] ?? ['text', 'number']).includes(c.kind));

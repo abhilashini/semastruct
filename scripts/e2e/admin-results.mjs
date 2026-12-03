@@ -109,7 +109,9 @@ try {
   check('the last step says everything checks out and offers the actions', [await q('.checklist .sub'), await ev(`[...document.querySelectorAll('.checklist .actions button')].map(b => b.textContent)`)], ['Everything checks out.', ['Save', 'Export', 'Create the app folder']]);
   await click('.checklist .actions .primary'); await settle();
   check('Save from here saves', (await q('#status')).startsWith('Saved in this browser'), true);
-  check('the whole app as JSON is one click away', await q('#json-panel summary'), 'Advanced: view or edit as JSON');
+  check('Share only shares: the JSON editor is not in it', await ev(`(() => { const j = document.getElementById('json-panel'); return j.hidden || j.getBoundingClientRect().height === 0; })()`), true);
+  await step('results');
+  check('the whole app as JSON is at the end of Results, marked as advanced and optional', [await q('#json-panel summary'), await ev(`getComputedStyle(document.getElementById('json-panel')).borderTopStyle`), await ev(`document.getElementById('json-panel').getBoundingClientRect().top >= document.querySelector('[data-section=transform]').getBoundingClientRect().bottom - 1`)], ['Advanced \u00b7 optionalView or edit the whole app as JSON', 'dashed', true]);
   await step('idea');
   await set('[data-section=idea] input', ''); await settle();
   await step('publish');

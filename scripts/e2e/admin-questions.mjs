@@ -45,6 +45,11 @@ try {
   const lead = `[data-section=settings] [data-param=city] .label-row`;
   check('the sentence words field has a short label, on one line, with an info icon', await ev(`(() => { const r = [...document.querySelectorAll(${J(lead)})].find((e) => e.querySelector('label').textContent === 'Sentence lead-in'); if (!r) return null; const l = r.querySelector('label').getBoundingClientRect(); return [l.height < 30, !!r.querySelector('.info-btn'), getComputedStyle(r.querySelector('.tip')).display]; })()`), [true, true, 'none']);
   check('reaching the icon (by keyboard, or the pointer) shows an explanation with an example, and leaving hides it', await ev(`(() => { const r = [...document.querySelectorAll(${J(lead)})].find((e) => e.querySelector('label').textContent === 'Sentence lead-in'); const b = r.querySelector('.info-btn'); const t = r.querySelector('.tip'); b.focus(); const shown = getComputedStyle(t).display; b.blur(); return [b.getAttribute('aria-describedby') === t.id, t.textContent.includes('reads'), shown, getComputedStyle(t).display]; })()`), [true, true, 'block', 'none']);
+  const leadRow = `(() => [...document.querySelectorAll(${J(lead)})].find((e) => e.querySelector('label').textContent === 'Sentence lead-in'))()`;
+  check('the icon is plain upright type, not italic', await ev(`getComputedStyle(${leadRow}.querySelector('.info-btn')).fontStyle`), 'normal');
+  check('with the box empty, the pop-up asks you to type words and shows the sentence here', await ev(`(() => { const t = ${leadRow}.querySelector('.tip-live'); return [t.classList.contains('empty'), t.textContent]; })()`), [true, 'Type the words that come before the answer, and the sentence shows here.']);
+  await ev(`(() => { const i = document.getElementById(${leadRow}.querySelector('label').htmlFor); i.focus(); i.value = 'I am in'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle();
+  check('once words are typed, the pop-up shows how the sentence reads with this question', await ev(`(() => { const t = ${leadRow}.querySelector('.tip-live'); return [t.classList.contains('empty'), t.textContent]; })()`), [false, 'As it reads now\u201cI am in [your answer]\u201d']);
   await set('#source-select', 'youtube', 'change'); await settle();
   await step('questions');
   check('the required setting says it needs someone to fill it, and no mode is chosen yet', [await pressed('q'), await flagShown('q')], [[], true]);
@@ -105,9 +110,9 @@ try {
   check('"Add a new data source" explains the way in, and changes nothing', [await ev(`!document.querySelector('[data-section=idea] .note').hidden`), (await draft()).data_source.type], [true, 'local_matrix']);
   console.log('pasting JSON stays where you are');
   await step('idea'); await set('#source-select', 'youtube', 'change'); await settle();
-  await step('publish');
+  await step('results');
   await ev(`(() => { const d = document.getElementById('json-panel'); d.open = true; const a = [...d.querySelectorAll('textarea')].find((t) => t.value.includes('"questions"')); const c = JSON.parse(a.value); c.title = 'Pasted title'; a.focus(); a.value = JSON.stringify(c, null, 2); a.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle();
-  check('a valid paste into the JSON box keeps the Share step, and the form takes the new title', [await ev(`document.getElementById('workspace').dataset.step`), (await draft()).title, await ev(`document.getElementById('json-panel').open`)], ['publish', 'Pasted title', true]);
+  check('a valid paste into the JSON box keeps the Results step, and the form takes the new title', [await ev(`document.getElementById('workspace').dataset.step`), (await draft()).title, await ev(`document.getElementById('json-panel').open`)], ['results', 'Pasted title', true]);
   await step('idea');
   check('the Idea step shows the pasted title', await ev(`document.querySelector('[data-section=idea] input').value`), 'Pasted title');
 } catch (err) {

@@ -31,9 +31,11 @@ test('a problem is sent to the step where it is fixed', () => {
     '$.questions[0].type': 'questions', '$.questions': 'questions', '$.data_source.params.q': 'questions', '$.data_source.params': 'questions',
     '$.transform.filter[0].op': 'results', '$.transform': 'results', '$.results.fields.title': 'results', '$.results': 'results',
     '$.results.layout': 'look', '$.theme.accent': 'look', '$.theme': 'look',
-    '$.script': 'publish', '$': 'publish',
+    '$.script': 'results', '$': 'results',
   });
   for (const [path, step] of at) assert.equal(stepOfPath(path), step, path);
+  assert.equal(stepOfPath('$.script', true), 'notes', 'a matrix app has no Results step, so its JSON editor is in Replies');
+  assert.equal(problemsByStep([{ path: '$.script' }], true).notes, 1);
 });
 
 test('every problem the validator can report lands in exactly one step', () => {
@@ -42,7 +44,7 @@ test('every problem the validator can report lands in exactly one step', () => {
   assert.ok(issues.length >= 8);
   const counts = problemsByStep(issues);
   assert.equal(Object.values(counts).reduce((a, b) => a + b, 0), issues.length);
-  assert.ok(counts.idea > 0 && counts.questions > 0 && counts.results > 0 && counts.look > 0 && counts.publish > 0, JSON.stringify(counts));
+  assert.ok(counts.idea > 0 && counts.questions > 0 && counts.results > 0 && counts.look > 0, JSON.stringify(counts));
   assert.deepEqual(problemsByStep([]), { idea: 0, questions: 0, notes: 0, results: 0, look: 0, publish: 0 });
 });
 
