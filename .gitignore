@@ -4,5 +4,8 @@ node_modules/
 .DS_Store
 # NOTE: never ignore .kiro/ - the hackathon requires it in the repo
 
+# Drafts written by the matrix-writer agent. Not part of the repo. Never ignore .kiro/.
+drafts/
+
 # Apps removed from the admin wait here so they can be moved back.
 apps/.trash/

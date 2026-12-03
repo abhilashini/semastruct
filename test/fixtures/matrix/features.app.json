@@ -1,0 +1,179 @@
+{
+  "semastruct": 1,
+  "config": {
+    "id": "trip-packer",
+    "title": "Trip packer",
+    "description": "Say where you are going and for how long, and get a packing note.",
+    "questions": [
+      {
+        "id": "where_are_you_going",
+        "type": "single",
+        "label": "Where are you going?",
+        "required": true,
+        "options": [
+          {
+            "label": "Beach"
+          },
+          {
+            "label": "City"
+          },
+          {
+            "label": "Mountains"
+          }
+        ]
+      },
+      {
+        "id": "how_many_days",
+        "type": "slider",
+        "label": "How many days?",
+        "min": 1,
+        "max": 14,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "id": "who_is_coming",
+        "type": "multi",
+        "label": "Who is coming?",
+        "options": [
+          {
+            "label": "Kids"
+          },
+          {
+            "label": "Pets"
+          }
+        ]
+      },
+      {
+        "id": "what_is_your_name",
+        "type": "text",
+        "label": "What is your name?"
+      }
+    ],
+    "data_source": {
+      "type": "local_matrix",
+      "file": "matrix.json"
+    },
+    "results": {
+      "layout": "response",
+      "fields": {}
+    }
+  },
+  "matrix": {
+    "entries": [
+      {
+        "match": {},
+        "content": [
+          {
+            "type": "text",
+            "heading": "Hello",
+            "text": "Packing list for {{what_is_your_name}}, going to the {{where_are_you_going}}."
+          }
+        ]
+      },
+      {
+        "match": {},
+        "content": [
+          {
+            "type": "recommendation",
+            "title": "Pack a {{bag}}",
+            "description": "A word from a table, chosen by where you are going."
+          }
+        ]
+      },
+      {
+        "match": {
+          "where_are_you_going": [
+            "Beach",
+            "Mountains"
+          ]
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": [
+              "Check the weather the night before.",
+              "Look at the forecast the evening before you leave."
+            ]
+          }
+        ]
+      },
+      {
+        "match": {
+          "how_many_days": {
+            "min": 1,
+            "max": 3
+          }
+        },
+        "content": [
+          {
+            "type": "steps",
+            "items": [
+              "Pack one bag.",
+              "Wear your heaviest shoes on the way."
+            ]
+          }
+        ]
+      },
+      {
+        "match": {
+          "how_many_days": {
+            "min": 4,
+            "max": 14
+          }
+        },
+        "content": [
+          {
+            "type": "steps",
+            "items": [
+              "Plan a laundry stop.",
+              "Pack a day of spare clothes."
+            ]
+          }
+        ]
+      },
+      {
+        "match": {
+          "who_is_coming": "Kids"
+        },
+        "content": [
+          {
+            "type": "warning",
+            "text": "Keep snacks and spare clothes for the kids in your hand luggage."
+          }
+        ]
+      },
+      {
+        "match": {
+          "who_is_coming": "Pets"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Check that your stay allows pets."
+          }
+        ]
+      }
+    ],
+    "words": {
+      "bag": {
+        "by": [
+          "where_are_you_going"
+        ],
+        "table": {
+          "Beach": [
+            "beach tote",
+            "dry bag"
+          ],
+          "City": [
+            "day pack",
+            "small backpack"
+          ]
+        },
+        "fallback": [
+          "backpack"
+        ]
+      }
+    }
+  }
+}

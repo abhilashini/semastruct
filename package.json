@@ -12,6 +12,7 @@
     "dev": "node --watch --env-file-if-exists=.env.local server.js",
     "test": "node --env-file-if-exists=.env.local --test",
     "validate": "node scripts/validate-config.js",
+    "check-matrix": "node scripts/check-matrix.js",
     "create-app": "node scripts/create-app.js",
     "samples": "node scripts/make-samples.js",
     "e2e:admin": "node scripts/e2e/admin-workout.mjs",
