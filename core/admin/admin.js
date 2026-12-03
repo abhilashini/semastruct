@@ -108,8 +108,10 @@ function showScreen(name, push = true) {
   if (name === 'home') refreshLibrary();
   else syncDrawer();
 }
-/** The preview is open on the steps where seeing the app helps, always open in Look, and the author can overrule it for the rest of the step. */
+const narrow = window.matchMedia('(max-width: 1100px)'); // the preview then slides over the form, so only the author opens it
+/** The preview is open on the steps where seeing the app helps, always open in Look, and the author can overrule it for the rest of the step. On a narrow screen it stays closed until asked. */
 function previewOpen() {
+  if (narrow.matches) return previewChoice ?? false;
   if (currentStep === 'look' && !showingAll) return true;
   return previewChoice ?? ['questions', 'results', 'notes'].includes(currentStep);
 }
@@ -122,7 +124,7 @@ function syncDrawer() {
   el('drawer').hidden = !open;
   const toggle = el('preview-toggle');
   toggle.textContent = open ? 'Hide preview' : 'Show preview';
-  toggle.hidden = document.body.dataset.screen !== 'editor' || (currentStep === 'look' && !showingAll);
+  toggle.hidden = document.body.dataset.screen !== 'editor' || (currentStep === 'look' && !showingAll && !narrow.matches);
   if (open) requestAnimationFrame(() => preview.fit());
 }
 /** @param {string} step @param {boolean} all */
@@ -132,6 +134,7 @@ function onStep(step, all) {
   showingAll = all;
   syncDrawer();
 }
+narrow.addEventListener('change', () => { previewChoice = null; syncDrawer(); });
 el('preview-toggle').addEventListener('click', () => { previewChoice = !previewOpen(); syncDrawer(); });
 el('drawer-close').addEventListener('click', () => { previewChoice = false; syncDrawer(); });
 for (const b of document.querySelectorAll('#device-seg button')) b.addEventListener('click', () => {

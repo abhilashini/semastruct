@@ -3,7 +3,7 @@
 // ask the visitor (a question is made and edited right there), mix several answers into text, or decide it yourself.
 import { h } from '../../dom.js';
 import { isBound } from '../../validate.js';
-import { bindingOf, questionsOf } from '../bindings.js';
+import { bindingOf, orderBySettings, questionsOf } from '../bindings.js';
 import { groupParams, paramHint, paramPlaceholder } from '../hints.js';
 import { questionFromParam } from '../maps.js';
 import { addQuestion, removeQuestion, setIn, toValue, uniqueId, updateQuestion } from '../model.js';
@@ -46,6 +46,12 @@ export function renderSettings(state, ctx) {
     const at = c.questions.findIndex((/** @type {any} */ q) => q.id === id);
     return used || at < 0 ? c : removeQuestion(c, at);
   };
+  /** The settings in the order they are listed below. */
+  function settingOrder() {
+    if (!kit) return ctx.providers[ds.provider] ?? [];
+    const g = groupParams(kit);
+    return [...g.required, ...g.groups.flat(), ...g.optional].map((p) => p.name);
+  }
   /** @param {any} p @param {string} mode */
   function pickMode(p, mode) {
     const now = modeOf(p.name);
@@ -57,7 +63,8 @@ export function renderSettings(state, ctx) {
     if (mode === 'ask') {
       state.update((s) => {
         const id = uniqueId(s.config, p.name);
-        return { ...s, config: setIn(addQuestion(s.config, { id, ...questionFromParam(p) }), ['data_source', 'params', p.name], `{{${id}}}`) };
+        // The new question goes where its setting sits in this list, so visitors are asked in the order shown here.
+        return { ...s, config: orderBySettings(setIn(addQuestion(s.config, { id, ...questionFromParam(p) }), ['data_source', 'params', p.name], `{{${id}}}`), settingOrder()) };
       }, 'structure');
       return;
     }

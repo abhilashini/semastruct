@@ -6,7 +6,7 @@ export default {
   editor: {
     name: 'Single choice',
     options: true,
-    fields: [{ key: 'default', label: 'Default option', kind: 'text' }, { key: 'phrase', label: 'Words before it in a sentence', kind: 'text' }],
+    fields: [{ key: 'default', label: 'Default option', kind: 'text', info: 'The choice that is already picked when the page opens. Type it exactly as the option is written.' }, { key: 'phrase', label: 'Sentence lead-in', kind: 'text', info: 'Used when people answer as a sentence. These words come right before the choice, so "and I want to" before "run" reads "and I want to run".' }],
     blank: () => ({ type: 'single', label: 'New question', options: [{ label: 'Option 1' }, { label: 'Option 2' }] }),
   },
   /** @param {any} q @param {(m: string) => void} bad */

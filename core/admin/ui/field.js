@@ -5,15 +5,23 @@ import { h } from '../../dom.js';
 let counter = 0;
 
 /**
- * @param {{label: string, value?: any, hint?: string, onInput: (value: string) => void, multiline?: boolean, type?: string, placeholder?: string, rows?: number}} o
+ * A small "i" after a label. Hovering it, or focusing it with the keyboard, shows what the field means. @param {string} label @param {string} text
  */
-export function textField({ label, value = '', hint, onInput, multiline = false, type = 'text', placeholder, rows = 3 }) {
+export function infoIcon(label, text) {
+  const id = `tip${++counter}`;
+  return h('span', { class: 'info' }, h('button', { type: 'button', class: 'info-btn', 'aria-label': `About ${label}`, 'aria-describedby': id }, 'i'), h('span', { class: 'tip', role: 'tooltip', id }, text));
+}
+/**
+ * @param {{label: string, value?: any, hint?: string, info?: string, onInput: (value: string) => void, multiline?: boolean, type?: string, placeholder?: string, rows?: number}} o
+ */
+export function textField({ label, value = '', hint, info, onInput, multiline = false, type = 'text', placeholder, rows = 3 }) {
   const id = `f${++counter}`;
   const control = multiline
     ? h('textarea', { id, rows, placeholder }, String(value))
     : h('input', { id, type, value: String(value), placeholder, autocomplete: 'off' });
   control.addEventListener('input', () => onInput(/** @type {HTMLInputElement} */ (control).value));
-  return h('div', { class: 'field' }, h('label', { for: id }, label), control, hint ? h('p', { class: 'hint' }, hint) : null);
+  const name = h('label', { for: id }, label);
+  return h('div', { class: 'field' }, info ? h('div', { class: 'label-row' }, name, infoIcon(label, info)) : name, control, hint ? h('p', { class: 'hint' }, hint) : null);
 }
 
 /**

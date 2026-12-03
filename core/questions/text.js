@@ -7,10 +7,10 @@ export default {
     name: 'Short text',
     options: false,
     fields: [
-      { key: 'placeholder', label: 'Placeholder', kind: 'text' },
-      { key: 'maxLength', label: 'Max length', kind: 'number' },
+      { key: 'placeholder', label: 'Placeholder', kind: 'text', info: 'Grey example text shown while the box is empty. Example: "e.g. Lisbon".' },
+      { key: 'maxLength', label: 'Max length', kind: 'number', info: 'The most characters a visitor can type. Example: 60 allows about one line.' },
       { key: 'default', label: 'Default', kind: 'text' },
-      { key: 'phrase', label: 'Words before it in a sentence', kind: 'text' },
+      { key: 'phrase', label: 'Sentence lead-in', kind: 'text', info: 'Used when people answer as a sentence. These words come right before the answer, so "I am in" before a city reads "I am in Lisbon".' },
     ],
     blank: () => ({ type: 'text', label: 'New question' }),
   },

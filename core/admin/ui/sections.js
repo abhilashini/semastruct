@@ -41,7 +41,7 @@ export function createSections(container, state, ctx, defs) {
   state.subscribe((s, kind) => {
     for (const def of defs) {
       const entry = /** @type {{slot: HTMLElement, sig: string}} */ (slots.get(def.id));
-      if (kind === 'load' || def.signature(s.config) !== entry.sig) build(def);
+      if (kind === 'load' || kind === 'replace' || def.signature(s.config) !== entry.sig) build(def);
     }
   });
 

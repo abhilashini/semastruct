@@ -100,3 +100,20 @@ export function danglingQuestions(config) {
   const have = new Set((config?.questions ?? []).map((/** @type {any} */ q) => q?.id));
   return Object.keys(questionUsage(config)).filter((id) => !have.has(id));
 }
+/**
+ * Put the questions that fill settings in the order the settings are listed, so visitors meet them in that order too.
+ * Questions that fill no setting keep their places. @param {any} config @param {string[]} settingOrder the setting names, as the admin lists them
+ */
+export function orderBySettings(config, settingOrder) {
+  /** @type {Map<string, number>} */
+  const rank = new Map();
+  settingOrder.forEach((name, n) => { for (const id of questionsOf(bindingOf(name, config.data_source?.params?.[name]))) if (!rank.has(id)) rank.set(id, n); });
+  const slots = /** @type {number[]} */ ([]);
+  const fed = /** @type {any[]} */ ([]);
+  config.questions.forEach((/** @type {any} */ q, /** @type {number} */ i) => { if (rank.has(q.id)) { slots.push(i); fed.push(q); } });
+  const sorted = [...fed].sort((a, b) => /** @type {number} */ (rank.get(a.id)) - /** @type {number} */ (rank.get(b.id)));
+  if (sorted.every((q, k) => q === fed[k])) return config;
+  const questions = [...config.questions];
+  slots.forEach((slot, k) => { questions[slot] = sorted[k]; });
+  return { ...config, questions };
+}

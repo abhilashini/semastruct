@@ -9,10 +9,10 @@ export default {
     fields: [
       { key: 'min', label: 'Min', kind: 'number' },
       { key: 'max', label: 'Max', kind: 'number' },
-      { key: 'step', label: 'Step', kind: 'number' },
+      { key: 'step', label: 'Step', kind: 'number', info: 'How far one move goes. Example: a step of 5 gives 5, 10, 15 and so on.' },
       { key: 'default', label: 'Default', kind: 'number' },
-      { key: 'phrase', label: 'Words before it in a sentence', kind: 'text' },
-      { key: 'unit', label: 'Unit in a sentence (such as minutes)', kind: 'text' },
+      { key: 'phrase', label: 'Sentence lead-in', kind: 'text', info: 'Used when people answer as a sentence. These words come right before the number, so "for at least" before 2 reads "for at least 2 hours".' },
+      { key: 'unit', label: 'Unit', kind: 'text', info: 'Shown after the number in a sentence. Example: "hours" makes "2 hours".' },
     ],
     blank: () => ({ type: 'slider', label: 'New slider', min: 0, max: 10, step: 1, default: 5 }),
   },

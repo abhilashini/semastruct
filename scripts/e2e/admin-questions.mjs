@@ -36,6 +36,15 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 800, deviceScaleFactor: 1, mobile: false }); await sleep(300); // the steps, the form and the preview side by side leave the form narrow
   check('in every setting card the name, the hint and the "who fills it in" buttons keep clear of the note under them', await ev(`(() => { const cards = [...document.querySelectorAll('[data-section=settings] .row-card')].filter((c) => c.getBoundingClientRect().height > 0); return [cards.length > 1, cards.map((c) => { const k = [...c.children].filter((e) => !e.hidden && e.getBoundingClientRect().height > 0); return k.every((e, n) => n === 0 || e.getBoundingClientRect().top >= k[n - 1].getBoundingClientRect().bottom - 0.5) && c.querySelector('.row-top').scrollHeight <= c.querySelector('.row-top').clientHeight + 1; }).every(Boolean)]; })()`), [true, true]);
   await send('Emulation.setDeviceMetricsOverride', { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false }); await sleep(300);
+  console.log('visitors are asked in the order the settings are listed');
+  await click(`${row('activity')} > .row-top .seg button`, 'Ask the visitor'); await settle();
+  await click(`${row('city')} > .row-top .seg button`, 'Ask the visitor'); await settle();
+  check('Activity was asked for first, yet City comes first in the questions, as in the list', (await draft()).questions.map((x) => x.id), ['city', 'activity']);
+  console.log('an "i" after a label says what the field means');
+  await set('[data-section=idea] input', 'Order test'); await settle();
+  const lead = `[data-section=settings] [data-param=city] .label-row`;
+  check('the sentence words field has a short label, on one line, with an info icon', await ev(`(() => { const r = [...document.querySelectorAll(${J(lead)})].find((e) => e.querySelector('label').textContent === 'Sentence lead-in'); if (!r) return null; const l = r.querySelector('label').getBoundingClientRect(); return [l.height < 30, !!r.querySelector('.info-btn'), getComputedStyle(r.querySelector('.tip')).display]; })()`), [true, true, 'none']);
+  check('reaching the icon (by keyboard, or the pointer) shows an explanation with an example, and leaving hides it', await ev(`(() => { const r = [...document.querySelectorAll(${J(lead)})].find((e) => e.querySelector('label').textContent === 'Sentence lead-in'); const b = r.querySelector('.info-btn'); const t = r.querySelector('.tip'); b.focus(); const shown = getComputedStyle(t).display; b.blur(); return [b.getAttribute('aria-describedby') === t.id, t.textContent.includes('reads'), shown, getComputedStyle(t).display]; })()`), [true, true, 'block', 'none']);
   await set('#source-select', 'youtube', 'change'); await settle();
   await step('questions');
   check('the required setting says it needs someone to fill it, and no mode is chosen yet', [await pressed('q'), await flagShown('q')], [[], true]);
@@ -94,6 +103,13 @@ try {
   console.log('the new-source note');
   await step('idea'); await set('#source-select', '__new', 'change');
   check('"Add a new data source" explains the way in, and changes nothing', [await ev(`!document.querySelector('[data-section=idea] .note').hidden`), (await draft()).data_source.type], [true, 'local_matrix']);
+  console.log('pasting JSON stays where you are');
+  await step('idea'); await set('#source-select', 'youtube', 'change'); await settle();
+  await step('publish');
+  await ev(`(() => { const d = document.getElementById('json-panel'); d.open = true; const a = [...d.querySelectorAll('textarea')].find((t) => t.value.includes('"questions"')); const c = JSON.parse(a.value); c.title = 'Pasted title'; a.focus(); a.value = JSON.stringify(c, null, 2); a.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle();
+  check('a valid paste into the JSON box keeps the Share step, and the form takes the new title', [await ev(`document.getElementById('workspace').dataset.step`), (await draft()).title, await ev(`document.getElementById('json-panel').open`)], ['publish', 'Pasted title', true]);
+  await step('idea');
+  check('the Idea step shows the pasted title', await ev(`document.querySelector('[data-section=idea] input').value`), 'Pasted title');
 } catch (err) {
   console.error('FAILED', err instanceof Error ? err.message : err);
   crashed = true;

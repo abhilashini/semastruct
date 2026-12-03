@@ -50,12 +50,12 @@ export function questionEditor(state, ctx, i, { param, inline = false } = {}) {
     body.push(inline ? drawer(`choices-${q.id}`, 'Wording and values of the choices', opts) : opts);
   }
   return h('article', { class: 'qcard' }, head, ...body);
-  /** @param {{key: string, label: string, kind: string}} f */
+  /** @param {{key: string, label: string, kind: string, info?: string}} f */
   function extraField(f) {
     const set = (/** @type {any} */ value) => change((c) => updateQuestion(c, i, { [f.key]: value }));
     if (f.kind === 'bool') return checkField({ label: f.label, checked: Boolean(q[f.key]), onChange: (on) => set(on ? true : undefined) });
-    if (f.kind === 'number') return textField({ label: f.label, type: 'number', value: q[f.key] ?? '', onInput: (v) => { const n = Number(v); set(v.trim() !== '' && Number.isFinite(n) ? n : undefined); } });
-    return textField({ label: f.label, value: q[f.key] ?? '', onInput: (v) => set(v) });
+    if (f.kind === 'number') return textField({ label: f.label, info: f.info, type: 'number', value: q[f.key] ?? '', onInput: (v) => { const n = Number(v); set(v.trim() !== '' && Number.isFinite(n) ? n : undefined); } });
+    return textField({ label: f.label, info: f.info, value: q[f.key] ?? '', onInput: (v) => set(v) });
   }
   function optionsEditor() {
     const options = q.options ?? [];
@@ -83,7 +83,7 @@ export function questionEditor(state, ctx, i, { param, inline = false } = {}) {
         maps = textField({ label: 'Maps to', value: o.maps_to ?? '', placeholder: 'same as label', onInput: (v) => setMaps(j, v) });
       }
       const sentenceMode = state.get().config.theme?.structure === 'sentence' && q.type === 'single';
-      const say = sentenceMode ? textField({ label: 'In a sentence', value: o.say ?? '', placeholder: String(o.label ?? '').toLowerCase(), onInput: (v) => edit((l) => { if (v === '') delete l[j].say; else l[j].say = v; return l; }) }) : null;
+      const say = sentenceMode ? textField({ label: 'In a sentence', info: 'What this choice says inside a sentence. Example: the choice "Foodie" can say "a food trip", so it reads "I want a food trip".', value: o.say ?? '', placeholder: String(o.label ?? '').toLowerCase(), onInput: (v) => edit((l) => { if (v === '') delete l[j].say; else l[j].say = v; return l; }) }) : null;
       return h('div', { class: say ? 'opt-row with-say' : 'opt-row' }, label, maps, say,
         h('button', { type: 'button', class: 'mini danger', disabled: options.length <= 1, 'aria-label': `Remove option ${j + 1} of question ${i + 1}`, onclick: () => edit((l) => l.filter((/** @type {any} */ _, /** @type {number} */ k) => k !== j), 'structure') }, 'Remove'));
     });

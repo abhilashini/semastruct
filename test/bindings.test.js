@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bindingOf, danglingQuestions, questionUsage, questionsOf, readBindings, valueOf, writeBinding, writeBindings } from '../core/admin/bindings.js';
+import { bindingOf, danglingQuestions, orderBySettings, questionUsage, questionsOf, readBindings, valueOf, writeBinding, writeBindings } from '../core/admin/bindings.js';
 import { renameQuestion, addQuestion, blankConfig } from '../core/admin/model.js';
 import { providers } from '../api/_providers/index.js';
 
@@ -159,4 +159,13 @@ test('renaming a question keeps its bindings pointing at it', () => {
 test('a question used by several params lists all of them', () => {
   const config = { questions: [{ id: 'city' }], data_source: { type: 'api', provider: 'places', params: { city: '{{city}}', tag: 'x {{city}}' } } };
   assert.deepEqual(questionUsage(config), { city: ['city', 'tag'] });
+});
+test('orderBySettings puts the questions in the order of the settings, and leaves the others where they are', () => {
+  const q = (id) => ({ id, type: 'text', label: id });
+  const config = { data_source: { type: 'api', params: { city: '{{where}}', activity: '{{what}}', note: 'x {{why}}' } }, questions: [q('what'), q('extra'), q('where'), q('why')] };
+  const out = orderBySettings(config, ['city', 'activity', 'note']);
+  assert.deepEqual(out.questions.map((x) => x.id), ['where', 'extra', 'what', 'why']);
+  assert.deepEqual(config.questions.map((x) => x.id), ['what', 'extra', 'where', 'why'], 'the original is not changed');
+  assert.equal(orderBySettings(out, ['city', 'activity', 'note']), out, 'already in order: the same object comes back');
+  assert.deepEqual(orderBySettings(config, ['activity', 'city']).questions.map((x) => x.id).slice(0, 3), ['what', 'extra', 'where'], 'a different list order gives a different result');
 });

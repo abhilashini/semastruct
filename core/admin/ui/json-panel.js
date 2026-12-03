@@ -35,13 +35,13 @@ export function createJsonPanel(state) {
     const result = applyConfigText(config.area.value);
     if (!result.ok) return fail(config, result.message);
     ok(config);
-    state.update((s) => ({ ...s, config: result.config }), 'load');
+    state.update((s) => ({ ...s, config: result.config }), 'replace');
   });
   transform.area.addEventListener('input', () => {
     const result = applyTransformText(state.get().config, transform.area.value);
     if (!result.ok) return fail(transform, result.message);
     ok(transform);
-    state.update((s) => ({ ...s, config: result.config }), 'load');
+    state.update((s) => ({ ...s, config: result.config }), 'replace');
   });
 
   // Reformat a box when you leave it, so it matches the canonical JSON again.
