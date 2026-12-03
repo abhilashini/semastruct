@@ -81,7 +81,7 @@ export function renderSettings(state, ctx) {
     const { flag, sync } = flagFor(p);
     const seg = h('span', { class: 'seg', role: 'group', 'aria-label': `Who fills in ${p.name}` },
       modesFor(p).map(([id, text]) => h('button', { type: 'button', class: mode === id ? 'on' : '', 'aria-pressed': String(mode === id), onclick: () => pickMode(p, id) }, text)));
-    const top = h('div', { class: 'top' },
+    const top = h('div', { class: 'row-top' },
       h('div', {}, h('b', { class: 'setting-name' }, p.label ?? p.name), h('span', { class: `tag ${p.required ? '' : 'opt'}` }, p.required ? 'needed' : 'optional'), h('div', { class: 'hint' }, p.help ?? '')), seg);
     const inner = [];
     if (mode === 'ask') inner.push(askPart(p));
