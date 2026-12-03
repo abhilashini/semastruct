@@ -52,6 +52,10 @@ try {
   await go(`${base}#answers=${encodeURIComponent(JSON.stringify({ city: 'Pune', vibe: 'amenity=cafe', time: 5000 }))}`, 300);
   await send('Page.reload'); await sleep(900);
   check('another link gives its own answers', await chips(), ['Pune', 'Foodie', 'A few hours']);
+  console.log('an app with no sort');
+  await go(`http://localhost:${port}/apps/workout/#answers=${encodeURIComponent(JSON.stringify({ energy: 'gentle', goal: 'relaxing', minutes: 20, equipment: 'no equipment' }))}`, 300);
+  await send('Page.reload'); await sleep(900);
+  check('its results show, with no stray "null" above them', [await ev(`document.querySelectorAll('.results article').length`), await ev(`document.querySelector('.results').textContent.includes('null')`)], [1, false]);
 } catch (err) {
   console.error('FAILED', err instanceof Error ? err.message : err);
   crashed = true;

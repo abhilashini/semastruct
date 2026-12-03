@@ -61,9 +61,9 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
   /** How the results are ordered, when they are, and how a layout should take that. @param {any[]} items */
   const ordering = (items) => {
     const note = sortNote(config, items);
-    if (!note) return { line: null, context: {} };
+    if (!note) return { lines: [], context: {} };
     const timeline = config.results.layout === 'timeline' && !note.byTime;
-    return { line: h('p', { class: 'sort-note' }, icon('sort'), `${note.text}${timeline ? ' The dates are not in date order.' : ''}`), context: { ranked: timeline } };
+    return { lines: [h('p', { class: 'sort-note' }, icon('sort'), `${note.text}${timeline ? ' The dates are not in date order.' : ''}`)], context: { ranked: timeline } };
   };
   const results = h('section', { class: 'results', 'aria-live': 'polite' });
   const submit = /** @type {HTMLButtonElement} */ (h('button', { type: 'submit', class: 'primary' }, submitLabel));
@@ -167,7 +167,7 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
       if (mine !== latest) return;
       results.replaceChildren(
         chosenBar(answers, seed),
-        ...(items.length ? ((order) => [order.line, layout.render(items, config.results.fields, order.context)])(ordering(items)) : [h('p', { class: 'status' }, 'No results. Try different answers.')]),
+        ...(items.length ? ((order) => [...order.lines, layout.render(items, config.results.fields, order.context)])(ordering(items)) : [h('p', { class: 'status' }, 'No results. Try different answers.')]),
       );
       if (share) history.replaceState(null, '', `#${encodeAnswers(answers, usesSeed ? seed : undefined)}`);
     } catch (err) {
@@ -218,7 +218,7 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
     : h('div', { class: 'skeleton', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
   if (sample) {
     results.replaceChildren(
-      h('div', { class: 'sample' }, h('p', { class: 'sample-note' }, sample.note), ...(sample.items.length ? ((order) => [order.line, layout.render(sample.items, config.results.fields, order.context)])(ordering(sample.items)) : [])),
+      h('div', { class: 'sample' }, h('p', { class: 'sample-note' }, sample.note), ...(sample.items.length ? ((order) => [...order.lines, layout.render(sample.items, config.results.fields, order.context)])(ordering(sample.items)) : [])),
     );
   } else if (sideResults) results.replaceChildren(emptyState());
 
