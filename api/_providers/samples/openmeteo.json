@@ -1,0 +1,47 @@
+{
+  "items": [
+    {
+      "start": "2026-12-04T13:00",
+      "end": "2026-12-04T15:00",
+      "when": "Fri 4 Dec 13:00–15:00",
+      "hours": 2,
+      "score": 98,
+      "fits": "yes",
+      "reason": "feels like 10 °C, wind 10 km/h, rain chance 0%, air quality index 30",
+      "credit": "Weather data by Open-Meteo.com"
+    },
+    {
+      "start": "2026-12-05T10:00",
+      "end": "2026-12-05T12:00",
+      "when": "Sat 5 Dec 10:00–12:00",
+      "hours": 2,
+      "score": 66,
+      "fits": "yes",
+      "reason": "feels like 7 °C, wind 6 km/h, rain chance 0%, air quality index 33",
+      "credit": "Weather data by Open-Meteo.com"
+    },
+    {
+      "start": "2026-12-03T15:00",
+      "end": "2026-12-03T17:00",
+      "when": "Thu 3 Dec 15:00–17:00",
+      "hours": 2,
+      "score": 41,
+      "fits": "yes",
+      "reason": "feels like 6 °C, wind 14 km/h, rain chance 0%, air quality index 29",
+      "credit": "Weather data by Open-Meteo.com"
+    }
+  ],
+  "meta": {
+    "place": "Athens, Attica, Greece",
+    "latitude": 37.98,
+    "longitude": 23.73,
+    "timezone": "Europe/Athens",
+    "activity": "Running",
+    "hours": 2,
+    "stale": false,
+    "airQuality": "used",
+    "moon": "approximate",
+    "credit": "Weather data by Open-Meteo.com",
+    "note": "Athens, running, 2 hours, from a real Open-Meteo answer saved on 2026-12-03"
+  }
+}

@@ -1,6 +1,11 @@
 {
   "apps": [
     {
+      "id": "craving-guide",
+      "title": "Craving guide",
+      "description": "Tell us what you are craving and what is within reach. Get a gentle way through: a swap, a planned treat, or a small game."
+    },
+    {
       "id": "get-recipes",
       "title": "Get recipes",
       "description": "Given a category, find recipes in that category"

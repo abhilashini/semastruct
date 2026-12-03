@@ -1,0 +1,933 @@
+{
+  "entries": [
+    {
+      "match": {
+        "what_might_be_behind_it": "I am hungry"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "First move",
+          "text": "Eat the filling part first: something with protein or fiber. Then see if the craving is still there."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_might_be_behind_it": "I am stressed or low"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "First move",
+          "text": "Get a warm drink in your hand and take five slow breaths before you decide anything."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_might_be_behind_it": "I am bored"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "First move",
+          "text": "Take a five-minute break first: change rooms, or step outside."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_might_be_behind_it": "I am tired"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "First move",
+          "text": "Drink a glass of water and rest for two minutes before you decide."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_might_be_behind_it": "It is a habit, or I saw it"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "First move",
+          "text": "Move away from where you saw it, or where you usually snack. A change of place often breaks the habit."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_might_be_behind_it": "I am not sure"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "First move",
+          "text": "Try the three-bite test: take three slow bites of your pick, then check whether you want more."
+        }
+      ]
+    },
+    {
+      "match": {
+        "how_do_you_want_to_handle_it": "Make it a little game"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "The 10-minute challenge",
+          "text": "Beat the craving in 10 minutes. Get through the timer and you win, whatever happens after."
+        }
+      ]
+    },
+    {
+      "match": {
+        "how_do_you_want_to_handle_it": "Make it a little game"
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Today's dare",
+          "text": [
+            "Stand up and stretch for one minute: arms overhead, then roll your shoulders.",
+            "Walk to the far end of the room or building and back.",
+            "Name five things you can see and three things you can hear.",
+            "Wipe down one surface or tidy one drawer.",
+            "Wash your hands and face with cool water.",
+            "Write down the first three things you will do tomorrow."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something sweet",
+        "what_can_you_get_right_now": "A kitchen with a few basics",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Warm fruit with crunch",
+          "description": "Slice a banana, apple or pear into a bowl and heat it until soft, 1 to 2 minutes. Top with a spoon of yogurt or another creamy thing, then something crunchy: nuts, seeds or cereal. Use what suits you."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something sweet",
+        "what_can_you_get_right_now": "A shop or café nearby",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Fruit plus a creamy or crunchy partner",
+          "description": "Pick fresh fruit and one partner: a small yogurt, a pack of nuts or seeds, or a bar made mostly of fruit and nuts. Eat the fruit first."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something sweet",
+        "what_can_you_get_right_now": "Only a vending machine or kiosk",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Fruit or nuts first",
+          "description": "Look for fruit, a fruit and nut mix, or a nut bar. Choose what suits you. If there is none, take the smallest sweet pack."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something salty or crunchy",
+        "what_can_you_get_right_now": "A kitchen with a few basics",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Crunch with salt and lemon",
+          "description": "Slice cucumber, carrot or any raw vegetable. Add a pinch of salt and a squeeze of lemon or lime, and a dip or a spoon of yogurt if you like. Plain popcorn works too, if you have it."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something salty or crunchy",
+        "what_can_you_get_right_now": "A shop or café nearby",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Crunch with some substance",
+          "description": "Pick plain popcorn, whole-grain crackers, nuts or seeds, or vegetables from the fresh section. Add a dip or some cheese if you like."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something salty or crunchy",
+        "what_can_you_get_right_now": "Only a vending machine or kiosk",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Crunch that fills you up",
+          "description": "Look for plain popcorn, nuts or seeds, or baked crackers. If there are only chips, take the smallest bag."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something rich or fried",
+        "what_can_you_get_right_now": "A kitchen with a few basics",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Warm and rich, made quick",
+          "description": "Toast with a topping you like, such as egg, cheese, avocado or beans, or a warm bowl of soup. Add something fresh on the side, like tomato or salad."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something rich or fried",
+        "what_can_you_get_right_now": "A shop or café nearby",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Warm and filling",
+          "description": "Choose a ready-made soup, or a sandwich or wrap with vegetables and a filling. Add the sauce or cheese you like."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something rich or fried",
+        "what_can_you_get_right_now": "Only a vending machine or kiosk",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Savory and filling",
+          "description": "Look for nuts, a cheese or protein snack, or a savory bar. If there is only fried food, take the smallest pack."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Soft comfort food (bread, pasta, noodles)",
+        "what_can_you_get_right_now": "A kitchen with a few basics",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "One warm bowl",
+          "description": "Cook oats, rice, noodles or pasta. Add an egg or beans, and any vegetables you have. Season it the way you like."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Soft comfort food (bread, pasta, noodles)",
+        "what_can_you_get_right_now": "A shop or café nearby",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Warm and soft",
+          "description": "Choose a ready-made soup, a rice or noodle dish with vegetables, or a plain sandwich on whole-grain bread. Add fruit or vegetables on the side."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Soft comfort food (bread, pasta, noodles)",
+        "what_can_you_get_right_now": "Only a vending machine or kiosk",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "The softest pick on offer",
+          "description": "Look for an oat bar, a small bread roll or bun, or a warm drink. If none suit you, take the smallest pack of what you want."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "A sweet or fizzy drink",
+        "what_can_you_get_right_now": "A kitchen with a few basics",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Fizz with real flavor",
+          "description": "Fill a glass with ice and sparkling water, squeeze in lemon, lime or any citrus, and add a splash of juice or a slice of fruit. Or blend frozen fruit with water or milk."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "A sweet or fizzy drink",
+        "what_can_you_get_right_now": "A shop or café nearby",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "A lighter fizz",
+          "description": "Choose sparkling water, unsweetened tea or a drink with less sugar, and a piece of fresh fruit on the side."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "A sweet or fizzy drink",
+        "what_can_you_get_right_now": "Only a vending machine or kiosk",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "The simple swap",
+          "description": "Look for sparkling or plain water, or unsweetened tea. If you really want the sweet one, take the smallest size."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_can_you_get_right_now": "Almost nothing close by",
+        "how_do_you_want_to_handle_it": [
+          "Find a satisfying alternative",
+          "Make it a little game"
+        ]
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Start with what is near",
+          "description": "Nothing close by suits you? Start here: water or a warm drink, then a few minutes on your feet. When you can reach food, choose something filling."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_can_you_get_right_now": "A kitchen with a few basics",
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Set a 10-minute timer.",
+            "Make your pick now, with a glass of water or a warm drink beside it.",
+            "Sit down and eat it slowly until the timer ends."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_can_you_get_right_now": "A shop or café nearby",
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Set a 10-minute timer.",
+            "Choose your pick from the options above and get a glass of water.",
+            "Find a place to sit if you can, and eat it slowly until the timer ends."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_can_you_get_right_now": "Only a vending machine or kiosk",
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Set a 10-minute timer.",
+            "Choose your pick from the options above.",
+            "Eat it slowly until the timer ends."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_can_you_get_right_now": "Almost nothing close by",
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Set a 10-minute timer.",
+            "Drink water or a warm drink, then walk to the far end of the room or building and back.",
+            "When the timer ends, check: is the craving weaker? If so, you are done. If not, reach for something filling when you can."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "how_do_you_want_to_handle_it": "Make it a little game"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Start the 10-minute timer.",
+            "Do the dare.",
+            "When the timer ends, check: is the craving weaker? Then you won. Still there? Go ahead with your pick, slowly. You still won the round."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something sweet",
+        "how_do_you_want_to_handle_it": "Plan a treat and enjoy it"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Your treat: the sweet one",
+          "description": "Pick the one sweet thing you want most. One portion, on purpose."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something salty or crunchy",
+        "how_do_you_want_to_handle_it": "Plan a treat and enjoy it"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Your treat: the crunchy one",
+          "description": "Pick the one crunchy thing you want most. One portion, on purpose."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something rich or fried",
+        "how_do_you_want_to_handle_it": "Plan a treat and enjoy it"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Your treat: the rich one",
+          "description": "Pick the one rich thing you want most. One portion, on purpose."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Soft comfort food (bread, pasta, noodles)",
+        "how_do_you_want_to_handle_it": "Plan a treat and enjoy it"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Your treat: the comfort food",
+          "description": "Pick the one comfort food you want most. One portion, on purpose."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "A sweet or fizzy drink",
+        "how_do_you_want_to_handle_it": "Plan a treat and enjoy it"
+      },
+      "content": [
+        {
+          "type": "recommendation",
+          "title": "Your treat: the drink",
+          "description": "Pick the one drink you want most. One glass, on purpose."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something sweet",
+        "how_do_you_want_to_handle_it": "Plan a treat and enjoy it"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Choose one portion and put the rest away before you start.",
+            "Sit down with a warm drink or a glass of water if you like.",
+            "Eat it slowly. The first bite is the best one, so notice it."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something salty or crunchy",
+        "how_do_you_want_to_handle_it": "Plan a treat and enjoy it"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Pour one portion into a bowl or onto a plate, and close the bag.",
+            "Sit down.",
+            "Eat one piece at a time, slowly, and notice the crunch and the salt."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something rich or fried",
+        "how_do_you_want_to_handle_it": "Plan a treat and enjoy it"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Choose the smaller size, or share it.",
+            "Add something fresh on the side: salad, vegetables or fruit.",
+            "Sit down, eat a few bites of the fresh side first, then the rich part, slowly."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Soft comfort food (bread, pasta, noodles)",
+        "how_do_you_want_to_handle_it": "Plan a treat and enjoy it"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Serve one portion in a bowl or on a plate.",
+            "Add vegetables, an egg or beans on the side if you like.",
+            "Sit down and take a slow first bite."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "A sweet or fizzy drink",
+        "how_do_you_want_to_handle_it": "Plan a treat and enjoy it"
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            "Pour a small glass, or choose the smaller bottle.",
+            "Add ice, which makes it last longer.",
+            "Sit down and sip slowly."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_can_you_get_right_now": "Almost nothing close by",
+        "how_do_you_want_to_handle_it": "Plan a treat and enjoy it"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Nothing close by right now? Decide what you will have and when, and follow the steps then."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something sweet",
+        "what_can_you_get_right_now": [
+          "A kitchen with a few basics",
+          "A shop or café nearby",
+          "Only a vending machine or kiosk"
+        ],
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative",
+        "how_strong_is_it": {
+          "min": 4,
+          "max": 7
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Add the real thing",
+          "text": "Still want the real thing? Add a little of it to your pick: a few crumbs of the biscuit or chocolate on top, or one piece eaten right after."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something sweet",
+        "what_can_you_get_right_now": [
+          "A kitchen with a few basics",
+          "A shop or café nearby",
+          "Only a vending machine or kiosk"
+        ],
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative",
+        "how_strong_is_it": {
+          "min": 8,
+          "max": 10
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Add the real thing",
+          "text": "Strong craving, so build it in from the start. Add a little of the real thing to your pick: a few crumbs of the biscuit or chocolate on top, or one piece eaten right after."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something salty or crunchy",
+        "what_can_you_get_right_now": [
+          "A kitchen with a few basics",
+          "A shop or café nearby",
+          "Only a vending machine or kiosk"
+        ],
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative",
+        "how_strong_is_it": {
+          "min": 4,
+          "max": 7
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Add the real thing",
+          "text": "Still want the real thing? Add a little of it to your pick: a few chips or a sprinkle of grated cheese on top, or a small handful eaten right after."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something salty or crunchy",
+        "what_can_you_get_right_now": [
+          "A kitchen with a few basics",
+          "A shop or café nearby",
+          "Only a vending machine or kiosk"
+        ],
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative",
+        "how_strong_is_it": {
+          "min": 8,
+          "max": 10
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Add the real thing",
+          "text": "Strong craving, so build it in from the start. Add a little of the real thing to your pick: a few chips or a sprinkle of grated cheese on top, or a small handful eaten right after."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something rich or fried",
+        "what_can_you_get_right_now": [
+          "A kitchen with a few basics",
+          "A shop or café nearby",
+          "Only a vending machine or kiosk"
+        ],
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative",
+        "how_strong_is_it": {
+          "min": 4,
+          "max": 7
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Add the real thing",
+          "text": "Still want the real thing? Add a little of it to your pick: a small bite of the fried or cheesy thing on the side, eaten after the filling part."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Something rich or fried",
+        "what_can_you_get_right_now": [
+          "A kitchen with a few basics",
+          "A shop or café nearby",
+          "Only a vending machine or kiosk"
+        ],
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative",
+        "how_strong_is_it": {
+          "min": 8,
+          "max": 10
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Add the real thing",
+          "text": "Strong craving, so build it in from the start. Add a little of the real thing to your pick: a small bite of the fried or cheesy thing on the side, eaten after the filling part."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Soft comfort food (bread, pasta, noodles)",
+        "what_can_you_get_right_now": [
+          "A kitchen with a few basics",
+          "A shop or café nearby",
+          "Only a vending machine or kiosk"
+        ],
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative",
+        "how_strong_is_it": {
+          "min": 4,
+          "max": 7
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Add the real thing",
+          "text": "Still want the real thing? Add a little of it to your pick: a few bites of the bread or pasta you wanted, eaten alongside the filling part."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "Soft comfort food (bread, pasta, noodles)",
+        "what_can_you_get_right_now": [
+          "A kitchen with a few basics",
+          "A shop or café nearby",
+          "Only a vending machine or kiosk"
+        ],
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative",
+        "how_strong_is_it": {
+          "min": 8,
+          "max": 10
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Add the real thing",
+          "text": "Strong craving, so build it in from the start. Add a little of the real thing to your pick: a few bites of the bread or pasta you wanted, eaten alongside the filling part."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "A sweet or fizzy drink",
+        "what_can_you_get_right_now": [
+          "A kitchen with a few basics",
+          "A shop or café nearby",
+          "Only a vending machine or kiosk"
+        ],
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative",
+        "how_strong_is_it": {
+          "min": 4,
+          "max": 7
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Add the real thing",
+          "text": "Still want the real thing? Add a little of it to your pick: a splash of the sweet drink in sparkling water, or a few sips right after."
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_are_you_craving": "A sweet or fizzy drink",
+        "what_can_you_get_right_now": [
+          "A kitchen with a few basics",
+          "A shop or café nearby",
+          "Only a vending machine or kiosk"
+        ],
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative",
+        "how_strong_is_it": {
+          "min": 8,
+          "max": 10
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "Add the real thing",
+          "text": "Strong craving, so build it in from the start. Add a little of the real thing to your pick: a splash of the sweet drink in sparkling water, or a few sips right after."
+        }
+      ]
+    },
+    {
+      "match": {
+        "how_do_you_want_to_handle_it": "Find a satisfying alternative",
+        "how_strong_is_it": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Mild craving: your pick is often enough on its own."
+        }
+      ]
+    },
+    {
+      "match": {
+        "how_do_you_want_to_handle_it": "Plan a treat and enjoy it",
+        "how_strong_is_it": {
+          "min": 1,
+          "max": 3
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Mild craving: start with a few bites and see if that is enough."
+        }
+      ]
+    },
+    {
+      "match": {
+        "how_do_you_want_to_handle_it": "Make it a little game",
+        "how_strong_is_it": {
+          "min": 8,
+          "max": 10
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Strong craving: when the timer ends and it is still loud, start it once more and do the dare again."
+        }
+      ]
+    },
+    {
+      "match": {},
+      "content": [
+        {
+          "type": "text",
+          "heading": "Close it",
+          "text": [
+            "Drink a glass of water, then brush your teeth.",
+            "Brush your teeth. It marks the end of eating for now.",
+            "Chew a piece of gum for a few minutes.",
+            "Drink a glass of water and tidy up what you used.",
+            "Rinse your mouth with water, then step outside or open a window for a minute.",
+            "Make a cup of tea, then wash the plate or bin the wrapper.",
+            "Wash the plate or bin the wrapper, then chew gum or have a mint.",
+            "Wash your hands and rinse your mouth with water."
+          ]
+        }
+      ]
+    },
+    {
+      "match": {
+        "what_might_be_behind_it": "I am stressed or low",
+        "how_strong_is_it": {
+          "min": 8,
+          "max": 10
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "heading": "If it feels like a lot",
+          "text": "A strong craving on top of feeling stressed or low can be a lot. If food often feels hard to manage, or thinking about it feels upsetting, a doctor or counsellor can help, and you do not have to work it out alone."
+        }
+      ]
+    },
+    {
+      "match": {},
+      "content": [
+        {
+          "type": "warning",
+          "text": "This tool cannot check for allergies or food needs. Always read labels and choose foods that are safe for you."
+        }
+      ]
+    },
+    {
+      "match": {},
+      "content": [
+        {
+          "type": "text",
+          "heading": "Good to know",
+          "text": "These are general ideas, not medical or dietary advice. If you follow a medical diet or manage a health condition, stick to the guidance you have been given. Food names are examples: use what you can get and what suits you."
+        }
+      ]
+    }
+  ]
+}

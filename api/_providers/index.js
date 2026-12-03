@@ -9,6 +9,7 @@ import places from './places.js';
 import youtube from './youtube.js';
 import mealdb from './mealdb.js';
 import inaturalist from './inaturalist.js';
+import openmeteo from './openmeteo.js';
 
 /** @typedef {{
  *   id: string, label: string, keyEnv: string | null, allowedInputs: string[],
@@ -18,7 +19,7 @@ import inaturalist from './inaturalist.js';
  * }} Provider */
 
 /** @type {Record<string, Provider>} */
-export const providers = { youtube, openweather, places, mealdb, inaturalist };
+export const providers = { youtube, openweather, places, mealdb, inaturalist, openmeteo };
 
 /** Provider id -> allowed param names. */
 export function providerParams() {

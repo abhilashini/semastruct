@@ -1,0 +1,120 @@
+{
+  "id": "craving-guide",
+  "title": "Craving guide",
+  "description": "Tell us what you are craving and what is within reach. Get a gentle way through: a swap, a planned treat, or a small game.",
+  "questions": [
+    {
+      "id": "what_are_you_craving",
+      "type": "single",
+      "label": "What are you craving?",
+      "required": true,
+      "options": [
+        {
+          "label": "Something sweet"
+        },
+        {
+          "label": "Something salty or crunchy"
+        },
+        {
+          "label": "Something rich or fried"
+        },
+        {
+          "label": "Soft comfort food (bread, pasta, noodles)"
+        },
+        {
+          "label": "A sweet or fizzy drink"
+        }
+      ]
+    },
+    {
+      "id": "what_might_be_behind_it",
+      "type": "single",
+      "label": "What might be behind it?",
+      "required": true,
+      "options": [
+        {
+          "label": "I am hungry"
+        },
+        {
+          "label": "I am stressed or low"
+        },
+        {
+          "label": "I am bored"
+        },
+        {
+          "label": "I am tired"
+        },
+        {
+          "label": "It is a habit, or I saw it"
+        },
+        {
+          "label": "I am not sure"
+        }
+      ]
+    },
+    {
+      "id": "what_can_you_get_right_now",
+      "type": "single",
+      "label": "What can you get right now?",
+      "required": true,
+      "options": [
+        {
+          "label": "A kitchen with a few basics"
+        },
+        {
+          "label": "A shop or café nearby"
+        },
+        {
+          "label": "Only a vending machine or kiosk"
+        },
+        {
+          "label": "Almost nothing close by"
+        }
+      ]
+    },
+    {
+      "id": "how_strong_is_it",
+      "type": "slider",
+      "label": "How strong is it?",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "id": "how_do_you_want_to_handle_it",
+      "type": "single",
+      "label": "How do you want to handle it?",
+      "required": true,
+      "options": [
+        {
+          "label": "Find a satisfying alternative"
+        },
+        {
+          "label": "Plan a treat and enjoy it"
+        },
+        {
+          "label": "Make it a little game"
+        }
+      ]
+    }
+  ],
+  "data_source": {
+    "type": "local_matrix",
+    "file": "matrix.json"
+  },
+  "results": {
+    "layout": "response",
+    "fields": {}
+  },
+  "theme": {
+    "layout": "duotone",
+    "mode": "light",
+    "cover": "quote",
+    "voice": "marker",
+    "accent": "mist",
+    "backdrop": "wash",
+    "structure": "strip",
+    "size": "small"
+  }
+}
