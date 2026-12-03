@@ -1,6 +1,11 @@
 {
   "apps": [
     {
+      "id": "best-window",
+      "title": "Best Window",
+      "description": "Planning something outdoors? Pick what suits best and find the best window in the next two days."
+    },
+    {
       "id": "craving-guide",
       "title": "Craving guide",
       "description": "Tell us what you are craving and what is within reach. Get a gentle way through: a swap, a planned treat, or a small game."

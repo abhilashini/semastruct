@@ -1,0 +1,86 @@
+{
+  "id": "best-window",
+  "title": "Best Window",
+  "questions": [
+    {
+      "id": "city",
+      "type": "text",
+      "label": "City",
+      "required": true,
+      "phrase": "I am in ",
+      "placeholder": "e.g. Lisbon"
+    },
+    {
+      "id": "activity",
+      "type": "single",
+      "label": "Activity",
+      "required": true,
+      "options": [
+        {
+          "label": "go stargazing",
+          "maps_to": "stargazing"
+        },
+        {
+          "label": "go for a run",
+          "maps_to": "running"
+        },
+        {
+          "label": "dry my laundry",
+          "maps_to": "laundry"
+        },
+        {
+          "label": "eat outside",
+          "maps_to": "meal"
+        }
+      ],
+      "default": "go stargazing",
+      "phrase": "and I want to"
+    },
+    {
+      "id": "hours",
+      "type": "slider",
+      "label": "Hours in a row",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 2,
+      "unit": "hour(s)",
+      "phrase": "for at least"
+    }
+  ],
+  "data_source": {
+    "type": "api",
+    "provider": "openmeteo",
+    "params": {
+      "city": "{{city}}",
+      "activity": "{{activity}}",
+      "hours": "{{hours}}"
+    }
+  },
+  "results": {
+    "layout": "timeline",
+    "fields": {
+      "title": "when",
+      "body": "Score {{score}} out of 100. {{credit}}",
+      "subtitle": "reason",
+      "when": "start"
+    }
+  },
+  "description": "Planning something outdoors? Pick what suits best and find the best window in the next two days.",
+  "transform": {
+    "sort": {
+      "path": "score",
+      "dir": "desc",
+      "label": "Score (0 to 100)"
+    },
+    "limit": 3
+  },
+  "theme": {
+    "structure": "sentence",
+    "backdrop": "zigzag",
+    "cover": "rings",
+    "size": "large",
+    "accent": "matcha",
+    "mode": "light"
+  }
+}
