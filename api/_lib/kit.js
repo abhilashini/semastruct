@@ -10,6 +10,8 @@ import { ProviderError, getJson, needKey } from './provider.js';
 const NAME = /^[A-Za-z][A-Za-z0-9_]*$/;
 const TYPES = ['text', 'number', 'enum'];
 const KINDS = ['text', 'number', 'image', 'link'];
+/** The most each `limits` setting may ask for, so a typo cannot switch protection off or cache for a year. */
+const LIMIT_CAPS = { cacheMs: 7 * 24 * 60 * 60 * 1000, perMinute: 600, perDay: 100000 };
 const isObj = (/** @type {any} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const filled = (/** @type {any} */ v) => typeof v === 'string' && v.trim() !== '';
 /**
@@ -23,6 +25,14 @@ export function kitProblems(def) {
   if (!filled(def.id)) bad.push('id is required');
   if (!filled(def.label)) bad.push('label is required');
   if (!filled(def.quota)) bad.push('quota is required');
+  if (def.limits !== undefined) {
+    if (!isObj(def.limits)) bad.push('limits must be an object');
+    else for (const [k, v] of Object.entries(def.limits)) {
+      const cap = /** @type {Record<string, number>} */ (LIMIT_CAPS)[k];
+      if (!cap) bad.push(`limits: "${k}" is not known (use cacheMs, perMinute or perDay)`);
+      else if (!Number.isInteger(v) || v < 1 || v > cap) bad.push(`limits.${k} must be a whole number from 1 to ${cap}`);
+    }
+  }
   if (def.keyEnv !== null && !/^[A-Z][A-Z0-9_]+$/.test(String(def.keyEnv))) bad.push('keyEnv must be an UPPER_CASE name, or null');
   // inputs
   const names = new Set();

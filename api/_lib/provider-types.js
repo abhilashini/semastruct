@@ -47,6 +47,9 @@
  * @property {string} label         what the author sees in the source list
  * @property {string | null} keyEnv the name of the env var holding the API key, or null when none is needed
  * @property {string} quota         one sentence about limits or terms
+ * @property {{cacheMs?: number, perMinute?: number, perDay?: number}} [limits]   protection for a source with a small quota, all optional:
+ *   `cacheMs` how long an answer is reused, `perMinute` how often one IP may ask this source per minute, `perDay` how many real requests
+ *   one server instance makes per day. When the day's requests are spent, or the source fails, an older answer is sent if there is one.
  * @property {ProviderInput[]} inputs   what the author can set
  * @property {string[][]} [oneOf]   groups of input names where at least one whole group is needed (a city, or a latitude with a longitude)
  * @property {ApiRequest[]} apiRequests   the real requests made to the API
