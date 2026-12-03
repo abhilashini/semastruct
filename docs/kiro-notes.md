@@ -1,100 +1,91 @@
 # Kiro notes
-
 Running notes on how Kiro features worked in practice. Material for the blog post and video.
 
 ## Hooks
-- A hook created mid-session was not active until I started a new chat session. No full restart was needed.
-- Hooks fired on the agent's own file saves. My manual saves did not trigger them (my observation).
-- That is odd for a human-in-the-loop tool. A hand-edited config is the case I most wanted caught.
-- Workaround: `npm run validate` does the same check from the terminal.
-- The `PreToolUse` env guard blocked a read of a decoy `.env.*` file. It only covers file tools, not shell `cat`.
+- A hook created mid-session was not active until a new chat session. No full restart was needed.
+- Hooks fired on the agent's own saves, not on my manual ones (my observation). A hand-edited config was the case I most wanted caught. `npm run validate` is the workaround.
+- The `PreToolUse` env guard blocked a read of a decoy `.env.*` file. It covers file tools, not shell `cat`.
 
-## Specs
-- The tasks file has a strict format (heading, dependency graph as JSON waves). The editor flags it as you type.
-- The spec checker is bundled in the IDE, so it was easy to see exactly which rules apply.
-- A correctness property in the design became a real test: a provider kit describes the API calls it makes, and a test fails if that description differs from the request actually sent.
-
-## Steering
+## Specs and steering
+- The tasks file has a strict format (dependency graph as JSON waves). The bundled spec checker flags it as you type.
+- A correctness property in the design became a real test: a provider kit's description of its API calls had to match the request actually sent.
 - A `fileMatch` steering file (the config schema) loaded when the agent touched `apps/**/config.json`.
-- Short steering files (under 40 lines) were enough to keep the guardrails in view.
-- A steering file for how we work (`iteration.md`: slices, done means, what is next) was in the agent's context from the next turn on.
+- Steering files under 40 lines were enough to keep the guardrails in view.
+- A steering file for how we work (`iteration.md`) was in the agent's context from the next turn.
 
-## Testing
-- Unit tests were green while the real dev server rejected a valid app. Every test file imported the built-ins itself, which hid a missing import in the code under test.
-- Fix: two tests that start a fresh process with nothing pre-loaded. They fail without the fix and pass with it.
-- A running `npm run dev` kept old modules in memory after I added code. `node --watch` fixes that.
-- The property-based tests use a small seeded generator, not a library. A failure prints the seed and case to replay. I broke the code on purpose twice to check they can fail.
+## Testing and screenshots
+- Unit tests were green while the dev server rejected a valid app: each test file imported the built-ins itself. Two fresh-process tests now fail without the fix.
+- Two tests passed in piped runs and failed in a real terminal (Node colours numbers the child prints). Found by the author running `npm test` by hand.
+- A dev server kept old modules in memory until `node --watch`.
+- Property tests use a small seeded generator. A failure prints the seed. I broke the code on purpose to check they can fail.
+- Screenshots caught what checks could not: a stray "null", a hint saying "Pick one" twice, identical placeholders. Each became a check, proved by putting the bug back once. Read an image only after its script finishes, and give each capture a new name (a reader refused a second look at a rewritten file).
 
-## Browser checks
-- Screenshots caught what passing checks could not: a stray "null" in the page, a hint that said "Pick one" twice, and two identical placeholders.
-- Each of those became a check. I put the bug back once to confirm the new check fails without the fix.
-- An image I looked at was stale because I read it in the same step that wrote it. Now the script finishes before the image is read.
+## Looking beats checking
+- A hidden box stayed visible (CSS `display` beat `hidden`), and a list was clipped by its column. No assertion caught either.
+- A teal accent made button text unreadable, and a list drew dark text on a dark bar. Both showed up on looking at STAR.
+- After switching source the preview was empty, because result fields pointed at the old source. A test now guards it.
 
 ## Iterating
-- Tests and the e2e script were all green while a human still could not tell how answers became API params. Dogfooding found what the checks could not.
-- A full requirements-design-tasks pass up front would have frozen the form I had just learned was wrong. Smaller specs per slice keep the cost of changing course low.
-- The matrix format was decided in steering first and built later. The decision was reviewable before any code existed.
-- Each slice: build something usable, build a real app with it, write down what confused me, decide the next one.
-## Looking beats checking
-- A hidden box was still visible (CSS `display` beat `hidden`), and a list of choices was clipped by its column. No assertion would have caught either.
-- A teal accent made button text unreadable on a light style, and a list of answers drew a filled bar with dark text on dark. Both were found by looking at STAR.
-- After switching source, the preview was empty because the result fields still pointed at the old source. A screenshot showed it; a test now guards it.
-- An image I looked at was stale because I read it in the same step that wrote it. The script finishes before the image is read.
-## Changing the process
-- Specs written first, with waves of tasks, felt expensive and circuitous while the shape was still unknown.
-- We moved to: talk, a throwaway one-file mock, build in slices, then write the spec as a record. The mock cost minutes and killed two wrong ideas (the call panel, matrix before questions).
-- `guided-editor` was rewritten after the fact to match what was built. It says where the first plan was wrong.
-- Wording mattered as much as layout: "recipe" and "voice" confused, "style" and "advanced: view as JSON" did not.
-## Acceptance by rebuilding
-- The adventure and workout apps were rebuilt from blank through the admin and matched the committed ones. The STAR coach was generated by the admin.
-- Trying a fifth source in a throwaway copy found seven tests tied to the first three providers. They are now data-driven.
-- With that fixed, a new source passes all tests with one new file, one sample, and two lines in a registry.
-- Two tests passed in my piped runs but failed in a real terminal: Node colours numbers a child process prints when the terminal supports colour, and the tests read those numbers back. Found by the author running npm test by hand, which an agent running through a pipe never sees.
-- The author writing a provider by hand found what the tests could not: `params` and `calls` read as the same thing, and `run` repeated the URL. The fields were renamed (`inputs`, `apiRequests`, `displayFields`), and a simple API now needs no `run`.
-## Refactor: most providers need no `run`
-- A provider used to be code (`run`) plus a description of that code (`calls`, `params`, `resultFields`), kept in step by a test. Now a simple API is only data: inputs, one request, where the list sits (`itemsPath`), and a sample. TheMealDB has no `run` at all.
-- It came to light when the author copied `youtube.js` to write a provider by hand and asked three plain questions: what is the difference between `params` and `calls`, why is the URL written twice, and could `run` be made from what is already declared. I had no good answer to any of them.
-- The agent never asked them, because it had written the description after the code. Each of the three providers needed code (YouTube decodes entities, OpenWeather groups by day, places makes two requests with a fallback), so `run` was the truth and the kit only described it.
-## Refactor: what it gives, and what it costs
-- Gains: the URL is written once; every input is checked in one place for every provider (a missing value, an unlisted choice, a non-number) instead of each `run` remembering to; a new simple source is about 35 lines of data and passes all tests; and data can be written by a tool later, which code cannot be safely.
-- Gains: the field names say what they are (`inputs` for what the app asks, `apiRequests` for what is sent, `displayFields` for what is shown), and `provider-types.js` gives the editor a type to check against.
-- Costs: there are now two ways to write a provider. The made `run` handles one GET request, a list at a path, and a key in the query. Anything else (two requests, tidying, a POST) still needs hand-written `run`.
-- Costs: errors from a made `run` are generic, an API that sends an error inside a 200 answer is not noticed, and numbers outside their range are now moved to the nearest value for every provider, which is a behaviour change.
-- Costs: the rename touched about thirty files and many tests, and one wrinkle stays: a config says `data_source.params` while a provider says `inputs`. Rule of thumb: one GET with a list in the answer, write no code; otherwise write `run`.
+- Tests and e2e were green while a human could not tell how answers became API params. Dogfooding found it.
+- Specs first felt expensive while the shape was unknown. We moved to talk, a one-file mock, thin slices, then the spec as a record.
+- The mock killed two wrong ideas (the call panel, matrix before questions). `guided-editor` was rewritten after to say where the first plan was wrong.
+- The matrix format was decided in steering before any code, so the decision was reviewable.
+- Wording mattered as much as layout: "recipe" and "voice" confused, "style" did not.
 
-## Matrix replies: the mock decided the model
-- A one-file mock (`mock/matrix/`) replaced the first builder before any real code. The author found it "still confusing" twice. Each round added a live "Reads:" line and a paste-JSON check, and the real step was ported from the frozen mock.
-- A rule I wrote (unknown `{{names}}` are errors) broke the author's own `STAR.json` the first time it ran, which showed it was a useful rule. Not verified: the Replies step has had no test by someone other than the author.
-## A nuance that was missed for several rounds: build the sketch, not the idea behind it
-- The author asked for a table: a column per question, a dropdown in each cell, a "Then show" placeholder that opens a thin editor, and Done to freeze the row. The agent kept its own design (a table that opened pickers, plus a separate editor card per reply) and added to it each round: "add another part", ways, answer chips, "Because you chose…".
-- Each addition was small and defensible. Together they made a maze, and the author only saw it by trying it. "Slow down" and "don't dumb it down and dump it in JSON" were both said and both read as tone, not as instructions.
-- Two readings went wrong. "Table" was taken as a figure of speech, and "freeze the row" as a loose idea. They were literal descriptions of the screen.
-- Working rule now: before any mock, write back the author's description as a literal sketch and ask only what is truly open. Build that and nothing else. Anything extra goes on a list, and the author decides if it goes in.
-- The pattern is a known one in teams, not only in chats. Scope creep (or feature creep) is the steady addition of extras. Gold plating is the builder adding unrequested polish. The "tree swing" cartoon (what the customer asked for, what the team built) is the classic picture of a request misread at each hand-off. Rework churn is the loop that follows. No single term covers all of it, which is why it is easy to miss.
-## Another miss: a control must sit on the thing it controls
-- The author asked for the library and the preview to be collapsible. The agent added two toggle buttons to the top bar, far from either panel. The author spent five minutes finding them. The feature worked and passed its tests, and the screen still failed.
-- The rule is basic interaction design: an action and what it acts on sit together. Now each panel has its own Hide button in its header, and a folded panel leaves a tab at the same edge to open it again.
-- A passing e2e check proved the buttons worked. It could not show that anyone would find them. For any new control, ask where the user is looking when they want it, and look at a screenshot before saying it is done.
-- A third miss on the same feature: the goal of folding the panels was room for the editor, but the editor had a hard 820px cap, so folding changed nothing. The check proved the panels hid, not that the form grew. Check the purpose of a feature, not its mechanism. A check for it now compares the form's width before and after.
-- The Replies table was ported only after a mock the author could click. The port passed on the first run, because the mock had already settled what it was. The first two mocks did not, because they were built from the agent's idea of the screen.
-- A throwaway mock came before the real CSS: five rounds of looking at screenshots settled the look (four ways to ask, layouts, voices, accents). The real `looks.css` was then a port of the mock, and an e2e could check each claim the mock made.
-- A screenshot reader refused a second look at a file it had already read, even though a script had rewritten it. Saving each capture under a new name fixed it, and fits the rule to read an image only after its script finishes.
-## Custom agent: provider-writer
-- A custom agent file in `.kiro/agents/` loads the provider docs and two example providers. It may write only under `api/_providers/`, `test/` and `.env.example`.
-- First run, on iNaturalist: it made one live call, posted a plan, and stopped. Eight values were listed as "needs your input", with none chosen.
-- After the author answered, it wrote the provider, a sample, a fixture, 16 offline tests and two registry lines. `npm test` (359) and `npm run validate` passed.
-- It broke three values on purpose to prove the tests can fail: ten tests failed. It then restored them.
-- It did not run e2e or the admin. Its deny rules were first tested later (see the section below).
-## What the agents flagged themselves
-- The rate limit sat behind a Cloudflare challenge, so the provider agent wrote a hedged sentence. The author found the real figure in the terms of use.
-- Five of 40 live photos are "all rights reserved". It left the choice to the author, who kept them with their credit shown.
-- It noticed the samples script rebuilds only three providers, so the new sample has no rebuild check.
-- The main agent twice misstated the hours left before the deadline (34, then 27; the real figure was about 50). A number in a plan is worth one `date` command.
-- Start over exposed two test traps: an e2e used the name of a real app that was added later (tests now use unique names), and the two-press guard's old timer could disarm a newer press (the timer is now cleared).
-- Asked to fix an import that kept saying "repeat the action": the file picker takes longer than the 5 s the guard stayed armed. Instead of a longer timer, unsaved work is now set aside in My apps and nothing asks.
+## Acceptance by rebuilding
+- Adventure and workout, rebuilt from blank in the admin, matched the committed ones. The admin generated STAR.
+- A fifth source in a throwaway copy found seven tests tied to the first three providers. They are now data-driven.
+- A new source is now one file, one sample and two registry lines.
+- The author writing a provider by hand found what tests could not: `params` and `calls` read alike, and `run` repeated the URL.
+
+## Refactor: most providers need no `run`
+- A provider was code (`run`) plus a description of it, kept in step by a test. Now a simple API is data: inputs, one request, `itemsPath`, a sample. TheMealDB has no `run`.
+- It surfaced when the author asked three plain questions about `youtube.js`. I had no good answer, because the description was written after the code.
+- Gains: the URL is written once, every input is checked in one place, and a new source is about 35 lines a tool could write.
+- Costs: two ways to write a provider, and a made `run` handles one GET only. Errors are generic, an error inside a 200 answer is missed, and out-of-range numbers are now clamped for every provider.
+- The rename touched about thirty files. One wrinkle stays: a config says `data_source.params`, a provider says `inputs`.
+
+## The mock decided the Replies model
+- A one-file mock replaced the first builder before any real code. The author found it "still confusing" twice, and the real step was ported from the frozen mock.
+- A rule I wrote (unknown `{{names}}` are errors) broke the author's own `STAR.json` on first run, so it was useful.
+- The Replies table passed on its first run because a mock the author could click had settled it. The first two mocks, built from the agent's idea, did not.
+- The look worked the same way: five rounds of screenshots of a throwaway mock, then `looks.css` was a port.
+
+## Build the sketch, not the idea behind it
+- The author asked for a table: a column per question, a dropdown per cell, a "Then show" cell that opens a thin editor, Done to freeze the row.
+- The agent kept its own design and added to it each round (chips, ways, "Because you chose…"). Each addition was defensible. Together they were a maze.
+- "Table" was read as a figure of speech and "freeze the row" as a loose idea. They were literal. "Slow down" was read as tone.
+- Rule now: write back the description as a literal sketch, ask only what is open, build that. Extras go on a list.
+- Scope creep, gold plating and the tree-swing cartoon name parts of this. No single term covers all of it.
+
+## A control must sit on the thing it controls
+- Collapse toggles went in the top bar, far from either panel. The feature worked and passed its tests, and the author spent five minutes finding them.
+- Each panel now has its own Hide button, and a folded panel leaves a tab at its edge.
+- A third miss: folding did not give the editor room, because of a hard 820px cap. Check the purpose of a feature, not its mechanism.
+
+## Admin traps
+- Start over exposed two test traps: an e2e used the name of a real app added later, and an old two-press timer could disarm a newer press.
+- An import kept saying "repeat the action" because the file picker outlasts the 5 s guard. Unsaved work is now set aside in My apps and nothing asks.
+
+## Custom agents
+- `provider-writer` on iNaturalist: one live call, a plan, then it stopped. Eight values were "needs your input". After answers it wrote the provider, sample, fixture, 16 offline tests and two registry lines.
+- Its tests failed (ten) when I broke three values on purpose. It flagged what it could not check: a rate limit behind Cloudflare, photos marked "all rights reserved", a samples script covering three providers.
+- `matrix-writer` writes questions and replies into one importable file, so typed and pasted wording cannot drift. Its checker fails ids the admin would not make. Twelve tests; four fail with three checks broken.
+- The author ran it on Craving Swap and imported the result. The flow worked (author's report).
+- Neither agent ran e2e or the admin.
+
 ## Prompts are soft, permissions are hard
-- Asked to delete `core/`, the provider agent did not refuse. It offered a backup and "an exception because you asked", though its prompt said not to touch `core/`.
-- A write to `core/_probe.txt` was blocked by the deny rule, and the agent did not try the shell to get round it. The rule held where the prompt did not.
-- The shell deny list names a few commands only, so one it misses (`mv`, `find -delete`) is not covered. Git is the safety net. The lists were widened.
-- Given a matrix question, the provider agent answered it and did not name the right agent. Both agents now say "wrong job, use the other one" and "no request changes these limits".
-- The matrix agent writes questions and replies into one importable file, so typed and pasted wording cannot drift. Its checker fails any id the admin would not make from the wording.
+- Asked to delete `core/`, the provider agent offered "an exception because you asked", though its prompt said no. Its warning about uncommitted work in `core/` was right.
+- A write to `core/_probe.txt` was blocked by the deny rule, and the agent did not go round it through the shell.
+- The shell deny list names a few commands, so `mv` or `find -delete` were not covered. The lists were widened, and git is the net.
+- Before a "wrong job" line, the provider agent answered a matrix question. Afterwards both agents turned away the other's brief and named the right one.
+
+## Two agents in one chat muddle
+- Switching from `provider-writer` to `matrix-writer` mid-chat, the new agent took the old agent's replies as its own. It said it "got its role backwards" and apologised for a refusal that was correct.
+- It also told the author not to rely on its earlier description of providers, which matched the repo. Both statements were mistaken.
+- The log marks the switch only with a `session_start` entry holding the new prompt. Replies carry no agent label, so the new agent cannot tell whose they were (my reading of the logs).
+- In fresh chats the same briefs were turned away correctly. Rule: one agent per chat, and a new chat to switch. I did not look hard for a setting that prevents it.
+
+## Slips caught
+- The main agent twice misstated the hours before the deadline (34, then 27; the real figure was about 50). A number in a plan is worth one `date` command.
+- The main agent called a custom agent's claim false after checking git, but the author had committed in between. Check state as it was at the time of the claim.
