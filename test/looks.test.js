@@ -100,3 +100,14 @@ test('the Look step can say how many questions still need words for a sentence',
   assert.equal(sentenceWords(ask).missing, 2);
   assert.equal(sentenceWords({ ...ask, questions: [...ask.questions, { id: 'm', type: 'multi', label: 'x', options: [{ label: 'a' }] }] }).total, 3); // multiple choice stays outside the sentence
 });
+test('size: three names, medium is the default and is left out of the file, and the old Mono voice is gone', () => {
+  assert.deepEqual(LOOKS.size, ['small', 'medium', 'large']);
+  assert.equal(DEFAULT_LOOK.size, 'medium');
+  assert.equal('size' in (setLook(setLook(adventure(), 'size', 'small'), 'size', 'medium').theme ?? {}), false);
+  assert.equal(setLook(adventure(), 'size', 'large').theme.size, 'large');
+  assert.equal(LOOKS.voice.includes('mono'), false);
+  assert.equal(LOOKS.voice.includes('poster'), true);
+  const c = withWords(adventure());
+  c.theme = { voice: 'mono' };
+  assert.equal(check(c)[0].path, '$.theme.voice');
+});

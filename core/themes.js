@@ -8,12 +8,13 @@ export const MODES = ['auto', 'light', 'dark'];
 export const LOOKS = /** @type {Record<string, string[]>} */ ({
   structure: ['index', 'sentence', 'stepper', 'strip', 'compact'], // how the questions are asked (compact: a dropdown on one line)
   layout: ['stack', 'beside', 'cover-left', 'cover-right', 'duotone'], // where the questions, the picture and the results sit
-  voice: ['sans', 'serif', 'mono', 'studio', 'marker'], // type, corners, and how boxes and headings are marked
+  size: ['small', 'medium', 'large'], // how much room the questions and answers take: large is airy, small keeps a side-by-side page tidy
+  voice: ['sans', 'serif', 'poster', 'studio', 'marker'], // type, corners, and how boxes and headings are marked
   backdrop: ['plain', 'wash', 'dots', 'zigzag', 'waves'], // what sits behind the page
   cover: ['orbit', 'rings', 'quote', 'stripes', 'running', 'meditating', 'jumping'], // the picture beside the questions, or before results arrive
 });
 /** What a config that says nothing gets. */
-export const DEFAULT_LOOK = /** @type {Record<string, string>} */ ({ structure: 'index', layout: 'stack', voice: 'sans', backdrop: 'plain', cover: 'orbit' });
+export const DEFAULT_LOOK = /** @type {Record<string, string>} */ ({ structure: 'index', layout: 'stack', size: 'medium', voice: 'sans', backdrop: 'plain', cover: 'orbit' });
 export const DEFAULT_ACCENT = 'lagoon';
 /** The covers that are drawings (files in core/covers/), as opposed to patterns drawn in CSS. */
 export const DOODLES = ['running', 'meditating', 'jumping'];

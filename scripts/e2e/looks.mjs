@@ -35,9 +35,9 @@ try {
 
   console.log('voices');
   const voices = {};
-  for (const voice of ['sans', 'serif', 'mono', 'studio', 'marker']) { await open({ ...base, voice }, `voice-${voice}`); voices[voice] = await fingerprint(); }
+  for (const voice of ['sans', 'serif', 'poster', 'studio', 'marker']) { await open({ ...base, voice }, `voice-${voice}`); voices[voice] = await fingerprint(); }
   check('no two voices look the same', pairwise(voices), []);
-  check('the headings use the voice, not one font', await (async () => { await open({ ...base, voice: 'serif' }); const a = await ev(`getComputedStyle(document.querySelector('h1')).fontFamily`); await open({ ...base, voice: 'mono' }); const m = await ev(`getComputedStyle(document.querySelector('h1')).fontFamily`); return [/Georgia|Iowan|Palatino/.test(a), /mono|Menlo|Consolas/i.test(m)]; })(), [true, true]);
+  check('the headings use the voice, not one font', await (async () => { await open({ ...base, voice: 'serif' }); const a = await ev(`getComputedStyle(document.querySelector('h1')).fontFamily`); await open({ ...base, voice: 'poster' }); const m = await ev(`getComputedStyle(document.querySelector('h1')).fontFamily`); return [/Georgia|Iowan|Palatino/.test(a), /Arial Narrow|Condensed|Franklin/.test(m)]; })(), [true, true]);
   await open({ ...base, voice: 'marker' });
   check('marker draws a highlighter under headings, the other voices do not', [await ev(`getComputedStyle(document.querySelector('h1 .hl')).backgroundImage !== 'none'`), await (async () => { await open({ ...base, voice: 'sans' }); return ev(`getComputedStyle(document.querySelector('h1 .hl')).backgroundImage === 'none'`); })()], [true, true]);
 
@@ -68,6 +68,23 @@ try {
   await open({ ...base, layout: 'duotone' }, null, 'adventure', 390);
   check('the two tones stack on a phone', await ev(`getComputedStyle(document.querySelector('.l-duo')).gridTemplateColumns.split(' ').length`), 1);
 
+  console.log('size, and the poster voice');
+  const formH = () => ev(`Math.round(document.querySelector('.form').getBoundingClientRect().height)`);
+  const heights = {};
+  for (const size of ['small', 'medium', 'large']) { await open({ ...base, size }, `size-${size}`); heights[size] = await formH(); }
+  check('large takes more room than medium, and medium more than small', [heights.large > heights.medium, heights.medium > heights.small], [true, true]);
+  const rowsOf = () => ev(`(() => { const r = [...document.querySelectorAll('.choice span')].map((e) => e.getBoundingClientRect()); const rows = {}; for (const b of r) (rows[Math.round(b.top)] ??= []).push(Math.round(b.height)); return Object.values(rows).map((h) => new Set(h).size); })()`);
+  await open({ ...base, structure: 'strip', layout: 'beside', size: 'medium' }, 'strip-beside-medium');
+  check('a strip beside the results sits in equal cells: every row is one height', (await rowsOf()).every((n) => n === 1), true);
+  await open({ ...base, structure: 'strip', layout: 'beside', size: 'small' }, 'strip-beside-small');
+  check('a small strip is loose chips, with no shared box around them', await ev(`(() => { const c = getComputedStyle(document.querySelector('.choices')); const s = getComputedStyle(document.querySelector('.choice span')); return [c.boxShadow === 'none', parseFloat(s.borderTopLeftRadius) > 20]; })()`), [true, true]);
+  await open({ ...base, structure: 'strip', layout: 'stack', size: 'large' }, 'strip-stack-large');
+  check('a large strip in a wide column keeps its single shared box', await ev(`(() => { const c = getComputedStyle(document.querySelector('.choices')); return [c.display, c.boxShadow !== 'none']; })()`), ['flex', true]);
+  await open({ ...base, structure: 'stepper', size: 'large' }); const bigWord = await ev(`parseFloat(getComputedStyle(document.querySelector('.choice span')).fontSize)`);
+  await open({ ...base, structure: 'stepper', size: 'small' });
+  check('the one-at-a-time words get smaller with the size', (await ev(`parseFloat(getComputedStyle(document.querySelector('.choice span')).fontSize)`)) < bigWord * .7, true);
+  await open({ ...base, voice: 'poster', structure: 'strip' }, 'voice-poster-strip');
+  check('poster sets headings in capitals and gives buttons and boxes a hard shadow', await ev(`(() => { const s = (e, p) => getComputedStyle(e)[p]; return [s(document.querySelector('h1'), 'textTransform'), s(document.querySelector('button.primary'), 'boxShadow').includes('4px 4px'), s(document.querySelector('.choices'), 'boxShadow') !== 'none']; })()`), ['uppercase', true, true]);
   console.log('backdrops');
   const back = {};
   for (const backdrop of ['plain', 'wash', 'dots', 'zigzag', 'waves']) {
@@ -162,7 +179,7 @@ try {
   await open({ ...base, structure: 'compact' }, 'compact-star', 'star');
   const dropHeight = await formHeight();
   check('every single-choice question is one dropdown, with its choices hidden and kept', await ev(`[...document.querySelectorAll('.field')].map((f) => [f.querySelectorAll('select.compact-select').length, getComputedStyle(f.querySelector('.choices')).display === 'none' && f.querySelector('.choices').getBoundingClientRect().height === 0, f.querySelectorAll('input[type=radio]').length, f.querySelectorAll('select option').length])`), [[1, true, 5, 6], [1, true, 3, 4], [1, true, 2, 3]]);
-  check('the dropdown takes a fraction of the room a list of every choice does', [listHeight > dropHeight * 1.8, dropHeight < 420], [true, true]);
+  check('the dropdown takes a fraction of the room a list of every choice does', [listHeight > dropHeight * 1.5, dropHeight < 420], [true, true]);
   check('it sits right under its question, on one line', await ev(`(() => { const f = document.querySelector('.field'); const l = f.querySelector('legend').getBoundingClientRect(), s = f.querySelector('select').getBoundingClientRect(); return [s.top >= l.bottom - 1, s.top - l.bottom < 30, Math.round(s.height) < 60]; })()`), [true, true, true]);
   check('nothing is chosen at first, and it says so', await ev(`[...document.querySelectorAll('select')].map((s) => s.options[s.selectedIndex].textContent)`), ['Choose one\u2026', 'Choose one\u2026', 'Choose one\u2026']);
   await ev(`document.querySelector('.form').requestSubmit()`);

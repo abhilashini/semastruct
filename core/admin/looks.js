@@ -1,17 +1,17 @@
 // @ts-check
 // The look as the author sees it: a few ready-made starting points, and the same choices one by one. DOM-free.
 import { DEFAULT_ACCENT, DEFAULT_LOOK, SENTENCE_TYPES } from '../themes.js';
-/** @typedef {{accent: string, structure: string, layout: string, voice: string, backdrop: string, cover: string, results: string}} Look */
+/** @typedef {{accent: string, structure: string, layout: string, size: string, voice: string, backdrop: string, cover: string, results: string}} Look */
 /** The choices that live in `theme`. `results` is the results layout, kept in `results.layout`. */
-export const THEME_CHOICES = ['accent', 'structure', 'layout', 'voice', 'backdrop', 'cover'];
+export const THEME_CHOICES = ['accent', 'structure', 'layout', 'size', 'voice', 'backdrop', 'cover'];
 /** Starting points set every choice at once. `results` is left alone for an app that writes its own replies. */
 export const PRESETS = /** @type {{id: string, name: string, note: string, look: Look}[]} */ ([
-  { id: 'quiet-notebook', name: 'Quiet notebook', note: 'Plain page, serif, one list.', look: { accent: 'mist', structure: 'index', layout: 'stack', voice: 'serif', backdrop: 'plain', cover: 'orbit', results: 'list' } },
-  { id: 'sticker-book', name: 'Sticker book', note: 'Round and friendly, one question at a time.', look: { accent: 'tangerine', structure: 'stepper', layout: 'cover-left', voice: 'marker', backdrop: 'wash', cover: 'jumping', results: 'grid' } },
-  { id: 'studio', name: 'Studio', note: 'Bold outlines and a zigzag edge.', look: { accent: 'blush', structure: 'sentence', layout: 'cover-right', voice: 'studio', backdrop: 'zigzag', cover: 'running', results: 'highlight' } },
-  { id: 'two-tone', name: 'Two tone', note: 'The form on colour, the results on white.', look: { accent: 'lagoon', structure: 'strip', layout: 'duotone', voice: 'sans', backdrop: 'wash', cover: 'meditating', results: 'list' } },
-  { id: 'open-air', name: 'Open air', note: 'A sentence with the results beside it.', look: { accent: 'mist', structure: 'sentence', layout: 'beside', voice: 'sans', backdrop: 'dots', cover: 'rings', results: 'timeline' } },
-  { id: 'ripple', name: 'Ripple', note: 'Wavy edges and a quote.', look: { accent: 'lagoon', structure: 'index', layout: 'cover-left', voice: 'marker', backdrop: 'waves', cover: 'quote', results: 'list' } },
+  { id: 'quiet-notebook', name: 'Quiet notebook', note: 'Plain page, serif, one list.', look: { accent: 'mist', structure: 'index', layout: 'stack', size: 'medium', voice: 'serif', backdrop: 'plain', cover: 'orbit', results: 'list' } },
+  { id: 'sticker-book', name: 'Sticker book', note: 'Round and friendly, one question at a time.', look: { accent: 'tangerine', structure: 'stepper', layout: 'cover-left', size: 'medium', voice: 'marker', backdrop: 'wash', cover: 'jumping', results: 'grid' } },
+  { id: 'studio', name: 'Studio', note: 'Bold outlines and a zigzag edge.', look: { accent: 'blush', structure: 'sentence', layout: 'cover-right', size: 'medium', voice: 'studio', backdrop: 'zigzag', cover: 'running', results: 'highlight' } },
+  { id: 'two-tone', name: 'Two tone', note: 'The form on colour, the results on white.', look: { accent: 'lagoon', structure: 'strip', layout: 'duotone', size: 'medium', voice: 'sans', backdrop: 'wash', cover: 'meditating', results: 'list' } },
+  { id: 'open-air', name: 'Open air', note: 'A sentence with the results beside it.', look: { accent: 'mist', structure: 'sentence', layout: 'beside', size: 'medium', voice: 'sans', backdrop: 'dots', cover: 'rings', results: 'timeline' } },
+  { id: 'ripple', name: 'Ripple', note: 'Wavy edges and a quote.', look: { accent: 'lagoon', structure: 'index', layout: 'cover-left', size: 'medium', voice: 'marker', backdrop: 'waves', cover: 'quote', results: 'list' } },
 ]);
 const isMatrix = (/** @type {any} */ config) => config?.data_source?.type === 'local_matrix';
 /** The look a config has now, with defaults filled in. @param {any} config @returns {Look} */

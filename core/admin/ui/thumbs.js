@@ -20,6 +20,11 @@ const SHAPES = /** @type {Record<string, Record<string, () => HTMLElement[]>>} *
     'cover-right': () => [i('left:6px;top:6px;width:60px;height:38px', 'card'), i('left:39px;top:9px;width:24px;height:32px', 'fill'), i('left:11px;top:15px;width:22px'), i('left:11px;top:24px;width:18px'), i('left:11px;top:33px;width:20px')],
     duotone: () => [i('left:6px;top:6px;width:30px;height:38px;border-radius:5px 0 0 5px', 'fill'), i('left:36px;top:6px;width:30px;height:38px;border-radius:0 5px 5px 0', 'card'), i('left:41px;top:14px;width:20px'), i('left:41px;top:24px;width:20px'), i('left:41px;top:34px;width:20px')],
   },
+  size: {
+    small: () => [i('left:9px;top:8px;width:54px;height:6px', 'b'), i('left:9px;top:17px;width:54px;height:6px', 'b'), i('left:9px;top:26px;width:54px;height:6px', 'b'), i('left:9px;top:35px;width:54px;height:6px', 'b')],
+    medium: () => [i('left:9px;top:7px;width:54px;height:10px', 'b'), i('left:9px;top:20px;width:54px;height:10px', 'b'), i('left:9px;top:33px;width:54px;height:10px', 'b')],
+    large: () => [i('left:9px;top:6px;width:54px;height:17px', 'b'), i('left:9px;top:27px;width:54px;height:17px', 'b')],
+  },
   results: {
     list: () => [i('left:8px;top:10px;width:56px;height:8px;opacity:.7', 'b'), i('left:8px;top:21px;width:56px;height:8px;opacity:.7', 'b'), i('left:8px;top:32px;width:56px;height:8px;opacity:.7', 'b')],
     grid: () => [i('left:8px;top:8px;width:26px;height:16px', 'b'), i('left:38px;top:8px;width:26px;height:16px', 'b'), i('left:8px;top:27px;width:26px;height:16px', 'b'), i('left:38px;top:27px;width:26px;height:16px', 'b')],
@@ -29,7 +34,7 @@ const SHAPES = /** @type {Record<string, Record<string, () => HTMLElement[]>>} *
   },
 });
 const VOICES = /** @type {Record<string, string>} */ ({
-  sans: 'font-family:system-ui;font-weight:600', serif: 'font-family:Georgia,serif', mono: 'font-family:ui-monospace,Menlo,monospace;font-size:1.4rem',
+  sans: 'font-family:system-ui;font-weight:600', serif: 'font-family:Georgia,serif', poster: 'font-family:"Arial Narrow",Arial,sans-serif;font-weight:800;text-transform:uppercase;border:2px solid #1f1d1a;box-shadow:3px 3px 0 #1f1d1a;background:#fff',
   studio: 'font-family:Didot,"Bodoni 72",Georgia,serif;font-weight:700', marker: 'font-family:"Arial Rounded MT Bold",ui-rounded,system-ui;background:linear-gradient(transparent 55%,#ffe46b 55% 90%,transparent 90%),#fff',
 });
 const DRAWINGS = ['running', 'meditating', 'jumping'];

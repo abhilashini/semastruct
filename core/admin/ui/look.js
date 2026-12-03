@@ -11,6 +11,7 @@ import { thumb } from './thumbs.js';
 const cap = (/** @type {string} */ s) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Plain words for the choices. A name not listed here is shown with a capital letter. */
 const WORDS = /** @type {Record<string, string>} */ ({
+  small: 'Small', medium: 'Medium', large: 'Large',
   index: 'List', sentence: 'Sentence', stepper: 'One at a time', strip: 'Strip', compact: 'Dropdown',
   stack: 'One column', beside: 'Results beside', 'cover-left': 'Picture left', 'cover-right': 'Picture right', duotone: 'Two tone',
   meditating: 'Calm', highlight: 'One big', grid: 'Cards', list: 'List', response: 'Written',
@@ -18,6 +19,7 @@ const WORDS = /** @type {Record<string, string>} */ ({
 const GROUPS = /** @type {{key: string, title: string, sub: string}[]} */ ([
   { key: 'structure', title: 'How people answer', sub: 'A list, a sentence with blanks, one question at a time, a strip of cells, or a dropdown on one line.' },
   { key: 'layout', title: 'Page layout', sub: 'Where the questions, the picture and the results sit.' },
+  { key: 'size', title: 'Size', sub: 'How much room the questions and answers take. Small keeps a side-by-side page tidy.' },
   { key: 'voice', title: 'Type', sub: 'The voice of the words, and the shape of the boxes.' },
   { key: 'accent', title: 'Colour', sub: 'One colour carries the whole page.' },
   { key: 'backdrop', title: 'Background', sub: 'What sits behind the page.' },
