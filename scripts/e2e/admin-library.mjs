@@ -29,7 +29,7 @@ try {
   const screen = () => ev('document.body.dataset.screen');
   const shown = (sel) => ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return r.width > 0 && r.height > 0; })()`);
   console.log('my apps is the first screen');
-  check('you start on My apps, with New app and Import, and no editor', [await screen(), await shown('#home'), await shown('#workspace'), await ev(`[...document.querySelectorAll('#lib-actions button')].map(b => b.textContent.replace(/^[^A-Za-z]+/, ''))`)], ['home', true, false, ['New app', 'Import a file']]);
+  check('you start on My apps, with New app and Import, and no editor', [await screen(), await shown('#home'), await shown('#workspace'), await ev(`[...document.querySelectorAll('#lib-actions button')].filter(b => !b.hidden).map(b => b.textContent.replace(/^[^A-Za-z]+/, ''))`)], ['home', true, false, ['New app', 'Import a file']]);
   check('nothing saved yet says so kindly', await ev(`document.querySelector('#library .empty')?.textContent.includes('Nothing saved yet')`), true);
   console.log('built-in apps');
   const built = await tiles();
@@ -160,6 +160,24 @@ try {
   const listed = JSON.parse(readFileSync(join(work, 'apps/index.json'), 'utf8')).apps.map((a) => a.id);
   check('the second press moves the folder to apps/.trash/ and takes it off the list, here and on disk', [(await tiles()).includes('Get recipes'), existsSync(join(work, 'apps/get-recipes')), existsSync(join(work, 'apps/.trash/get-recipes/config.json')), listed.includes('get-recipes'), listed.length > 0], [false, false, true, false, true]);
   check('the message says where it went', (await status()).includes('apps/.trash/get-recipes'), true);
+  console.log('My apps and the editor have their own addresses');
+  const where = () => ev('[document.body.dataset.screen, location.pathname + location.hash]');
+  await ev(`document.querySelector('[data-action="new"]').click()`).catch(() => {}); await sleep(300);
+  await ev(`document.querySelector('[data-step-id="idea"]')?.click()`); await typeTitle('Address test'); await sleep(400);
+  check('the editor is at #edit', await where(), ['editor', '/core/admin/#edit']);
+  await send('Page.reload'); await sleep(900);
+  check('reloading the editor keeps the editor and the working copy', [await where(), await field('Give it a name')], [['editor', '/core/admin/#edit'], 'Address test']);
+  await go(`http://localhost:${port}/core/admin/`, 900);
+  check('the plain address is always My apps, even with a working copy waiting', await where(), ['home', '/core/admin/']);
+  check('and My apps offers a way back to it', await ev(`[...document.querySelectorAll('#lib-actions button')].filter(b => !b.hidden).map(b => b.textContent)`), ['\uff0b New app', 'Import a file', 'Continue \u201cAddress test\u201d']);
+  await ev(`document.querySelector('[data-action="continue"]').click()`); await sleep(300);
+  check('Continue opens the editor on it', [await where(), await field('Give it a name')], [['editor', '/core/admin/#edit'], 'Address test']);
+  await ev('history.back()'); await sleep(300);
+  check('the browser Back button goes to My apps', await where(), ['home', '/core/admin/']);
+  await ev('history.forward()'); await sleep(300);
+  check('and Forward returns to the editor', await where(), ['editor', '/core/admin/#edit']);
+  await ev(`document.querySelector('[data-action="home"]').click()`); await sleep(200);
+  check('the My apps link in the editor goes to the plain address', await where(), ['home', '/core/admin/']);
   console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');
   process.exitCode = failures() ? 1 : 0;
 } catch (e) { console.log('FAILED', e.message, '\n', b?.errors.join('\n') ?? ''); process.exitCode = 1; } finally { b?.close(); server.kill(); }

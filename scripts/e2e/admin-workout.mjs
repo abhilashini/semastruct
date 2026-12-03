@@ -50,7 +50,7 @@ try {
   const settle = () => sleep(450); // live validation and the preview wait 250 ms after an edit
 
   console.log('1. build the app in the form');
-  await go(`${base}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
+  await go(`${base}/core/admin/#edit`);
   await waitFor('PV().querySelector("form")');
   await setf('[data-section=idea]', 'Give it a name', APP.title);
   await setf('[data-section=idea]', 'What does it promise a visitor?', 'Tell us how you feel and get workout videos that fit.');
@@ -122,7 +122,7 @@ try {
   check('the runner opens the saved app with its banner', await ev('[document.querySelector("h1").textContent, document.getElementById("banner").textContent.startsWith("Saved in this browser only")]'), [APP.title, true]);
 
   console.log('4. export');
-  await go(`${base}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`); await waitFor('PV().querySelector("form")');
+  await go(`${base}/core/admin/#edit`); await waitFor('PV().querySelector("form")');
   await ev(`window.__bundle = null; const orig = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { fetch(this.href).then(r => r.text()).then(t => { window.__bundle = { name: this.download, text: t }; }); return; } return orig.call(this); };`);
   await toolbar('Export');
   await waitFor('window.__bundle');
@@ -140,7 +140,7 @@ try {
   check('...and writes the same config the admin built', JSON.parse(readFileSync(join(scratch, APP.id, 'config.json'), 'utf8')), built);
 
   console.log(INTO_REPO ? '6. Generate into THIS repo' : '6. Generate (temp copy)');
-  await go(`${base}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`); await waitFor('PV().querySelector("form")');
+  await go(`${base}/core/admin/#edit`); await waitFor('PV().querySelector("form")');
   check('the draft is still there after a reload', await ev('document.querySelector("[data-section=idea] input").value'), APP.title);
   await toolbar('Create the app folder'); await sleep(900);
   check('Generate reports the folder', (await status()).startsWith(`Created apps/${APP.id}/ (3 files).`), true);

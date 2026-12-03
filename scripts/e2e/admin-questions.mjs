@@ -23,7 +23,7 @@ try {
   const row = (n) => `[data-section=settings] [data-param=${n}]`;
   const pressed = (n) => ev(`[...document.querySelectorAll(${J(row(n) + ' > .top .seg button')})].filter(b => b.classList.contains('on')).map(b => b.textContent)`);
   const flagShown = (n) => ev(`!document.querySelector(${J(row(n) + ' > .flag')}).hidden`);
-  await go(`http://localhost:${port}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
+  await go(`http://localhost:${port}/core/admin/#edit`);
   await waitFor('PV().querySelector("form")');
 
   console.log('the id follows the name');

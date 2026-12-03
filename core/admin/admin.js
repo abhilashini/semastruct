@@ -95,8 +95,11 @@ function setAside() {
 let previewChoice = null;
 let currentStep = 'idea';
 let showingAll = false;
-/** @param {'home' | 'editor'} name */
-function showScreen(name) {
+/** The two screens have their own addresses: /core/admin/ is My apps, /core/admin/#edit is the editor. Back and forward move between them. */
+const EDIT_HASH = '#edit';
+/** @param {'home' | 'editor'} name @param {boolean} [push] false when the address already says so */
+function showScreen(name, push = true) {
+  if (push && (location.hash === EDIT_HASH) !== (name === 'editor')) history.pushState(null, '', name === 'editor' ? EDIT_HASH : location.pathname + location.search);
   document.body.dataset.screen = name;
   el('home').hidden = name !== 'home';
   el('workspace').hidden = name !== 'editor';
@@ -160,6 +163,10 @@ const sections = createSections(el('editor'), state, { providers: names, info, g
 ]);
 
 function refreshLibrary() {
+  // The working copy is kept as you go, so My apps offers a way back to it when it is not a blank app.
+  const touched = Boolean(state.get().from) || isDirty();
+  continueButton.hidden = !touched;
+  continueButton.textContent = `Continue \u201c${state.get().config.title}\u201d`;
   el('lib-list').replaceChildren(
     renderLibrary({
       saved: store.list(),
@@ -373,9 +380,11 @@ fileInput.addEventListener('change', () => {
 // Generate only exists when the local dev server answers. On the hosted site the probe 404s and no button is drawn.
 const canGenerate = await fetch('/__dev/ping').then((r) => r.ok).catch(() => false);
 
+const continueButton = /** @type {HTMLButtonElement} */ (h('button', { type: 'button', class: 'secondary', 'data-action': 'continue', hidden: true, onclick: () => showScreen('editor') }));
 el('lib-actions').append(
   h('button', { type: 'button', class: 'primary', 'data-action': 'new', onclick: newApp }, '\uff0b New app'),
   h('button', { type: 'button', class: 'secondary', 'data-action': 'import', onclick: () => fileInput.click() }, 'Import a file'),
+  continueButton,
   fileInput,
 );
 
@@ -395,5 +404,8 @@ el('editor').append(jsonPanel.el);
 stepper = createStepper({ editor: el('editor'), rail: el('rail'), state, providers, storage: pickStorage(), jsonEl: jsonPanel.el, actions: { save, exportApp, generate: canGenerate ? generate : undefined }, startOver, importFile: () => fileInput.click(), onStep });
 preview.run();
 refreshLibrary();
-showScreen(restored ? 'editor' : 'home');
-if (restored) say('Restored your last working copy.', 'ok');
+// The bare address is always My apps. #edit opens the editor on the working copy, which is kept as you go.
+const opensEditor = location.hash === EDIT_HASH;
+showScreen(opensEditor ? 'editor' : 'home', false);
+window.addEventListener('popstate', () => showScreen(location.hash === EDIT_HASH ? 'editor' : 'home', false));
+if (opensEditor && restored) say('Restored your last working copy.', 'ok');

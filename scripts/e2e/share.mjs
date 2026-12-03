@@ -46,7 +46,7 @@ try {
   const state = await ev(`document.querySelector('.chosen .link')?.textContent ?? ('input:' + document.querySelector('.chosen input')?.value)`);
   check('Copy gives the link, or shows it to copy by hand', state === 'Link copied' || state === `input:${link}`, true);
   console.log('the admin preview does not touch the address');
-  await go(`http://localhost:${port}/core/admin/`, 900); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`); await waitFor('PV().querySelector("form")');
+  await go(`http://localhost:${port}/core/admin/#edit`, 900); await waitFor('PV().querySelector("form")');
   check('no answers in the admin address', await ev(`location.hash.includes('answers=')`), false);
   console.log('another set of answers');
   await go(`${base}#answers=${encodeURIComponent(JSON.stringify({ city: 'Pune', vibe: 'amenity=cafe', time: 5000 }))}`, 300);

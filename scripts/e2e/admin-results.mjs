@@ -24,7 +24,7 @@ try {
   const click = (sel) => ev(`${docOf(sel)}.querySelector(${J(selOf(sel))}).click()`);
   const set = (sel, value, event = 'input') => ev(`(() => { const c = ${docOf(sel)}.querySelector(${J(selOf(sel))}); if (!c) throw new Error(${J('no ' + sel)}); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
   const step = async (id) => { await click(`[data-step-id=${id}]`); await settle(); };
-  await go(`http://localhost:${port}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
+  await go(`http://localhost:${port}/core/admin/#edit`);
   await waitFor('PV().querySelector("form")');
   await set('#source-select', 'places', 'change'); await settle();
   await step('questions');

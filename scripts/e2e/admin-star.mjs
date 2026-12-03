@@ -73,7 +73,7 @@ try {
   const fill = (scope, text, value, nth = 0, event = 'input') => ev(`(() => { const c = ${control(scope, text, nth)}; c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
   const step = async (id) => { await click(`[data-step-id=${id}]`); await settle(); };
   const draftAll = () => ev('JSON.parse(localStorage["semastruct.draft"])');
-  await go(`http://localhost:${port}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
+  await go(`http://localhost:${port}/core/admin/#edit`);
   await waitFor('PV().querySelector("form")');
 
   console.log('1. the idea');

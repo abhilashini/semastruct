@@ -22,7 +22,7 @@ try {
   const fill = (scope, text, value, nth = 0, event = 'input') => ev(`(() => { const c = ${label(scope, text, nth)}; c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
   const matrix = () => ev('JSON.parse(localStorage["semastruct.draft"]).matrix');
   const step = async (id) => { await click(`[data-step-id=${id}]`); await settle(); };
-  await go(`http://localhost:${port}/core/admin/`); await ev(`document.body.dataset.screen === 'home' && document.querySelector('[data-action="new"]').click()`);
+  await go(`http://localhost:${port}/core/admin/#edit`);
   await waitFor('PV().querySelector("form")');
 
   console.log('a matrix app');
