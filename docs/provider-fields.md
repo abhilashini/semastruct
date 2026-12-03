@@ -21,6 +21,13 @@ What each field of `defineProvider({...})` means. The shape is in `api/_lib/prov
 - `{{category}}` stands for the input of that name. `{{key}}` is the API key. `{{prev.x}}` is a value from an earlier request.
 - With `itemsPath` and one GET request, this is also what is sent, so the URL is written once.
 - A provider that makes two requests lists two, as `places` does, and writes `run` itself.
+## limits (optional)
+- For a source with a small quota. All three are optional whole numbers: `cacheMs` (how long an answer is reused), `perMinute` (how often one IP may ask this source), `perDay` (real requests one server instance makes per day).
+- Without them, every source gets a 5-minute cache and the shared limit of 30 requests a minute per IP.
+- When the day's requests are spent, or the source fails, an older answer is sent if there is one, and otherwise a plain message.
+- Each instance counts for itself, so on Vercel a limit is a guard and not a guarantee. Also restrict the key where it was issued.
+- A typo is refused when the file loads: unknown names, and numbers beyond a sensible cap.
+
 ## displayFields and sample
 - `displayFields` lists the parts of one result worth showing. Each has a `label`, a `kind` (`text`, `number`, `image`, `link`), and either a `path` into the item or a `template`.
 - The admin shows them with a real example from the sample, and the author chooses which to show on the result.
