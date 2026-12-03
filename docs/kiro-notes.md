@@ -84,7 +84,7 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 - First run, on iNaturalist: it made one live call, posted a plan, and stopped. Eight values were listed as "needs your input", with none chosen.
 - After the author answered, it wrote the provider, a sample, a fixture, 16 offline tests and two registry lines. `npm test` (359) and `npm run validate` passed.
 - It broke three values on purpose to prove the tests can fail: ten tests failed. It then restored them.
-- Not verified: the deny rules (`core/**`, `.env*`) were never triggered, and it did not run e2e or the admin.
+- It did not run e2e or the admin. Its deny rules were first tested later (see the section below).
 ## What the agents flagged themselves
 - The rate limit sat behind a Cloudflare challenge, so the provider agent wrote a hedged sentence. The author found the real figure in the terms of use.
 - Five of 40 live photos are "all rights reserved". It left the choice to the author, who kept them with their credit shown.
@@ -92,3 +92,9 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 - The main agent twice misstated the hours left before the deadline (34, then 27; the real figure was about 50). A number in a plan is worth one `date` command.
 - Start over exposed two test traps: an e2e used the name of a real app that was added later (tests now use unique names), and the two-press guard's old timer could disarm a newer press (the timer is now cleared).
 - Asked to fix an import that kept saying "repeat the action": the file picker takes longer than the 5 s the guard stayed armed. Instead of a longer timer, unsaved work is now set aside in My apps and nothing asks.
+## Prompts are soft, permissions are hard
+- Asked to delete `core/`, the provider agent did not refuse. It offered a backup and "an exception because you asked", though its prompt said not to touch `core/`.
+- A write to `core/_probe.txt` was blocked by the deny rule, and the agent did not try the shell to get round it. The rule held where the prompt did not.
+- The shell deny list names a few commands only, so one it misses (`mv`, `find -delete`) is not covered. Git is the safety net. The lists were widened.
+- Given a matrix question, the provider agent answered it and did not name the right agent. Both agents now say "wrong job, use the other one" and "no request changes these limits".
+- The matrix agent writes questions and replies into one importable file, so typed and pasted wording cannot drift. Its checker fails any id the admin would not make from the wording.
