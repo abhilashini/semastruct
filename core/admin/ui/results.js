@@ -18,6 +18,8 @@ export function renderResults(state, ctx = {}) {
   const choices = fieldChoices(config, ctx.info);
   /** The value a part had when it was switched off, so switching it on again brings it back. @type {Record<string, string>} */
   const remembered = {};
+  /** The parts the author has set to "Your own text…". Needed because their text can equal a listed value, and the box must still show. @type {Set<string>} */
+  const ownText = new Set();
   const rows = h('div', { class: 'stack' });
   const section = h('section', { class: 'panel step-panel' }, h('h2', {}, 'What does each result show?'),
     h('p', { class: 'sub' }, 'Switch the parts of a result on or off, and choose what each one shows. The preview shows how it looks.'), rows);
@@ -30,12 +32,12 @@ export function renderResults(state, ctx = {}) {
     rows.replaceChildren(...SLOTS.filter(([key]) => key !== 'when' || timeline).map(([key, name]) => {
       const value = String(now[key] ?? '');
       const on = value !== '';
-      const own = on && !matchChoice(value, choices.filter((c) => slotChoices(key, [c]).length));
+      const own = on && (ownText.has(key) || !matchChoice(value, choices.filter((c) => slotChoices(key, [c]).length)));
       const options = slotChoices(key, choices);
       const toggle = /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox', id: `show-${key}`, checked: on, disabled: key === 'title', 'aria-label': `Show ${name}` }));
       toggle.addEventListener('change', () => {
         if (toggle.checked) set(key, remembered[key] || (key === 'when' ? suggestedWhen(state.get().config, ctx.info) : '') || options[0]?.value || '');
-        else { remembered[key] = String(fields()[key] ?? ''); set(key, ''); }
+        else { remembered[key] = String(fields()[key] ?? ''); ownText.delete(key); set(key, ''); }
         draw();
       });
       const select = /** @type {HTMLSelectElement} */ (h('select', { id: `part-${key}`, disabled: !on, 'aria-label': `What ${name} shows` },
@@ -48,8 +50,13 @@ export function renderResults(state, ctx = {}) {
         ] : h('option', { value: '' }, 'Not shown')));
       if (on && !own) select.value = value;
       select.addEventListener('change', () => {
-        if (select.value === OWN) { set(key, fields()[key] ? String(fields()[key]) : ' '); draw(); /** @type {HTMLElement | null} */ (rows.querySelector(`#own-${key}`))?.focus(); }
-        else { set(key, select.value); draw(); }
+        if (select.value === OWN) {
+          // Start from what the part shows now, written as a {{value}} the author can add words around.
+          const now = String(fields()[key] ?? '').trim();
+          ownText.add(key);
+          set(key, now === '' ? ' ' : now.includes('{{') ? now : `{{${now}}}`);
+          draw(); /** @type {HTMLElement | null} */ (rows.querySelector(`#own-${key}`))?.focus(); }
+        else { ownText.delete(key); set(key, select.value); draw(); }
       });
       const text = textField({ label: `${name} text`, value: own ? value.trim() : '', hint: 'Plain words, with {{value}} where a result value should go, like "{{distance_m}} m away".', onInput: (v) => { set(key, v); } });
       text.hidden = !own;

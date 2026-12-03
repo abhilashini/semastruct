@@ -22,7 +22,7 @@ try {
   let c;
   const q = (sel) => ev(`${docOf(sel)}.querySelector(${J(selOf(sel))})?.textContent ?? null`);
   const click = (sel) => ev(`${docOf(sel)}.querySelector(${J(selOf(sel))}).click()`);
-  const set = (sel, value, event = 'input') => ev(`(() => { const c = ${docOf(sel)}.querySelector(${J(selOf(sel))}); if (!c) throw new Error(${J('no ' + sel)}); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
+  const set = (sel, value, event = 'input') => ev(`(() => { const c = ${docOf(sel)}.querySelector(${J(selOf(sel))}); if (!c) throw new Error(${J('no ' + sel)}); if (!c.getClientRects().length) throw new Error(${J(sel + ' cannot be seen, so a person could not use it')}); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
   const step = async (id) => { await click(`[data-step-id=${id}]`); await settle(); };
   await go(`http://localhost:${port}/core/admin/#edit`);
   await waitFor('PV().querySelector("form")');
@@ -49,8 +49,12 @@ try {
   await click('#show-link'); await settle();
   check('switching it on again brings back what it showed', [(await draft()).results.fields.link, await ev(`!!PV().querySelector('.sample a[href*="openstreetmap"]')`)], ['https://www.openstreetmap.org/{{osm}}', true]);
   await part('subtitle', '__own'); await settle();
+  check('choosing "Your own text…" shows a box to type in, already holding the value it showed', await ev(`(() => { const t = document.getElementById('own-subtitle'); const r = t.getBoundingClientRect(); return [r.width > 0 && r.height > 0, t.value, document.getElementById('part-subtitle').value, document.activeElement === t]; })()`), [true, '{{distance_m}}', '__own', true]);
   await set('#own-subtitle', '{{distance_m}} m away'); await settle();
   check('a part can say its own words, with a result value in them', [(await draft()).results.fields.subtitle, (await q('#preview .sample')).includes(`${first.distance_m} m away`)], ['{{distance_m}} m away', true]);
+  await part('subtitle', 'distance_m'); await settle();
+  check('going back to a listed value hides the box again', await ev(`(() => { const t = document.getElementById('own-subtitle'); const r = t.getBoundingClientRect(); return [r.width > 0, document.getElementById('part-subtitle').value]; })()`), [false, 'distance_m']);
+  await part('subtitle', '__own'); await settle(); await set('#own-subtitle', '{{distance_m}} m away'); await settle();
   check('a part with no suitable value offers none (this source has no pictures)', [await ev(`document.querySelectorAll('#part-image option').length`), await ev(`document.getElementById('show-image').checked`)], [1, false]);
 
   console.log('order and amount');

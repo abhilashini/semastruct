@@ -18,7 +18,7 @@ try {
   const draft = () => ev('JSON.parse(localStorage["semastruct.draft"]).config');
   const q = (sel) => ev(`${docOf(sel)}.querySelector(${J(selOf(sel))})?.textContent ?? null`);
   const click = (sel, text) => ev(`(() => { const bs = [...${docOf(sel)}.querySelectorAll(${J(selOf(sel))})].filter(b => ${text === undefined ? 'true' : `b.textContent.replace(/^✓ /, '').trim() === ${J(text)} || b.getAttribute('aria-label') === ${J(text)}`}); if (!bs[0]) throw new Error(${J('nothing to click: ' + sel + ' ' + text)}); bs[0].click(); })()`);
-  const set = (sel, value, event = 'input') => ev(`(() => { const c = ${docOf(sel)}.querySelector(${J(selOf(sel))}); if (!c) throw new Error(${J('no ' + sel)}); c.focus(); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
+  const set = (sel, value, event = 'input') => ev(`(() => { const c = ${docOf(sel)}.querySelector(${J(selOf(sel))}); if (!c) throw new Error(${J('no ' + sel)}); if (!c.getClientRects().length) throw new Error(${J(sel + ' cannot be seen, so a person could not use it')}); c.focus(); c.value = ${J(value)}; c.dispatchEvent(new Event(${J(event)}, { bubbles: true })); })()`);
   const step = async (id) => { await click(`[data-step-id=${id}]`); await settle(); };
   const row = (n) => `[data-section=settings] [data-param=${n}]`;
   const pressed = (n) => ev(`[...document.querySelectorAll(${J(row(n) + ' > .row-top .seg button')})].filter(b => b.classList.contains('on')).map(b => b.textContent)`);
@@ -41,7 +41,6 @@ try {
   await click(`${row('city')} > .row-top .seg button`, 'Ask the visitor'); await settle();
   check('Activity was asked for first, yet City comes first in the questions, as in the list', (await draft()).questions.map((x) => x.id), ['city', 'activity']);
   console.log('an "i" after a label says what the field means');
-  await set('[data-section=idea] input', 'Order test'); await settle();
   const lead = `[data-section=settings] [data-param=city] .label-row`;
   check('the sentence words field has a short label, on one line, with an info icon', await ev(`(() => { const r = [...document.querySelectorAll(${J(lead)})].find((e) => e.querySelector('label').textContent === 'Sentence lead-in'); if (!r) return null; const l = r.querySelector('label').getBoundingClientRect(); return [l.height < 30, !!r.querySelector('.info-btn'), getComputedStyle(r.querySelector('.tip')).display]; })()`), [true, true, 'none']);
   check('reaching the icon (by keyboard, or the pointer) shows an explanation with an example, and leaving hides it', await ev(`(() => { const r = [...document.querySelectorAll(${J(lead)})].find((e) => e.querySelector('label').textContent === 'Sentence lead-in'); const b = r.querySelector('.info-btn'); const t = r.querySelector('.tip'); b.focus(); const shown = getComputedStyle(t).display; b.blur(); return [b.getAttribute('aria-describedby') === t.id, t.textContent.includes('reads'), shown, getComputedStyle(t).display]; })()`), [true, true, 'block', 'none']);
@@ -65,7 +64,7 @@ try {
   await step('look');
   await click('[data-key="results:list"]'); await settle();
   check('with another layout the part is not offered, and the value stays in the file', [await ev(`!!document.querySelector('[data-section=results] [data-part=when]')`), (await draft()).results.fields.when], [false, 'start']);
-  await set('#source-select', 'youtube', 'change'); await settle();
+  await step('idea'); await set('#source-select', 'youtube', 'change'); await settle();
   await step('questions');
   check('the required setting says it needs someone to fill it, and no mode is chosen yet', [await pressed('q'), await flagShown('q')], [[], true]);
 

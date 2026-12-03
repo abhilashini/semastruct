@@ -89,3 +89,4 @@ Running notes on how Kiro features worked in practice. Material for the blog pos
 ## Slips caught
 - The main agent twice misstated the hours before the deadline (34, then 27; the real figure was about 50). A number in a plan is worth one `date` command.
 - The main agent called a custom agent's claim false after checking git, but the author had committed in between. Check state as it was at the time of the claim.
+- A test picked "Your own text…" and then typed into the box it had found, which was hidden. The bug passed 400 tests. The e2e helpers now refuse to type into anything a person cannot see.

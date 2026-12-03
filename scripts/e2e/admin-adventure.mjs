@@ -25,6 +25,7 @@ try {
     if (c.closest('[data-step]')?.hidden) throw new Error(${J('not on the showing step: ' + label)});
     return c; })()`;
   const fill = (scope, label, value, nth = 0) => ev(`(() => { const c = ${control(scope, label, nth)};
+    if (!c.getClientRects().length) throw new Error(${J(label + ' cannot be seen, so a person could not use it')});
     if (c.type === 'checkbox') { if (c.checked !== ${J(value)}) c.click(); return; }
     c.focus(); c.value = ${J(String(value))}; c.dispatchEvent(new Event(c.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); })()`);
   const press = (scope, text, nth = 0) => ev(`(() => { const bs = [...document.querySelectorAll(${J(scope)} + ' button')].filter(x => x.textContent.trim() === ${J(text)} || x.getAttribute('aria-label') === ${J(text)});
