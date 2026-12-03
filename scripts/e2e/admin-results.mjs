@@ -58,7 +58,7 @@ try {
   await set('[data-section=transform] select', 'distance_m|desc', 'change');
   await set('[data-section=transform] input[type=number]', '2');
   c = await draft();
-  check('they set the sort and the limit in the config', [c.transform.sort, c.transform.limit], [{ path: 'distance_m', dir: 'desc' }, 2]);
+  check('they set the sort and the limit in the config', [c.transform.sort, c.transform.limit], [{ path: 'distance_m', dir: 'desc', label: 'Distance in metres' }, 2]);
   await settle();
   check('the preview follows: two results, farthest first', await ev(`[...PV().querySelectorAll('.sample .row strong, .sample .card h3')].map(e => e.textContent)`), farthest);
 

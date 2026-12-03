@@ -87,7 +87,8 @@
   "transform": {
     "sort": {
       "path": "strMeal",
-      "dir": "asc"
+      "dir": "asc",
+      "label": "Recipe name"
     },
     "limit": 10
   },

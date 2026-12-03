@@ -157,6 +157,7 @@ export function validateConfig(config, { providers = {} } = {}) {
       if (t.sort !== undefined) {
         if (!isObj(t.sort) || typeof t.sort.path !== 'string') bad('$.transform.sort', 'sort needs a path');
         else if (t.sort.dir !== undefined && !['asc', 'desc'].includes(t.sort.dir)) bad('$.transform.sort.dir', 'dir must be "asc" or "desc"');
+        else if (t.sort.label !== undefined && (typeof t.sort.label !== 'string' || t.sort.label.length > 60)) bad('$.transform.sort.label', 'label must be text of at most 60 characters');
       }
       if (t.limit !== undefined && !(Number.isInteger(t.limit) && t.limit > 0)) bad('$.transform.limit', 'limit must be a positive integer');
     }

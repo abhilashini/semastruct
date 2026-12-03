@@ -4,7 +4,9 @@ import './builtins.js';
 import { h } from './dom.js';
 import { decodeAnswers, decodeSeed, describeAnswers, encodeAnswers } from './answers.js';
 import { get, register } from './registry.js';
+import { icon } from './icons.js';
 import { runApp } from './run.js';
+import { sortNote } from './sort-note.js';
 import { applyCompact } from './compact.js';
 import { buildSentence } from './sentence.js';
 import { DEFAULT_LOOK, DOODLES, applyTheme } from './themes.js';
@@ -56,6 +58,13 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
   const look = { ...DEFAULT_LOOK, ...(config.theme ?? {}) };
   const controls = config.questions.map((/** @type {any} */ q) => ({ q, ui: get('question', q.type).render(q) }));
   const layout = get('layout', config.results.layout);
+  /** How the results are ordered, when they are, and how a layout should take that. @param {any[]} items */
+  const ordering = (items) => {
+    const note = sortNote(config, items);
+    if (!note) return { line: null, context: {} };
+    const timeline = config.results.layout === 'timeline' && !note.byTime;
+    return { line: h('p', { class: 'sort-note' }, icon('sort'), `${note.text}${timeline ? ' The dates are not in date order.' : ''}`), context: { ranked: timeline } };
+  };
   const results = h('section', { class: 'results', 'aria-live': 'polite' });
   const submit = /** @type {HTMLButtonElement} */ (h('button', { type: 'submit', class: 'primary' }, submitLabel));
   const matrixApp = config.data_source?.type === 'local_matrix';
@@ -158,7 +167,7 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
       if (mine !== latest) return;
       results.replaceChildren(
         chosenBar(answers, seed),
-        items.length ? layout.render(items, config.results.fields) : h('p', { class: 'status' }, 'No results. Try different answers.'),
+        ...(items.length ? ((order) => [order.line, layout.render(items, config.results.fields, order.context)])(ordering(items)) : [h('p', { class: 'status' }, 'No results. Try different answers.')]),
       );
       if (share) history.replaceState(null, '', `#${encodeAnswers(answers, usesSeed ? seed : undefined)}`);
     } catch (err) {
@@ -209,7 +218,7 @@ export function mount(root, config, { configUrl = location.href, matrix, themeTa
     : h('div', { class: 'skeleton', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
   if (sample) {
     results.replaceChildren(
-      h('div', { class: 'sample' }, h('p', { class: 'sample-note' }, sample.note), sample.items.length ? layout.render(sample.items, config.results.fields) : null),
+      h('div', { class: 'sample' }, h('p', { class: 'sample-note' }, sample.note), ...(sample.items.length ? ((order) => [order.line, layout.render(sample.items, config.results.fields, order.context)])(ordering(sample.items)) : [])),
     );
   } else if (sideResults) results.replaceChildren(emptyState());
 

@@ -56,6 +56,12 @@ try {
   check('choosing the timeline fills in "Time or date" from the sample: the ISO start time, not the words', [(await draft()).results.layout, (await draft()).results.fields.when], ['timeline', 'start']);
   await step('results');
   check('the Results step shows that part, switched on', await ev(`(() => { const p = document.querySelector('[data-section=results] [data-part=when]'); return [!!p, p?.classList.contains('on'), p?.querySelector('select')?.value]; })()`), [true, true, 'start']);
+  console.log('the results say how they are ordered');
+  await step('results');
+  await ev(`(() => { const l = [...document.querySelectorAll('[data-section=transform] label')].find((e) => e.textContent === 'Which results first?'); const sel = document.getElementById(l.htmlFor); sel.value = [...sel.options].find((o) => o.textContent.startsWith('Score')  && o.textContent.includes('highest')).value; sel.dispatchEvent(new Event('change', { bubbles: true })); })()`); await settle();
+  check('choosing an order writes it with the field\'s plain name', (await draft()).transform.sort, { path: 'score', dir: 'desc', label: 'Score (0 to 100)' });
+  check('the preview says how the results are ordered, and, as they are not in date order, that the dates are not', await ev(`(() => { const n = PV().querySelector('.sort-note'); return n ? n.textContent : null; })()`), 'Sorted by Score (0 to 100), highest first. The dates are not in date order.');
+  check('and the timeline in it has no line joining the moments', await ev(`(() => { const t = PV().querySelector('.timeline'); return [t.classList.contains('ranked'), PV().querySelectorAll('.timeline .cal').length]; })()`), [true, 3]);
   await step('look');
   await click('[data-key="results:list"]'); await settle();
   check('with another layout the part is not offered, and the value stays in the file', [await ev(`!!document.querySelector('[data-section=results] [data-part=when]')`), (await draft()).results.fields.when], [false, 'start']);

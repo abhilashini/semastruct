@@ -294,6 +294,9 @@
 [data-size="small"] .app .card:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
 [data-size="small"] .app .card:not(:has(img)) .card-body { grid-column: 1; }
 .app .list:has(.has-pic) { border-top: 0; }
+/* how the results are ordered, in one quiet line */
+.sort-note { display: flex; align-items: center; gap: 7px; margin: 0 0 var(--res-gap); font-size: .82em; color: var(--muted); }
+.sort-note .ico { width: 1.1em; height: 1.1em; color: var(--ink); }
 /* timeline: a line that runs from marker to marker. A date and a time make each marker a little calendar page; without them it is a line of dots. */
 .timeline { list-style: none; margin: 0; padding: 0; display: grid; --mark: 22px; }
 .timeline.dated { --mark: var(--tile); }
@@ -306,6 +309,9 @@
 .moment .track::after { content: ""; position: absolute; left: 50%; top: calc(var(--mark-h, 18px) + 6px); bottom: 6px; border-left: 2px dotted color-mix(in srgb, var(--ink) 40%, transparent); transform: translateX(-1px); }
 .timeline.dated { --mark-h: calc(var(--tile) * .92); }
 .moment:last-child .track::after { display: none; }
+.timeline.ranked .track::after { display: none; }
+.timeline.ranked .moment-body { padding-bottom: var(--res-gap); }
+.timeline.ranked .moment:last-child .moment-body { padding-bottom: 0; }
 .dot { width: 12px; height: 12px; margin-top: 5px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper-card); }
 .dot.first { background: var(--ink); }
 .cal { display: grid; grid-template-rows: auto 1fr; width: var(--tile); height: calc(var(--tile) * .92); box-sizing: border-box; overflow: hidden; border: 1.5px solid var(--ink); border-radius: var(--radius-s); background: var(--paper-card); text-align: center; }

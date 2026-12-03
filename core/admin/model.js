@@ -180,7 +180,7 @@ export const removeFilter = (/** @type {any} */ config, /** @type {number} */ in
   });
 
 /** Set the sort, or pass undefined to remove it. */
-export const setSort = (/** @type {any} */ config, /** @type {{path: string, dir?: string} | undefined} */ sort) =>
+export const setSort = (/** @type {any} */ config, /** @type {{path: string, dir?: string, label?: string} | undefined} */ sort) =>
   withTransform(config, (t) => {
     const { sort: _s, ...rest } = t;
     return sort ? { ...rest, sort } : rest;

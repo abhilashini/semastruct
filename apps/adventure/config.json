@@ -75,7 +75,8 @@
   "transform": {
     "sort": {
       "path": "distance_m",
-      "dir": "asc"
+      "dir": "asc",
+      "label": "Distance in metres"
     },
     "limit": 8
   },

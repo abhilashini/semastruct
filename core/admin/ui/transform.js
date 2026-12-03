@@ -37,11 +37,17 @@ export function renderTransform(state, ctx = {}) {
   });
   const current = t.sort ? `${t.sort.path}|${t.sort.dir ?? 'asc'}` : '';
   const known = orders.some((o) => o.value === current);
+  /** The sort for a choice such as "score|desc", with the field's plain name so visitors can be told how it is ordered. @param {string} v */
+  const sortOf = (v) => {
+    const path = v.slice(0, v.lastIndexOf('|'));
+    const label = choices.find((c) => c.value === path)?.label;
+    return { path, dir: v.slice(v.lastIndexOf('|') + 1), ...(label ? { label } : {}) };
+  };
   const first = pick('Which results first?', [
     { value: '', label: 'As the source gives them' },
     ...(current && !known ? [{ value: current, label: `${t.sort.path} (your own)` }] : []),
     ...orders,
-  ], current, (v) => change((c) => setSort(c, v ? { path: v.slice(0, v.lastIndexOf('|')), dir: v.slice(v.lastIndexOf('|') + 1) } : undefined), 'structure'));
+  ], current, (v) => change((c) => setSort(c, v ? sortOf(v) : undefined), 'structure'));
   const limit = textField({
     label: 'How many items should be shown?', type: 'number', value: t.limit ?? '', hint: 'Fewer is kinder. Leave empty to show all of them.',
     onInput: (v) => { const n = Number(v); change((c) => setLimit(c, v.trim() !== '' && Number.isInteger(n) && n > 0 ? n : undefined)); },
