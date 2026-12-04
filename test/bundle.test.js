@@ -8,7 +8,8 @@ import { blankConfig, setIn } from '../core/admin/model.js';
 
 const providers = providerParams();
 const opts = { providers };
-const appsDir = new URL('../apps/', import.meta.url);
+// The sample apps in test/fixtures/apps (an API app with a sort, one without, and a matrix app), so this holds whatever apps/ contains.
+const appsDir = new URL('./fixtures/apps/', import.meta.url);
 const repoApps = readdirSync(appsDir, { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(new URL(`${d.name}/config.json`, appsDir)))
   .map((d) => {
@@ -20,8 +21,8 @@ const repoApps = readdirSync(appsDir, { withFileTypes: true })
 const matrixConfig = () => ({ ...blankConfig(), data_source: { type: 'local_matrix', file: 'matrix.json' } });
 const matrix = { parts: [{ id: 'a', text: 'Hello {{topic}}.' }] };
 
-test('Property 1: every repo app survives state -> bundle -> parse unchanged', () => {
-  assert.ok(repoApps.length >= 1);
+test('Property 1: every sample app survives state -> bundle -> parse unchanged', () => {
+  assert.deepEqual(repoApps.map((a) => a.name).sort(), ['adventure', 'star', 'workout']);
   for (const { name, config, matrix: m } of repoApps) {
     const state = setIn(config, ['title'], config.title); // pass through the model, a no-op edit
     const made = makeBundle(state, m, opts);

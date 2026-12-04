@@ -1,5 +1,5 @@
-// Acceptance test for the guided editor: rebuild apps/adventure from a blank app, using only the form,
-// one step at a time, the way a person would. Then diff the result against the real apps/adventure.
+// Acceptance test for the guided editor: rebuild the adventure sample (test/fixtures/apps/adventure) from a blank app, using only the form,
+// one step at a time, the way a person would. Then diff the result against that sample. It needs no app in apps/.
 // Every control it touches must be visible on the current step. Makes no real searches and writes nothing.
 //   npm run e2e:adventure
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const port = await freePort();
 const server = startServer({ cwd: ROOT, port });
 const { check, failures } = checker();
-const target = JSON.parse(readFileSync(`${ROOT}/apps/adventure/config.json`, 'utf8'));
+const target = JSON.parse(readFileSync(`${ROOT}/test/fixtures/apps/adventure/config.json`, 'utf8'));
 let b;
 let crashed = false;
 try {
@@ -92,10 +92,10 @@ try {
   await ev(`document.querySelector('[data-section=look] [data-key="results:list"]').click()`);
   await settle();
 
-  console.log('Publish: checks, then compare with apps/adventure');
+  console.log('Publish: checks, then compare with the adventure sample');
   await step('publish');
   const built = await draft();
-  check('the form built apps/adventure (its id comes from its name, and its questions are compared by position)', canonicalIds({ ...built, id: target.id }), canonicalIds(target));
+  check('the form built the adventure sample (its id comes from its name, and its questions are compared by position)', canonicalIds({ ...built, id: target.id }), canonicalIds(target));
   check('the checklist says everything checks out', await ev('document.querySelector(".checklist .sub")?.textContent'), 'Everything checks out.');
   check('live validation says valid', await ev('document.getElementById("validity").textContent'), '✓ All good');
   check('the preview asks the three questions', await ev('PV().querySelectorAll(".field").length'), 3);

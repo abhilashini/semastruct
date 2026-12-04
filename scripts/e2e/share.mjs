@@ -9,6 +9,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 // Runs in a temporary copy, with an example app of its own (made from a sample in test/fixtures/apps) for the app with no sort.
 const work = tempProject(ROOT);
 addExample(work, 'workout', { id: 'share-example', title: 'Share example' });
+addExample(work, 'adventure', { id: 'share-adventure', title: 'Share adventure' });
 const port = await freePort();
 const server = startServer({ cwd: work, port });
 const { check, failures } = checker();
@@ -18,7 +19,7 @@ try {
   b = await openBrowser({ width: 900, height: 1000 });
   const { ev, go, waitFor, send } = b;
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__calls = []; const f = window.fetch; window.fetch = (u, ...r) => { if (String(u).startsWith('/api/proxy')) { window.__calls.push(String(u)); return Promise.resolve(new Response(JSON.stringify({ items: [{ name: 'Cubbon Park', distance_m: 743, osm: 'way/1' }], meta: {} }), { status: 200 })); } return f(u, ...r); };` });
-  const base = `http://localhost:${port}/apps/adventure/`;
+  const base = `http://localhost:${port}/apps/share-adventure/`;
   const settle = () => sleep(500);
   const chips = () => ev(`[...document.querySelectorAll('.chosen .pick')].map(b => b.textContent)`);
   await go(base); await waitFor('document.querySelector("form")');

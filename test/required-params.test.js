@@ -52,11 +52,11 @@ test('a local matrix app has no provider rules to meet', () => {
   assert.deepEqual(needs(config), []);
 });
 
-test('the three real apps in the repo still validate under the stricter rules', async () => {
+test('the sample API apps still validate under the stricter rules', async () => {
   const { readdirSync, readFileSync, existsSync } = await import('node:fs');
-  const dir = new URL('../apps/', import.meta.url);
+  const dir = new URL('./fixtures/apps/', import.meta.url);
   const apps = readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(new URL(`${d.name}/config.json`, dir)));
-  assert.ok(apps.length >= 3);
+  assert.deepEqual(apps.map((d) => d.name).sort(), ['adventure', 'star', 'workout']);
   for (const d of apps) {
     const config = JSON.parse(readFileSync(new URL(`${d.name}/config.json`, dir), 'utf8'));
     if (config.data_source.type !== 'api') continue;

@@ -15,6 +15,8 @@ execFileSync('rsync', ['-a', '--exclude', '.git', '--exclude', 'node_modules', '
 // The app this script clicks is its own: made in the temporary copy from a sample in test/fixtures/apps, so no real app is needed.
 const EXAMPLE = 'Example for the library check';
 addExample(work, 'workout', { id: 'library-example', title: EXAMPLE });
+const REMOVABLE = 'Example to remove';
+addExample(work, 'workout', { id: 'library-removable', title: REMOVABLE });
 const projectTitles = JSON.parse(readFileSync(join(work, 'apps/index.json'), 'utf8')).apps.map((a) => a.title);
 const port = await freePort();
 const server = startServer({ cwd: work, port });
@@ -167,13 +169,13 @@ try {
   console.log('deleting an example (only on the local dev server)');
   await ev(`document.querySelector('[data-action="home"]')?.click()`); await sleep(200);
   const exampleMenu = (title) => `${tile(title)}.querySelector('.tile-menu button')`;
-  check('an example has a Delete from the project item, and a saved app keeps its own menu', [await ev(`${exampleMenu('Get recipes')}.textContent`), await ev(`[...[...document.querySelectorAll('#library .app-row')].find(r => r.querySelector('.tag').textContent === 'Saved here').querySelectorAll('.tile-menu button')].map(b => b.textContent)`)], ['Delete from the project', ['Duplicate', 'Delete']]);
-  await ev(`${exampleMenu('Get recipes')}.click()`); await sleep(100);
-  check('the first press only asks', [await ev(`${exampleMenu('Get recipes')}.textContent`), existsSync(join(work, 'apps/get-recipes/config.json'))], ['Really delete?', true]);
-  await ev(`${exampleMenu('Get recipes')}.click()`); await sleep(600);
+  check('an example has a Delete from the project item, and a saved app keeps its own menu', [await ev(`${exampleMenu(REMOVABLE)}.textContent`), await ev(`[...[...document.querySelectorAll('#library .app-row')].find(r => r.querySelector('.tag').textContent === 'Saved here').querySelectorAll('.tile-menu button')].map(b => b.textContent)`)], ['Delete from the project', ['Duplicate', 'Delete']]);
+  await ev(`${exampleMenu(REMOVABLE)}.click()`); await sleep(100);
+  check('the first press only asks', [await ev(`${exampleMenu(REMOVABLE)}.textContent`), existsSync(join(work, 'apps/library-removable/config.json'))], ['Really delete?', true]);
+  await ev(`${exampleMenu(REMOVABLE)}.click()`); await sleep(600);
   const listed = JSON.parse(readFileSync(join(work, 'apps/index.json'), 'utf8')).apps.map((a) => a.id);
-  check('the second press moves the folder to apps/.trash/ and takes it off the list, here and on disk', [(await tiles()).includes('Get recipes'), existsSync(join(work, 'apps/get-recipes')), existsSync(join(work, 'apps/.trash/get-recipes/config.json')), listed.includes('get-recipes'), listed.length > 0], [false, false, true, false, true]);
-  check('the message says where it went', (await status()).includes('apps/.trash/get-recipes'), true);
+  check('the second press moves the folder to apps/.trash/ and takes it off the list, here and on disk', [(await tiles()).includes(REMOVABLE), existsSync(join(work, 'apps/library-removable')), existsSync(join(work, 'apps/.trash/library-removable/config.json')), listed.includes('library-removable'), listed.length > 0], [false, false, true, false, true]);
+  check('the message says where it went', (await status()).includes('apps/.trash/library-removable'), true);
   console.log('My apps and the editor have their own addresses');
   const where = () => ev('[document.body.dataset.screen, location.pathname + location.hash]');
   await ev(`document.querySelector('[data-action="new"]').click()`).catch(() => {}); await sleep(300);

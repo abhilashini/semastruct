@@ -122,11 +122,14 @@ test('manifest: missing file reads as empty; a corrupt one is never overwritten'
   assert.throws(() => readManifest(apps), /"apps" list/);
 });
 
-test('the repo manifest lists every repo app', async () => {
-  const appsDir = new URL('../apps', import.meta.url).pathname;
-  const listed = readManifest(appsDir).apps.map((a) => a.id).sort();
-  const present = (await validateApps(appsDir)).map((r) => r.app).sort();
+test('the manifest lists every app the generator wrote, and nothing else', async () => {
+  const { apps } = sandbox();
+  generateApp(apps, { config: workout }, opts);
+  generateApp(apps, { config: { ...workout, id: 'second', title: 'Second' } }, opts);
+  const listed = readManifest(apps).apps.map((a) => a.id).sort();
+  const present = (await validateApps(apps)).map((r) => r.app).sort();
   assert.deepEqual(listed, present);
+  assert.deepEqual(listed, ['second', 'workout']);
 });
 test('an app with a drawing as its cover gets that drawing as its thumbnail; any other app has none', () => {
   const dir = mkdtempSync(join(tmpdir(), 'semastruct-thumb-'));

@@ -11,6 +11,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 // Runs in a temporary copy, with a matrix app of its own (made from a sample in test/fixtures/apps) for the checks on a file of written replies.
 const work = tempProject(ROOT);
 addExample(work, 'star', { id: 'looks-matrix', title: 'Looks matrix example' });
+addExample(work, 'adventure', { id: 'looks-adventure', title: 'Looks adventure example' });
 const shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
 if (shots) mkdirSync(shots, { recursive: true });
 const port = await freePort();
@@ -24,7 +25,7 @@ try {
   const { ev, go, waitFor, send } = b;
   // The page reads its theme from the URL hash, so one app can be shown in every look. Keys starting with __ change the app itself.
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const f = window.fetch; window.fetch = async (u, ...r) => { const res = await f(u, ...r); if (!String(u).endsWith('config.json') || !location.hash) return res; const c = await res.json(); const t = JSON.parse(decodeURIComponent(location.hash.slice(1))); if (t.__results) c.results.layout = t.__results; if (t.__phrases) c.questions.forEach((q, i) => { q.phrase = t.__phrases[i]; }); if (t.__quote) c.quote = t.__quote; for (const k of Object.keys(t)) if (k.startsWith('__')) delete t[k]; c.theme = t; return new Response(JSON.stringify(c), { status: 200 }); }; })();` });
-  const open = async (theme, name, app = 'adventure', width = 1200) => {
+  const open = async (theme, name, app = 'looks-adventure', width = 1200) => {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
     await go(`http://localhost:${port}/apps/${app}/#${encodeURIComponent(JSON.stringify(theme))}`, 300);
     await send('Page.reload'); await sleep(700);
@@ -67,9 +68,9 @@ try {
   check('the cover goes on the side that was asked for', [L['cover-left'].frame, L['cover-right'].frame, L['cover-left'].cover], ['l-frame left', 'l-frame right', 'meditating']);
   check('beside and duotone have a results pane, with the drawing shown before there are results', [L.beside.beside, L.duo ?? L.duotone.duo, await (async () => { await open({ ...base, layout: 'beside', cover: 'running' }); return ev(`document.querySelectorAll('.aside .empty-art img').length`); })()], [true, true, 1]);
   check('stack stays narrow and the wide layouts use more of the page', L.stack.w < L.beside.w && L.beside.w <= 1080 + 2, true);
-  await open({ ...base, layout: 'cover-left' }, 'phone-cover', 'adventure', 390);
+  await open({ ...base, layout: 'cover-left' }, 'phone-cover', 'looks-adventure', 390);
   check('on a phone every layout is one column and the picture becomes a banner', [await ev(`getComputedStyle(document.querySelector('.l-frame')).gridTemplateColumns.split(' ').length`), await ev(`Math.round(document.querySelector('.cover').getBoundingClientRect().height)`) < 260], [1, true]);
-  await open({ ...base, layout: 'duotone' }, null, 'adventure', 390);
+  await open({ ...base, layout: 'duotone' }, null, 'looks-adventure', 390);
   check('the two tones stack on a phone', await ev(`getComputedStyle(document.querySelector('.l-duo')).gridTemplateColumns.split(' ').length`), 1);
 
   console.log('size, and the poster voice');
@@ -199,7 +200,7 @@ try {
   check('with results beside, picking from the dropdowns shows the results by themselves', await ev(`[document.querySelectorAll('.aside .response > *').length > 0, document.querySelector('button.primary').hidden]`), [true, true]);
   await open({ ...base, structure: 'compact', layout: 'duotone' }, 'compact-duotone', 'looks-matrix');
   check('on the coloured half the dropdown is still clearly a box with readable words', await ev(`(() => { const s = document.querySelector('.compact-select'); const c = getComputedStyle(s); return [c.color === getComputedStyle(document.querySelector('.duo-form')).color, parseFloat(c.borderTopWidth) >= 1.5, Math.round(s.getBoundingClientRect().width) > 200]; })()`), [true, true, true]);
-  check('a text question is still a text box when the others are dropdowns', await (async () => { await open({ ...base, structure: 'compact' }, null, 'adventure'); return ev(`[document.querySelectorAll('input[type=text]').length, document.querySelectorAll('select.compact-select').length]`); })(), [1, 2]);
+  check('a text question is still a text box when the others are dropdowns', await (async () => { await open({ ...base, structure: 'compact' }, null, 'looks-adventure'); return ev(`[document.querySelectorAll('input[type=text]').length, document.querySelectorAll('select.compact-select').length]`); })(), [1, 2]);
   console.log('results beside the questions');
   await open({ ...base, layout: 'beside', structure: 'index', cover: 'running' }, 'beside-star', 'looks-matrix');
   check('a matrix app with results beside has nothing to press', await ev(`document.querySelector('button.primary').hidden`), true);

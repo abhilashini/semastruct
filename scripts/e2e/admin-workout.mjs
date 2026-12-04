@@ -160,7 +160,7 @@ try {
   check('index.html is identical apart from the <title>', norm(readFileSync(join(dir, 'index.html'), 'utf8'), APP.title), norm(readFileSync(join(reference, 'apps/workout/index.html'), 'utf8'), repoWorkout.title));
   const manifest = JSON.parse(readFileSync(join(work, 'apps/index.json'), 'utf8')).apps;
   const listed = manifest.map((a) => a.id);
-  check('the manifest lists the new app once, next to the others', [listed.length > 1, listed.includes(APP.id), listed.filter((id) => id === APP.id).length], [true, true, 1]);
+  check('the manifest lists the new app, once', [listed.includes(APP.id), listed.filter((id) => id === APP.id).length], [true, 1]);
   check('npm run validate passes on the result', spawnSync('node', ['scripts/validate-config.js'], { cwd: work, encoding: 'utf8' }).status, 0);
 
   console.log('8. the generated app and the home page');
@@ -173,10 +173,10 @@ try {
     console.log('    first results:', JSON.stringify(await ev('[...document.querySelectorAll(".card h3")].slice(0, 3).map(h => h.textContent)')));
     if (process.env.E2E_SHOT) await b.screenshot(process.env.E2E_SHOT);
   }
-  await go(`${base}/`); await waitFor('document.querySelectorAll("#apps li").length > 1');
+  await go(`${base}/`); await waitFor('document.querySelectorAll("#apps li").length > 0');
   const titles = await ev('[...document.querySelectorAll("#apps a strong")].map(s => s.textContent)');
   const paths = await ev('[...document.querySelectorAll("#apps a")].map(a => new URL(a.href).pathname)');
-  check('the home page lists the new app, next to the others', [titles.includes(APP.title), titles.length > 1], [true, true]);
+  check('the home page lists the new app', titles.includes(APP.title), true);
   check('...and its link opens its folder', paths.includes(`/apps/${APP.id}/`), true);
 
   console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');

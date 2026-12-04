@@ -1,0 +1,86 @@
+{
+  "id": "adventure",
+  "title": "Micro Adventure Planner",
+  "description": "Find places nearby that match your vibe and time you can spare for the activity.",
+  "questions": [
+    {
+      "id": "city",
+      "type": "text",
+      "label": "Which city are you in?",
+      "required": true,
+      "placeholder": "e.g. London"
+    },
+    {
+      "id": "vibe",
+      "type": "single",
+      "label": "What kind of outing?",
+      "options": [
+        {
+          "label": "Calm",
+          "maps_to": "leisure=park"
+        },
+        {
+          "label": "Foodie",
+          "maps_to": "amenity=cafe"
+        },
+        {
+          "label": "Cultural",
+          "maps_to": "tourism=museum"
+        },
+        {
+          "label": "Scenic",
+          "maps_to": "tourism=viewpoint"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "time",
+      "type": "single",
+      "label": "How much time do you have?",
+      "options": [
+        {
+          "label": "Under an hour",
+          "maps_to": 1500
+        },
+        {
+          "label": "A few hours",
+          "maps_to": 5000
+        },
+        {
+          "label": "All day",
+          "maps_to": 15000
+        }
+      ],
+      "required": true
+    }
+  ],
+  "data_source": {
+    "type": "api",
+    "provider": "places",
+    "params": {
+      "city": "{{city}}",
+      "tag": "{{vibe}}",
+      "radius_m": "{{time}}"
+    }
+  },
+  "results": {
+    "layout": "list",
+    "fields": {
+      "title": "name",
+      "subtitle": "{{distance_m}} m away",
+      "link": "https://www.openstreetmap.org/{{osm}}"
+    }
+  },
+  "transform": {
+    "sort": {
+      "path": "distance_m",
+      "dir": "asc",
+      "label": "Distance in metres"
+    },
+    "limit": 8
+  },
+  "theme": {
+    "accent": "mist"
+  }
+}

@@ -1,11 +1,17 @@
 // Checks the admin's shell in a real browser: two screens (My apps, the editor), a top bar that stays put, a rail of steps, a step that scrolls on its
 // own, a preview window that opens where it helps, and how it all folds on a narrow screen. Makes no real searches and writes nothing.
 //   npm run e2e:layout
+import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { addExample, tempProject } from './example-apps.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+// Runs in a temporary copy with ten example apps of its own (made from the samples in test/fixtures/apps): My apps needs enough cards to scroll,
+// and that must not depend on how many apps the project holds.
+const work = tempProject(ROOT);
+for (let i = 1; i <= 10; i++) addExample(work, ['workout', 'star', 'adventure'][i % 3], { id: `layout-example-${i}`, title: `Layout example ${i}` });
 const port = await freePort();
-const server = startServer({ cwd: ROOT, port });
+const server = startServer({ cwd: work, port });
 const { check, failures } = checker();
 let b;
 try {
@@ -79,4 +85,4 @@ try {
   check('the step still scrolls on its own and the top bar stays', await ev(`(() => { const e = document.getElementById('editor'); e.scrollTop = 300; return e.scrollTop > 0 && document.querySelector('.top').getBoundingClientRect().top === 0; })()`), true);
   console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');
   process.exitCode = failures() ? 1 : 0;
-} catch (e) { console.log('FAILED', e.message, '\n', b?.errors.join('\n') ?? ''); process.exitCode = 1; } finally { b?.close(); server.kill(); }
+} catch (e) { console.log('FAILED', e.message, '\n', b?.errors.join('\n') ?? ''); process.exitCode = 1; } finally { b?.close(); server.kill(); rmSync(work, { recursive: true, force: true }); }

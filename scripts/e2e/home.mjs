@@ -1,11 +1,16 @@
 // Checks the front door in a real browser: a card for every app, a quiet pattern when an app has no picture, a picture only when it is a safe
 // one, a way into the admin, and a layout that holds on a phone. Makes no real searches and writes nothing.
 //   npm run e2e:home
+import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { addExample, tempProject } from './example-apps.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+// Runs in a temporary copy with five example apps of its own (made from the samples in test/fixtures/apps), so it needs no app in apps/.
+const work = tempProject(ROOT);
+for (const [i, kind] of ['workout', 'star', 'adventure', 'workout', 'star'].entries()) addExample(work, /** @type {any} */ (kind), { id: `home-example-${i + 1}`, title: `Home example ${i + 1}` });
 const port = await freePort();
-const server = startServer({ cwd: ROOT, port });
+const server = startServer({ cwd: work, port });
 const { check, failures } = checker();
 let b;
 try {
@@ -30,4 +35,4 @@ try {
   check('on a phone the cards stack in one column and nothing scrolls sideways', await ev(`[new Set([...document.querySelectorAll('#apps li')].map((l) => Math.round(l.getBoundingClientRect().left))).size, document.documentElement.scrollWidth <= window.innerWidth]`), [1, true]);
   console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');
   process.exitCode = failures() ? 1 : 0;
-} catch (e) { console.log('FAILED', e.message, '\n', b?.errors.join('\n') ?? ''); process.exitCode = 1; } finally { b?.close(); server.kill(); }
+} catch (e) { console.log('FAILED', e.message, '\n', b?.errors.join('\n') ?? ''); process.exitCode = 1; } finally { b?.close(); server.kill(); rmSync(work, { recursive: true, force: true }); }

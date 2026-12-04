@@ -17,9 +17,9 @@ function appsDir(apps) {
   return dir;
 }
 
-test('the repo apps are all valid', async () => {
-  const results = await validateApps(new URL('../apps', import.meta.url).pathname);
-  assert.ok(results.length >= 1);
+test('the sample apps are all valid (the apps in the repo are checked by npm run validate)', async () => {
+  const results = await validateApps(new URL('./fixtures/apps', import.meta.url).pathname);
+  assert.deepEqual(results.map((r) => r.app).sort(), ['adventure', 'star', 'workout']);
   assert.deepEqual(results.flatMap((r) => r.problems), []);
 });
 
