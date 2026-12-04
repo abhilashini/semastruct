@@ -61,7 +61,7 @@
     "layout": "timeline",
     "fields": {
       "title": "when",
-      "body": "Score {{score}} out of 100. {{credit}}",
+      "body": "Score {{score}} out of 100.",
       "subtitle": "reason",
       "when": "start"
     }

@@ -16,11 +16,6 @@
       "description": "Given a category, find recipes in that category"
     },
     {
-      "id": "git-rescue-v1",
-      "title": "Git rescue v1",
-      "description": "Share what went wrong in git and whether changes have been pushed. Get back the safest fix for the situation."
-    },
-    {
       "id": "memory-tricks",
       "title": "Memory tricks"
     },
@@ -36,28 +31,8 @@
       "image": "/core/covers/running.svg"
     },
     {
-      "id": "pick-a-workout",
-      "title": "Pick a workout",
-      "description": "Want to exercise but unable to decide? Try this to narrow down your choices and get started."
-    },
-    {
-      "id": "resume-star-v1",
-      "title": "Resume Star v1",
-      "description": "Given a sentence rewrite it in STAR format"
-    },
-    {
-      "id": "star",
-      "title": "STAR Answer Coach",
-      "description": "Pick the kind of question and how senior you are, and get a structure for a STAR answer."
-    },
-    {
-      "id": "workout",
+      "id": "workout-picker",
       "title": "Workout picker",
-      "description": "Tell us how you feel and get workout videos that fit."
-    },
-    {
-      "id": "workout-admin",
-      "title": "Workout picker (Admin UI version)",
       "description": "Tell us how you feel and get workout videos that fit."
     }
   ]

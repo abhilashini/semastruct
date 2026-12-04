@@ -1,11 +1,13 @@
 {
-  "id": "pick-a-workout",
-  "title": "Pick a workout",
+  "id": "workout-picker",
+  "title": "Workout picker",
+  "description": "Tell us how you feel and get workout videos that fit.",
   "questions": [
     {
-      "id": "how_is_your_energy",
+      "id": "energy",
       "type": "single",
       "label": "How is your energy?",
+      "required": true,
       "options": [
         {
           "label": "Drained",
@@ -19,13 +21,13 @@
           "label": "Fired up",
           "maps_to": "intense"
         }
-      ],
-      "required": true
+      ]
     },
     {
-      "id": "what_do_you_want_out_of_it",
+      "id": "goal",
       "type": "single",
       "label": "What do you want out of it?",
+      "required": true,
       "options": [
         {
           "label": "Relax",
@@ -43,11 +45,10 @@
           "label": "Flexibility",
           "maps_to": "stretching"
         }
-      ],
-      "required": true
+      ]
     },
     {
-      "id": "minutes_available",
+      "id": "minutes",
       "type": "slider",
       "label": "Minutes available",
       "min": 5,
@@ -59,6 +60,7 @@
       "id": "equipment",
       "type": "single",
       "label": "Equipment",
+      "default": "None",
       "options": [
         {
           "label": "None",
@@ -67,10 +69,6 @@
         {
           "label": "Dumbbells",
           "maps_to": "dumbbell"
-        },
-        {
-          "label": "Water bottles",
-          "maps_to": "water bottle"
         }
       ]
     }
@@ -79,7 +77,8 @@
     "type": "api",
     "provider": "youtube",
     "params": {
-      "q": "{{how_is_your_energy}} {{what_do_you_want_out_of_it}} {{equipment}} {{minutes_available}} minute workout"
+      "q": "{{energy}} {{goal}} {{equipment}} {{minutes}} minute workout",
+      "maxResults": 9
     }
   },
   "results": {
@@ -91,14 +90,13 @@
       "link": "https://www.youtube.com/watch?v={{id.videoId}}"
     }
   },
-  "description": "Want to exercise but unable to decide? Try this to narrow down your choices and get started.",
-  "transform": {
-    "limit": 9
-  },
   "theme": {
-    "structure": "stepper",
+    "accent": "tangerine",
     "layout": "beside",
-    "accent": "matcha",
+    "structure": "stepper",
     "mode": "light"
+  },
+  "transform": {
+    "limit": 6
   }
 }
