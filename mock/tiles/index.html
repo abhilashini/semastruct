@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tile mock (throwaway)</title>
+<style>
+/* Throwaway mock: how an app's card looks when it has no drawing. One file, no wiring.
+   ?v=a | b | c shows one letter treatment on the home and admin cards; ?v=sheet shows the 25 looks; no ?v shows a, b and c. */
+:root { --paper: #faf9f6; --card: #fff; --ink: #1f1d1a; --muted: #77736b; --line: #e9e5dc; --soft: #f3f1ec; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+.page { max-width: 1060px; margin: 0 auto; padding: 28px 28px 60px; }
+h2 { font-size: 1.05rem; margin: 40px 0 4px; } .sub { color: var(--muted); font-size: .88rem; margin: 0 0 16px; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.cards a { display: flex; flex-direction: column; height: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; text-decoration: none; color: inherit; }
+.body { display: grid; gap: 4px; padding: 16px 22px 22px; } .body strong { font-size: 1.08rem; } .body .muted { color: var(--muted); font-size: .92rem; }
+/* the accents the apps already use, with their brightness factor --b. --i is the accent's ink (deep) shade */
+[data-tint="lagoon"] { --a: #0d7a85; --i: #0a6a74; --b: 1; }
+[data-tint="tangerine"] { --a: #ff8a3d; --i: #a83d06; --b: 1.5; }
+[data-tint="blush"] { --a: #ffbfd0; --i: #b0244f; --b: 2.4; }
+[data-tint="mist"] { --a: #b9ccff; --i: #2c4cb0; --b: 2.4; }
+[data-tint="matcha"] { --a: #9ccb5c; --i: #4a7416; --b: 1.9; }
+.art { position: relative; display: block; height: 112px; overflow: hidden; --base: color-mix(in srgb, var(--a) calc(var(--b) * 9%), #fff); --tone: color-mix(in srgb, var(--a) calc(var(--b) * 17%), #fff); --soft-line: color-mix(in srgb, var(--i) 22%, transparent); background-color: var(--base); }
+/* five calm patterns: dots, zigzag and checker are quiet; rings and stripes are the cover art's own */
+.art[data-pat="dots"] { background-image: radial-gradient(circle, var(--soft-line) 1.1px, transparent 1.5px); background-size: 18px 18px; }
+.art[data-pat="zigzag"] { background-image: linear-gradient(135deg, var(--tone) 25%, transparent 25%), linear-gradient(225deg, var(--tone) 25%, transparent 25%), linear-gradient(315deg, var(--tone) 25%, transparent 25%), linear-gradient(45deg, var(--tone) 25%, transparent 25%); background-size: 28px 28px; background-position: -14px 0, -14px 0, 0 0, 0 0; }
+.art[data-pat="checker"] { background-image: conic-gradient(var(--tone) 25%, transparent 0 50%, var(--tone) 0 75%, transparent 0); background-size: 32px 32px; }
+.art[data-pat="rings"] { background-image: repeating-radial-gradient(circle at 82% 28%, transparent 0 13px, var(--soft-line) 13px 15px); }
+.art[data-pat="stripes"] { background-image: repeating-linear-gradient(45deg, var(--base) 0 12px, var(--tone) 12px 24px); }
+/* A: a filled rounded-square icon with one initial. B: the initial alone, large. C: no letter. */
+.v-a .mono { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 54px; height: 54px; border-radius: 15px; background: var(--i); color: #fff; font: 700 1.55rem/1 system-ui, sans-serif; z-index: 2; }
+.v-b .mono { position: absolute; inset: 0; display: grid; place-items: center; font: 800 3.4rem/1 system-ui, sans-serif; color: color-mix(in srgb, var(--i) 78%, transparent); z-index: 2; }
+.v-c .mono { display: none; }
+/* admin library card */
+.acards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.acard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.acard .abody { padding: 12px 16px 14px; display: grid; gap: 2px; } .acard small { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.acard b { font-size: 1rem; } .acard .id { color: var(--muted); font-size: .82rem; }
+.acard .btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; } .acard .btns span { border: 1px solid var(--line); border-radius: 999px; padding: 0 12px; font-size: .78rem; line-height: 22px; }
+.sheet { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; } .sheet .art { border-radius: 14px; border: 1px solid var(--line); height: 96px; }
+.label { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script>
+const TINTS = ['lagoon', 'tangerine', 'blush', 'mist', 'matcha'];
+const PATS = ['dots', 'zigzag', 'checker', 'rings', 'stripes'];
+/* A look from an app's place among the repo's apps sorted by id: the pattern steps every tile, and the tint steps with it,
+   so neighbours differ and the first 25 apps all have a different look. An app not in the list falls back to a hash. */
+const hash = (id) => { let n = 0; for (const ch of String(id)) n = (n * 31 + ch.codePointAt(0)) >>> 0; return n; };
+const look = (id, ids) => { const r = ids.includes(id) ? ids.indexOf(id) : hash(id); return { pat: PATS[r % 5], tint: TINTS[(2 * r + Math.floor(r / 5)) % 5] }; };
+const letter = (t) => ((String(t).match(/[\p{L}\p{N}]+/u) ?? ['\u2022'])[0][0] || '\u2022').toUpperCase();
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const art = (a, ids) => { const { tint, pat } = look(a.id, ids); return `<span class="art" data-tint="${tint}" data-pat="${pat}"><span class="mono">${esc(letter(a.title))}</span></span>`; };
+const home = (apps, ids) => `<ul class="cards">${apps.map((a) => `<li><a href="#">${art(a, ids)}<span class="body"><strong>${esc(a.title)}</strong>${a.description ? `<span class="muted">${esc(a.description)}</span>` : ''}</span></a></li>`).join('')}</ul>`;
+const admin = (apps, ids) => `<div class="acards">${apps.slice(0, 6).map((a, i) => `<div class="acard">${art(a, ids)}<div class="abody"><small>${i === 0 ? 'Unsaved work' : 'Saved here'}</small><b>${esc(a.title)}</b><span class="id">${esc(a.id)}</span><div class="btns"><span>Run</span><span>\u00b7\u00b7\u00b7</span></div></div></div>`).join('')}</div>`;
+const sheet = () => `<div class="sheet">${PATS.flatMap((p) => TINTS.map((t) => `<div><span class="art" data-tint="${t}" data-pat="${p}"></span><div class="label">${p} / ${t}</div></div>`)).join('')}</div>`;
+const NAMES = { a: 'A. A filled icon with one initial', b: 'B. One large initial, no container', c: 'C. Pattern only, no letter' };
+const SUB = { a: 'The usual "app icon" placeholder: a solid rounded square in the accent\'s deep shade, one initial in white.', b: 'The initial alone, in the accent\'s deep shade.', c: 'Nothing but the pattern. The name is right below.' };
+fetch('../../apps/index.json').then((r) => r.json()).then(({ apps }) => {
+  const ids = apps.map((a) => a.id).sort();
+  const q = new URLSearchParams(location.search).get('v');
+  const blocks = (q ? [q] : ['a', 'b', 'c']).map((v) => v === 'sheet' ? `<h2>The five patterns in the five tints (25 looks)</h2><p class="sub">The first 25 apps (sorted by id) each get a different one.</p>${sheet()}`
+    : `<div class="v-${v}"><h2>${NAMES[v]}</h2><p class="sub">${SUB[v]}</p>${home(apps, ids)}<h2 style="font-size:.92rem;margin-top:24px">Same tiles in the admin library</h2>${admin(apps, ids)}</div>`);
+  document.getElementById('page').innerHTML = blocks.join('');
+});
+</script>
+</body>
+</html>

@@ -35,7 +35,16 @@ try {
   const built = await tiles();
   check('every built-in app is a tile (apps added later may be there too)', ['Micro Adventure Planner', 'STAR Answer Coach', 'Workout picker', 'Workout picker (Admin UI version)'].every((t) => built.includes(t)), true);
   check('there are no "Open" or "Open copy" buttons any more', await ev('[...document.querySelectorAll("#library button")].some(b => /^Open/.test(b.textContent))'), false);
-  check('an example without a picture still has a card, with a blank thumbnail', await ev(`(() => { const r = ${tile('Workout picker')}; const art = r.querySelector('.art'); return [!!art, art.querySelector('img') === null, art.getBoundingClientRect().height > 40]; })()`), [true, true, true]);
+  check('an example without a picture still has a card, with a quiet pattern and no picture', await ev(`(() => { const r = ${tile('Workout picker')}; const art = r.querySelector('.art'); return [!!art, art.querySelector('img') === null, !!art.dataset.pat && !!art.dataset.tint, getComputedStyle(art).backgroundImage !== 'none', art.getBoundingClientRect().height > 40]; })()`), [true, true, true, true, true]);
+  check('and its pattern is the very one the home page shows for the same app (the real home page, in a hidden frame)', await ev(`new Promise((resolve) => {
+    const mine = (() => { const a = ${tile('Workout picker')}.querySelector('.art'); return [a.dataset.pat, a.dataset.tint]; })();
+    const f = document.createElement('iframe'); f.style.display = 'none'; f.src = '/'; document.body.append(f);
+    f.onload = () => setTimeout(() => {
+      const card = [...f.contentDocument.querySelectorAll('#apps li')].find((li) => li.querySelector('strong')?.textContent === 'Workout picker');
+      const a = card?.querySelector('.art'); f.remove();
+      resolve(!!a && !!a.dataset.pat && a.dataset.pat === mine[0] && a.dataset.tint === mine[1]);
+    }, 1200);
+  })`), true);
   check('a built-in tile has a Run link and a menu with only the project delete (the dev server is local here)', await ev(`(() => { const r = ${tile('Workout picker')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab')]; })()`), ['../../apps/workout/', true]);
   await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`);
   await waitFor('document.querySelector("[data-section=idea] input").value === "Workout picker"');

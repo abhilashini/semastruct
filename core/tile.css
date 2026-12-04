@@ -1,0 +1,13 @@
+/* The picture on an app's card when it has no drawing. Shared by the home page and the admin library, so both look the same.
+   A card's .art gets data-tint and data-pat from core/tile.js. Colours are the accents the apps use (see style.css); the deep shade is used only for the lines. */
+.art[data-tint][data-pat] { --base: color-mix(in srgb, var(--a) calc(var(--b) * 9%), #fff); --tone: color-mix(in srgb, var(--a) calc(var(--b) * 17%), #fff); --mark: color-mix(in srgb, var(--i) 22%, transparent); background-color: var(--base); background-image: none; }
+.art[data-tint="lagoon"] { --a: #0d7a85; --i: #0a6a74; --b: 1; }
+.art[data-tint="tangerine"] { --a: #ff8a3d; --i: #a83d06; --b: 1.5; }
+.art[data-tint="blush"] { --a: #ffbfd0; --i: #b0244f; --b: 2.4; }
+.art[data-tint="mist"] { --a: #b9ccff; --i: #2c4cb0; --b: 2.4; }
+.art[data-tint="matcha"] { --a: #9ccb5c; --i: #4a7416; --b: 1.9; }
+.art[data-tint][data-pat="dots"] { background-image: radial-gradient(circle, var(--mark) 1.1px, transparent 1.5px); background-size: 18px 18px; }
+.art[data-tint][data-pat="zigzag"] { background-image: linear-gradient(135deg, var(--tone) 25%, transparent 25%), linear-gradient(225deg, var(--tone) 25%, transparent 25%), linear-gradient(315deg, var(--tone) 25%, transparent 25%), linear-gradient(45deg, var(--tone) 25%, transparent 25%); background-size: 28px 28px; background-position: -14px 0, -14px 0, 0 0, 0 0; }
+.art[data-tint][data-pat="checker"] { background-image: conic-gradient(var(--tone) 25%, transparent 0 50%, var(--tone) 0 75%, transparent 0); background-size: 32px 32px; }
+.art[data-tint][data-pat="rings"] { background-image: repeating-radial-gradient(circle at 82% 28%, transparent 0 13px, var(--mark) 13px 15px); }
+.art[data-tint][data-pat="stripes"] { background-image: repeating-linear-gradient(45deg, var(--base) 0 12px, var(--tone) 12px 24px); }

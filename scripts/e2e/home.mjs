@@ -1,4 +1,4 @@
-// Checks the front door in a real browser: a card for every app, a letter tile when an app has no picture, a picture only when it is a safe
+// Checks the front door in a real browser: a card for every app, a quiet pattern when an app has no picture, a picture only when it is a safe
 // one, a way into the admin, and a layout that holds on a phone. Makes no real searches and writes nothing.
 //   npm run e2e:home
 import { fileURLToPath } from 'node:url';
@@ -20,8 +20,9 @@ try {
   check('every app has a card that opens it', ids, manifest);
   check('a card shows the title, and the description when there is one', await ev(`[...document.querySelectorAll('#apps li a')].every((a) => a.querySelector('strong').textContent.length > 0)`), true);
   check('an app with a safe picture shows it, once it has loaded', await ev(`new Promise((r) => { const i = document.querySelector('#apps li:nth-child(1) img'); if (!i) return r(false); i.complete ? r(i.naturalWidth > 0) : (i.onload = () => r(i.naturalWidth > 0), i.onerror = () => r(false)); })`), true);
-  check('an unsafe picture is ignored, and so is a missing one: both show a letter tile of the same size, and no picture', await ev(`(() => { const art = (n) => document.querySelector('#apps li:nth-child(' + n + ') .art'); const a = art(2), c = art(3); const letters = (el) => el.querySelector('.mono')?.textContent.length; return [a.querySelector('img') === null, c.querySelector('img') === null, letters(a) >= 1 && letters(a) <= 2, letters(c) >= 1 && letters(c) <= 2, Math.round(a.getBoundingClientRect().height), Math.round(c.getBoundingClientRect().height)]; })()`), [true, true, true, true, 112, 112]);
-  check('an app with a safe picture keeps its picture and gets no tile', await ev(`document.querySelector('#apps li:nth-child(1) .mono') === null`), true);
+  check('an unsafe picture is ignored, and so is a missing one: both show a quiet pattern of the same size, and no picture', await ev(`(() => { const art = (n) => document.querySelector('#apps li:nth-child(' + n + ') .art'); const a = art(2), c = art(3); const drawn = (el) => !!el.dataset.pat && !!el.dataset.tint && getComputedStyle(el).backgroundImage !== 'none'; return [a.querySelector('img') === null, c.querySelector('img') === null, drawn(a), drawn(c), Math.round(a.getBoundingClientRect().height), Math.round(c.getBoundingClientRect().height)]; })()`), [true, true, true, true, 112, 112]);
+  check('an app with a safe picture keeps its picture and gets no pattern', await ev(`(() => { const a = document.querySelector('#apps li:nth-child(1) .art'); return [a.dataset.pat === undefined, getComputedStyle(a).backgroundImage]; })()`), [true, 'none']);
+  check('neighbouring cards in a row never share a pattern', await ev(`(() => { const p = [...document.querySelectorAll('#apps li .art')].filter((a) => a.dataset.pat).map((a) => a.dataset.pat); return p.every((x, i) => i === 0 || x !== p[i - 1]); })()`), true);
   check('the way into the admin is there twice', await ev(`[...document.querySelectorAll('a[href="core/admin/"]')].map((a) => a.textContent.trim())`), ['Build an app', 'Build your own']);
   check('the page wears its own plain look, not an app\'s', await ev(`[document.documentElement.dataset.voice ?? null, getComputedStyle(document.body).backgroundColor]`), [null, 'rgb(250, 249, 246)']);
   check('cards sit in rows on a wide screen', await ev(`new Set([...document.querySelectorAll('#apps li')].map((l) => Math.round(l.getBoundingClientRect().top))).size < document.querySelectorAll('#apps li').length`), true);

@@ -24,12 +24,6 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .cards a:hover { border-color: var(--ink); transform: translateY(-2px); }
 .art { display: block; height: 112px; background: var(--soft); }
 .art img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.mono { display: grid; place-items: center; height: 100%; font: 700 2.7rem/1 ui-serif, Georgia, 'Iowan Old Style', serif; letter-spacing: .03em; }
-.mono[data-tint="lagoon"] { background: color-mix(in srgb, #0d7a85 15%, #fff); color: #0a6a74; }
-.mono[data-tint="tangerine"] { background: color-mix(in srgb, #ff8a3d 20%, #fff); color: #a83d06; }
-.mono[data-tint="blush"] { background: color-mix(in srgb, #ffbfd0 45%, #fff); color: #b0244f; }
-.mono[data-tint="mist"] { background: color-mix(in srgb, #b9ccff 42%, #fff); color: #2c4cb0; }
-.mono[data-tint="matcha"] { background: color-mix(in srgb, #9ccb5c 28%, #fff); color: #4a7416; }
 .body { display: grid; gap: 4px; padding: 16px 22px 22px; }
 .body strong { font-size: 1.08rem; }
 .body .muted { font-size: .92rem; }

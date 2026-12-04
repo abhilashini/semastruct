@@ -1,8 +1,9 @@
 // @ts-check
 // My apps. The apps you saved in this browser, and the examples that ship with the project, as cards. Click one to open it.
-// Run is on the card; Duplicate and Delete are in its menu. An example may have a picture; without one the card simply has a blank thumbnail.
+// Run is on the card; Duplicate and Delete are in its menu. An example may have a picture; without one the card shows the same quiet pattern as the home page.
 import { h } from '../../dom.js';
 import { safeImage } from '../../manifest.js';
+import { tileLook } from '../../tile.js';
 /** Close every open card menu. Called on any click elsewhere, and on Escape. */
 function closeMenus(/** @type {Element | null} */ except = null) {
   for (const menu of document.querySelectorAll('.tile-menu:not([hidden])')) {
@@ -25,6 +26,9 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus
  * }} o
  */
 export function renderLibrary({ saved, repo, currentId, onOpen, onOpenRepo, onDuplicate, onDelete, onDeleteRepo, stash, onOpenStash, onDropStash }) {
+  const projectIds = repo.map((a) => a.id);
+  /** The attributes core/tile.css draws a pattern from, the same as on the home page. @param {string} id */
+  const look = (id) => { const { pattern, tint } = tileLook(id, projectIds); return { 'data-pat': pattern, 'data-tint': tint }; };
   /** One card. `menu` is a list of [label, action, danger?]. */
   const card = (/** @type {{title: string, id: string, note?: string, tag: string, image?: string}} */ app, /** @type {string} */ runHref, /** @type {() => void} */ open, /** @type {[string, () => void, boolean?][]} */ menu, current = false, hint = '') => {
     const items = menu.map(([label, action, danger]) => {
@@ -51,7 +55,7 @@ export function renderLibrary({ saved, repo, currentId, onOpen, onOpenRepo, onDu
     const picture = safeImage(app.image);
     return h('li', { class: `app-row${current ? ' current' : ''}` },
       h('button', { type: 'button', class: 'app-main', 'aria-label': `Open ${app.title}${hint}`, onclick: open },
-        h('span', { class: 'art', 'aria-hidden': 'true' }, picture ? h('img', { src: picture, alt: '', loading: 'lazy' }) : null),
+        h('span', { class: 'art', 'aria-hidden': 'true', ...(picture ? {} : look(app.id)) }, picture ? h('img', { src: picture, alt: '', loading: 'lazy' }) : null),
         h('span', { class: 'tag' }, app.tag), h('strong', {}, app.title), h('span', { class: 'muted' }, app.note ?? app.id)),
       h('div', { class: 'app-side' },
         runHref ? h('a', { class: 'mini', href: runHref, target: '_blank', rel: 'noopener', 'aria-label': `Run ${app.title}` }, 'Run') : null,
