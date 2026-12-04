@@ -9,7 +9,7 @@ import { validateMatrix } from '../core/matrix.js';
 import { runApp } from '../core/run.js';
 import { providerParams } from '../api/_providers/index.js';
 
-const workout = () => JSON.parse(readFileSync(new URL('../apps/workout/config.json', import.meta.url), 'utf8'));
+const workout = () => JSON.parse(readFileSync(new URL('./fixtures/apps/workout/config.json', import.meta.url), 'utf8'));
 const check = (c) => validateConfig(c, { providers: providerParams() });
 
 test('presets are registered: 5 accents and 3 modes', () => {

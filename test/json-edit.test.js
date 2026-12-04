@@ -7,7 +7,7 @@ import { validateConfig } from '../core/validate.js';
 import { applyConfigText, applyTransformText, notDrawable, parseJson, toText } from '../core/admin/json-edit.js';
 import { blankConfig, setIn, updateQuestion, setProvider, addFilter } from '../core/admin/model.js';
 
-const workout = JSON.parse(readFileSync(new URL('../apps/workout/config.json', import.meta.url), 'utf8'));
+const workout = JSON.parse(readFileSync(new URL('./fixtures/apps/workout/config.json', import.meta.url), 'utf8'));
 
 test('parseJson returns the parser message on a syntax error', () => {
   assert.equal(parseJson('{"a":1}').ok, true);

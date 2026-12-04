@@ -1,6 +1,6 @@
 // Builds the STAR answer coach (a matrix app) from a blank app using only the admin, then generates it.
 //   npm run e2e:star                      in a temp copy of the repo; checks the result against the content below
-//   npm run e2e:star -- --into-repo       writes apps/star-answer-coach/ into THIS repo (apps/star is the committed copy)
+//   npm run e2e:star -- --into-repo       writes apps/star-answer-coach/ into THIS repo (a sample of it lives in test/fixtures/apps/star)
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -124,7 +124,7 @@ try {
   check('a conflict answer gets the steps, its advice, the warning, the level and the length', await ev(`[...PV().querySelectorAll('.response > *')].filter(e => !e.classList.contains('because')).map(e => e.className)`), ['block-steps', 'block-reco', 'block-warning', 'block-text', 'block-text']);
   check('and no longer repeats what was chosen next to each part', await ev(`PV().querySelectorAll('.because').length`), 0);
 
-  console.log(INTO_REPO ? '6. create apps/star in THIS repo' : '6. create apps/star (temp copy)');
+  console.log(INTO_REPO ? `6. create apps/${ID} in THIS repo` : `6. create apps/${ID} (temp copy)`);
   await click('.checklist .actions button', 'Create the app folder'); await sleep(1000);
   check('the folder was created', ((await q('#status')) ?? '').startsWith(`Created apps/${ID}/ (4 files).`), true);
   const dir = join(work, 'apps', ID);

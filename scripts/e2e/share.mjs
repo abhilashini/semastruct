@@ -2,10 +2,15 @@
 // and a link that carries the answers. The search is faked, so no real API is called and nothing is written.
 //   npm run e2e:share
 import { fileURLToPath } from 'node:url';
+import { rmSync } from 'node:fs';
 import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { addExample, tempProject } from './example-apps.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+// Runs in a temporary copy, with an example app of its own (made from a sample in test/fixtures/apps) for the app with no sort.
+const work = tempProject(ROOT);
+addExample(work, 'workout', { id: 'share-example', title: 'Share example' });
 const port = await freePort();
-const server = startServer({ cwd: ROOT, port });
+const server = startServer({ cwd: work, port });
 const { check, failures } = checker();
 let b;
 let crashed = false;
@@ -53,7 +58,7 @@ try {
   await send('Page.reload'); await sleep(900);
   check('another link gives its own answers', await chips(), ['Pune', 'Foodie', 'A few hours']);
   console.log('an app with no sort');
-  await go(`http://localhost:${port}/apps/workout/#answers=${encodeURIComponent(JSON.stringify({ energy: 'gentle', goal: 'relaxing', minutes: 20, equipment: 'no equipment' }))}`, 300);
+  await go(`http://localhost:${port}/apps/share-example/#answers=${encodeURIComponent(JSON.stringify({ energy: 'gentle', goal: 'relaxing', minutes: 20, equipment: 'no equipment' }))}`, 300);
   await send('Page.reload'); await sleep(900);
   check('its results show, with no stray "null" above them', [await ev(`document.querySelectorAll('.results article').length`), await ev(`document.querySelector('.results').textContent.includes('null')`)], [1, false]);
   check('and a line under them says where the data comes from, as a link', await ev(`(() => { const a = document.querySelector('.results .source-note a'); return [a?.textContent, a?.href, a?.rel]; })()`), ['Videos from YouTube', 'https://www.youtube.com/', 'noopener noreferrer']);
@@ -63,6 +68,7 @@ try {
 } finally {
   b?.close();
   server.kill();
+  rmSync(work, { recursive: true, force: true });
 }
 console.log(crashed || failures() ? `${failures()} FAILED${crashed ? ' (and the script stopped early)' : ''}` : 'ALL CHECKS PASSED', '| page errors:', b?.errors.length ? b.errors.join(' ') : 'none');
 process.exitCode = crashed || failures() ? 1 : 0;

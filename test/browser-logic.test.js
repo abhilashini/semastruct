@@ -10,7 +10,7 @@ import { decodeEntities } from '../api/_lib/provider.js';
 import { providerParams } from '../api/_providers/index.js';
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
-const workout = JSON.parse(readFileSync(new URL('../apps/workout/config.json', import.meta.url), 'utf8'));
+const workout = JSON.parse(readFileSync(new URL('./fixtures/apps/workout/config.json', import.meta.url), 'utf8'));
 
 const star = {
   parts: [
@@ -69,8 +69,8 @@ test('runApp: local_matrix loads the file next to the config and applies transfo
     requested = String(url);
     return new Response(JSON.stringify(star), { status: 200 });
   };
-  const items = await runApp(config, { situation_type: 'project', context: 'I shipped it', result_type: 'time', metric: '2x' }, { fetch: fetchFn, configUrl: 'http://localhost:3000/apps/star/config.json' });
-  assert.equal(requested, 'http://localhost:3000/apps/star/matrix.json');
+  const items = await runApp(config, { situation_type: 'project', context: 'I shipped it', result_type: 'time', metric: '2x' }, { fetch: fetchFn, configUrl: 'http://localhost:3000/apps/sample-matrix/config.json' });
+  assert.equal(requested, 'http://localhost:3000/apps/sample-matrix/matrix.json');
   assert.match(items[0].text, /I shipped it/);
 });
 

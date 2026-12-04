@@ -3,14 +3,18 @@
 // Makes no real searches and writes nothing.
 //   npm run e2e:looks              checks only
 //   npm run e2e:looks -- --shots /tmp/looks   also saves a screenshot per look
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { addExample, tempProject } from './example-apps.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+// Runs in a temporary copy, with a matrix app of its own (made from a sample in test/fixtures/apps) for the checks on a file of written replies.
+const work = tempProject(ROOT);
+addExample(work, 'star', { id: 'looks-matrix', title: 'Looks matrix example' });
 const shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
 if (shots) mkdirSync(shots, { recursive: true });
 const port = await freePort();
-const server = startServer({ cwd: ROOT, port });
+const server = startServer({ cwd: work, port });
 const { check, failures } = checker();
 const PHRASES = ['I am in', 'and I want', 'with'];
 let b;
@@ -174,9 +178,9 @@ try {
 
   console.log('the dropdown');
   const formHeight = () => ev(`Math.round(document.querySelector('.form').getBoundingClientRect().height)`);
-  await open({ ...base, structure: 'index' }, null, 'star');
+  await open({ ...base, structure: 'index' }, null, 'looks-matrix');
   const listHeight = await formHeight();
-  await open({ ...base, structure: 'compact' }, 'compact-star', 'star');
+  await open({ ...base, structure: 'compact' }, 'compact-star', 'looks-matrix');
   const dropHeight = await formHeight();
   check('every single-choice question is one dropdown, with its choices hidden and kept', await ev(`[...document.querySelectorAll('.field')].map((f) => [f.querySelectorAll('select.compact-select').length, getComputedStyle(f.querySelector('.choices')).display === 'none' && f.querySelector('.choices').getBoundingClientRect().height === 0, f.querySelectorAll('input[type=radio]').length, f.querySelectorAll('select option').length])`), [[1, true, 5, 6], [1, true, 3, 4], [1, true, 2, 3]]);
   check('the dropdown takes a fraction of the room a list of every choice does', [listHeight > dropHeight * 1.5, dropHeight < 420], [true, true]);
@@ -189,20 +193,20 @@ try {
   await ev(`(() => { const r = document.querySelectorAll('.field')[0].querySelectorAll('input[type=radio]')[3]; r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   check('a change made from outside (a link, a script) shows in the dropdown', await ev(`document.querySelectorAll('select')[0].value`), '3');
   check('the list of choices is readable on any look', await ev(`getComputedStyle(document.querySelector('.compact-select option')).color`), 'rgb(31, 29, 26)');
-  await open({ ...base, structure: 'compact', layout: 'beside', voice: 'studio' }, 'compact-beside', 'star');
+  await open({ ...base, structure: 'compact', layout: 'beside', voice: 'studio' }, 'compact-beside', 'looks-matrix');
   await ev(`for (const s of document.querySelectorAll('select')) { s.value = '1'; s.dispatchEvent(new Event('change', { bubbles: true })); }`);
   await waitFor(`document.querySelector('.aside .response')`, 5000);
   check('with results beside, picking from the dropdowns shows the results by themselves', await ev(`[document.querySelectorAll('.aside .response > *').length > 0, document.querySelector('button.primary').hidden]`), [true, true]);
-  await open({ ...base, structure: 'compact', layout: 'duotone' }, 'compact-duotone', 'star');
+  await open({ ...base, structure: 'compact', layout: 'duotone' }, 'compact-duotone', 'looks-matrix');
   check('on the coloured half the dropdown is still clearly a box with readable words', await ev(`(() => { const s = document.querySelector('.compact-select'); const c = getComputedStyle(s); return [c.color === getComputedStyle(document.querySelector('.duo-form')).color, parseFloat(c.borderTopWidth) >= 1.5, Math.round(s.getBoundingClientRect().width) > 200]; })()`), [true, true, true]);
   check('a text question is still a text box when the others are dropdowns', await (async () => { await open({ ...base, structure: 'compact' }, null, 'adventure'); return ev(`[document.querySelectorAll('input[type=text]').length, document.querySelectorAll('select.compact-select').length]`); })(), [1, 2]);
   console.log('results beside the questions');
-  await open({ ...base, layout: 'beside', structure: 'index', cover: 'running' }, 'beside-star', 'star');
+  await open({ ...base, layout: 'beside', structure: 'index', cover: 'running' }, 'beside-star', 'looks-matrix');
   check('a matrix app with results beside has nothing to press', await ev(`document.querySelector('button.primary').hidden`), true);
   await ev(`for (const f of document.querySelectorAll('.field')) { const i = f.querySelector('input'); i.click(); }`);
   await waitFor(`document.querySelector('.aside .response')`, 5000);
   check('results appear beside the questions as soon as they are answered', await ev(`[document.querySelectorAll('.aside .response > *').length > 0, document.querySelector('.empty-art') === null]`), [true, true]);
-  await open({ ...base, layout: 'duotone', structure: 'strip', voice: 'sans' }, 'duotone-star', 'star');
+  await open({ ...base, layout: 'duotone', structure: 'strip', voice: 'sans' }, 'duotone-star', 'looks-matrix');
   await ev(`for (const f of document.querySelectorAll('.field')) f.querySelector('input').click()`);
   await waitFor(`document.querySelector('.duo-res .response')`, 5000);
   check('and on the plain half of the two tones', await ev(`getComputedStyle(document.querySelector('.duo-res')).backgroundColor !== getComputedStyle(document.querySelector('.duo-form')).backgroundColor`), true);
@@ -255,6 +259,7 @@ try {
 } finally {
   b?.close();
   server.kill();
+  rmSync(work, { recursive: true, force: true });
 }
 console.log(crashed || failures() ? `${failures()} FAILED${crashed ? ' (and the script stopped early)' : ''}` : 'ALL CHECKS PASSED', '| page errors:', b?.errors.length ? b.errors.join(' ') : 'none');
 process.exitCode = crashed || failures() ? 1 : 0;

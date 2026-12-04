@@ -8,7 +8,7 @@ import { names } from '../core/registry.js';
 import { validateConfig } from '../core/validate.js';
 import { providerParams } from '../api/_providers/index.js';
 const adventure = () => JSON.parse(readFileSync(new URL('../apps/adventure/config.json', import.meta.url), 'utf8'));
-const star = () => JSON.parse(readFileSync(new URL('../apps/star/config.json', import.meta.url), 'utf8'));
+const star = () => JSON.parse(readFileSync(new URL('./fixtures/apps/star/config.json', import.meta.url), 'utf8'));
 const check = (c) => validateConfig(c, { providers: providerParams() });
 /** Sentence presets need words before each answer; a real app has them. */
 const withWords = (c) => { for (const [n, q] of c.questions.entries()) q.phrase ??= `words ${n}`; return c; };

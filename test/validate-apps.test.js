@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { validateApps } from '../scripts/validate-config.js';
 
-const workout = readFileSync(new URL('../apps/workout/config.json', import.meta.url), 'utf8');
+const workout = readFileSync(new URL('./fixtures/apps/workout/config.json', import.meta.url), 'utf8');
 
 function appsDir(apps) {
   const dir = mkdtempSync(join(tmpdir(), 'apps-'));
@@ -57,7 +57,7 @@ test('an app extend.js can register a new layout that then validates', async () 
 });
 
 test('CLI exits 0 for valid apps and prints a tick', () => {
-  const out = execFileSync('node', ['scripts/validate-config.js', 'workout'], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' });
+  const out = execFileSync('node', ['scripts/validate-config.js', '--dir', 'test/fixtures/apps', 'workout'], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' });
   assert.match(out, /✔ apps\/workout\/config\.json/);
 });
 

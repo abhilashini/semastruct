@@ -1,0 +1,75 @@
+{
+  "id": "star",
+  "title": "STAR Answer Coach",
+  "description": "Pick the kind of question and how senior you are, and get a structure for a STAR answer.",
+  "questions": [
+    {
+      "id": "competency",
+      "type": "single",
+      "label": "What is the interviewer testing?",
+      "options": [
+        {
+          "label": "Leadership"
+        },
+        {
+          "label": "Conflict"
+        },
+        {
+          "label": "Failure"
+        },
+        {
+          "label": "Teamwork"
+        },
+        {
+          "label": "Pressure"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "level",
+      "type": "single",
+      "label": "How senior are you?",
+      "options": [
+        {
+          "label": "Junior"
+        },
+        {
+          "label": "Mid-level"
+        },
+        {
+          "label": "Senior"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "length",
+      "type": "single",
+      "label": "How long do you have?",
+      "options": [
+        {
+          "label": "1 minute",
+          "maps_to": 60
+        },
+        {
+          "label": "2 minutes",
+          "maps_to": 120
+        }
+      ],
+      "required": true
+    }
+  ],
+  "data_source": {
+    "type": "local_matrix",
+    "file": "matrix.json"
+  },
+  "results": {
+    "layout": "response",
+    "fields": {}
+  },
+  "theme": {
+    "accent": "blush",
+    "voice": "serif"
+  }
+}

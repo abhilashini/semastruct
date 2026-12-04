@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MAX_LINK, decodeAnswers, describeAnswers, encodeAnswers } from '../core/answers.js';
 const adventure = JSON.parse(readFileSync(new URL('../apps/adventure/config.json', import.meta.url), 'utf8'));
-const workout = JSON.parse(readFileSync(new URL('../apps/workout/config.json', import.meta.url), 'utf8'));
+const workout = JSON.parse(readFileSync(new URL('./fixtures/apps/workout/config.json', import.meta.url), 'utf8'));
 const qs = adventure.questions;
 const mixed = workout.questions; // single, single, slider, single
 test('answers survive a trip through a link', () => {

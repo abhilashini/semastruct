@@ -5,7 +5,7 @@ import '../core/builtins.js';
 import { coverage } from '../core/admin/coverage.js';
 import { buildMatrix, validateMatrix } from '../core/matrix.js';
 import { validateConfig } from '../core/validate.js';
-const read = (f) => JSON.parse(readFileSync(new URL(`../apps/star/${f}`, import.meta.url), 'utf8'));
+const read = (f) => JSON.parse(readFileSync(new URL(`./fixtures/apps/star/${f}`, import.meta.url), 'utf8'));
 const config = read('config.json');
 const matrix = read('matrix.json');
 test('the STAR app is a valid matrix app, and every match names a real question and answer', () => {

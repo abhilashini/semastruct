@@ -5,7 +5,7 @@ import '../core/builtins.js';
 import { SENTENCE_TYPES } from '../core/themes.js';
 import { validateConfig } from '../core/validate.js';
 import { providerParams } from '../api/_providers/index.js';
-const workout = () => JSON.parse(readFileSync(new URL('../apps/workout/config.json', import.meta.url), 'utf8'));
+const workout = () => JSON.parse(readFileSync(new URL('./fixtures/apps/workout/config.json', import.meta.url), 'utf8'));
 const check = (c) => validateConfig(c, { providers: providerParams() });
 const paths = (c) => check(c).map((i) => i.path);
 test('a sentence needs words before every answer it can hold', () => {

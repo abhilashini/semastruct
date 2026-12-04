@@ -1,20 +1,26 @@
 // End-to-end check of the whole admin flow: rebuild the workout app using only the admin's form,
-// preview it, save it, run it, export it, generate it, and diff it against apps/workout.
+// preview it, save it, run it, export it, generate it, and diff it against the workout sample.
 //
 //   npm run e2e:admin                          temp copy of the repo, no real searches
 //   npm run e2e:admin -- --search              also do two real YouTube searches (200 quota units)
-//   npm run e2e:admin -- --into-repo --search  write apps/workout-admin/ into THIS repo and list it
+//   npm run e2e:admin -- --into-repo --search  write apps/workout-picker-admin-ui-version/ into THIS repo and list it
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonical, checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { addExample, sampleConfig } from './example-apps.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const INTO_REPO = process.argv.includes('--into-repo');
 const SEARCH = process.argv.includes('--search');
 const APP = { id: 'workout-picker-admin-ui-version', title: 'Workout picker (Admin UI version)' }; // the id is made from the name
+// What the form must build is the workout sample in test/fixtures/apps. The generator writes that sample once, in a scratch folder, so the
+// app.js and index.html the admin generates can be compared with what the generator itself writes. No app in apps/ is needed.
+const repoWorkout = sampleConfig('workout');
+const reference = mkdtempSync(join(tmpdir(), 'semastruct-ref-'));
+addExample(reference, 'workout', { id: repoWorkout.id, title: repoWorkout.title });
 
 const work = INTO_REPO ? ROOT : mkdtempSync(join(tmpdir(), 'semastruct-e2e-'));
 if (!INTO_REPO) {
@@ -94,7 +100,6 @@ try {
   await ev(`(() => { const i = document.querySelector('#param-maxResults'); i.value = '9'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await settle();
 
-  const repoWorkout = JSON.parse(readFileSync(join(work, 'apps/workout/config.json'), 'utf8'));
   const built = await draft();
   check('the form produced exactly the workout app (only id and title differ)', { ...built, id: repoWorkout.id, title: repoWorkout.title }, repoWorkout);
   check('live validation says valid', await ev('document.getElementById("validity").textContent'), '✓ All good');
@@ -147,15 +152,15 @@ try {
   const dir = join(work, 'apps', APP.id);
   check('files on disk', readdirSync(dir).sort(), ['app.js', 'config.json', 'index.html']);
 
-  console.log('7. diff against apps/workout');
+  console.log('7. diff against the workout sample');
   const generated = JSON.parse(readFileSync(join(dir, 'config.json'), 'utf8'));
-  check('config.json differs from apps/workout only in id and title', { ...generated, id: repoWorkout.id, title: repoWorkout.title }, repoWorkout);
-  check('app.js is identical', readFileSync(join(dir, 'app.js'), 'utf8'), readFileSync(join(work, 'apps/workout/app.js'), 'utf8'));
+  check('config.json differs from the workout sample only in id and title', { ...generated, id: repoWorkout.id, title: repoWorkout.title }, repoWorkout);
+  check('app.js is identical', readFileSync(join(dir, 'app.js'), 'utf8'), readFileSync(join(reference, 'apps/workout/app.js'), 'utf8'));
   const norm = (html, title) => html.replace(`<title>${title}</title>`, '<title>X</title>');
-  check('index.html is identical apart from the <title>', norm(readFileSync(join(dir, 'index.html'), 'utf8'), APP.title), norm(readFileSync(join(work, 'apps/workout/index.html'), 'utf8'), repoWorkout.title));
+  check('index.html is identical apart from the <title>', norm(readFileSync(join(dir, 'index.html'), 'utf8'), APP.title), norm(readFileSync(join(reference, 'apps/workout/index.html'), 'utf8'), repoWorkout.title));
   const manifest = JSON.parse(readFileSync(join(work, 'apps/index.json'), 'utf8')).apps;
   const listed = manifest.map((a) => a.id);
-  check('the manifest lists the original and the new app', [listed.includes('workout'), listed.includes(APP.id), listed.filter((id) => id === APP.id).length], [true, true, 1]);
+  check('the manifest lists the new app once, next to the others', [listed.length > 1, listed.includes(APP.id), listed.filter((id) => id === APP.id).length], [true, true, 1]);
   check('npm run validate passes on the result', spawnSync('node', ['scripts/validate-config.js'], { cwd: work, encoding: 'utf8' }).status, 0);
 
   console.log('8. the generated app and the home page');
@@ -171,8 +176,8 @@ try {
   await go(`${base}/`); await waitFor('document.querySelectorAll("#apps li").length > 1');
   const titles = await ev('[...document.querySelectorAll("#apps a strong")].map(s => s.textContent)');
   const paths = await ev('[...document.querySelectorAll("#apps a")].map(a => new URL(a.href).pathname)');
-  check('the home page lists the original and the new app', [titles.includes(APP.title), titles.includes(repoWorkout.title)], [true, true]);
-  check('...and their links open their folders', [paths.includes(`/apps/${APP.id}/`), paths.includes('/apps/workout/')], [true, true]);
+  check('the home page lists the new app, next to the others', [titles.includes(APP.title), titles.length > 1], [true, true]);
+  check('...and its link opens its folder', paths.includes(`/apps/${APP.id}/`), true);
 
   console.log(failures() ? `\n${failures()} FAILED` : '\nALL CHECKS PASSED', '| page errors:', b.errors.length ? b.errors.join('\n') : 'none');
   if (INTO_REPO && !failures()) console.log(`\nCreated apps/${APP.id}/ and listed it in apps/index.json. Run npm run dev and open ${'http://localhost:3000/'}`);
@@ -183,4 +188,5 @@ try {
 } finally {
   b?.close();
   server.kill();
+  rmSync(reference, { recursive: true, force: true });
 }

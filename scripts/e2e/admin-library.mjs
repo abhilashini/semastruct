@@ -7,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checker, freePort, openBrowser, sleep, startServer } from './cdp.mjs';
+import { addExample } from './example-apps.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const work = mkdtempSync(join(tmpdir(), 'semastruct-lib-'));
 execFileSync('rsync', ['-a', '--exclude', '.git', '--exclude', 'node_modules', '--exclude', '.env*', `${ROOT}/`, `${work}/`]);
+// The app this script clicks is its own: made in the temporary copy from a sample in test/fixtures/apps, so no real app is needed.
+const EXAMPLE = 'Example for the library check';
+addExample(work, 'workout', { id: 'library-example', title: EXAMPLE });
+const projectTitles = JSON.parse(readFileSync(join(work, 'apps/index.json'), 'utf8')).apps.map((a) => a.title);
 const port = await freePort();
 const server = startServer({ cwd: work, port });
 const { check, failures } = checker();
@@ -33,22 +38,22 @@ try {
   check('nothing saved yet says so kindly', await ev(`document.querySelector('#library .empty')?.textContent.includes('Nothing saved yet')`), true);
   console.log('built-in apps');
   const built = await tiles();
-  check('every built-in app is a tile (apps added later may be there too)', ['Micro Adventure Planner', 'STAR Answer Coach', 'Workout picker', 'Workout picker (Admin UI version)'].every((t) => built.includes(t)), true);
+  check('every app in the project\'s list is a tile, and so is the example this script made', [projectTitles.length > 1, projectTitles.includes(EXAMPLE), projectTitles.every((t) => built.includes(t))], [true, true, true]);
   check('there are no "Open" or "Open copy" buttons any more', await ev('[...document.querySelectorAll("#library button")].some(b => /^Open/.test(b.textContent))'), false);
-  check('an example without a picture still has a card, with a quiet pattern and no picture', await ev(`(() => { const r = ${tile('Workout picker')}; const art = r.querySelector('.art'); return [!!art, art.querySelector('img') === null, !!art.dataset.pat && !!art.dataset.tint, getComputedStyle(art).backgroundImage !== 'none', art.getBoundingClientRect().height > 40]; })()`), [true, true, true, true, true]);
+  check('an example without a picture still has a card, with a quiet pattern and no picture', await ev(`(() => { const r = ${tile(EXAMPLE)}; const art = r.querySelector('.art'); return [!!art, art.querySelector('img') === null, !!art.dataset.pat && !!art.dataset.tint, getComputedStyle(art).backgroundImage !== 'none', art.getBoundingClientRect().height > 40]; })()`), [true, true, true, true, true]);
   check('and its pattern is the very one the home page shows for the same app (the real home page, in a hidden frame)', await ev(`new Promise((resolve) => {
-    const mine = (() => { const a = ${tile('Workout picker')}.querySelector('.art'); return [a.dataset.pat, a.dataset.tint]; })();
+    const mine = (() => { const a = ${tile(EXAMPLE)}.querySelector('.art'); return [a.dataset.pat, a.dataset.tint]; })();
     const f = document.createElement('iframe'); f.style.display = 'none'; f.src = '/'; document.body.append(f);
     f.onload = () => setTimeout(() => {
-      const card = [...f.contentDocument.querySelectorAll('#apps li')].find((li) => li.querySelector('strong')?.textContent === 'Workout picker');
+      const card = [...f.contentDocument.querySelectorAll('#apps li')].find((li) => li.querySelector('strong')?.textContent === ${JSON.stringify(EXAMPLE)});
       const a = card?.querySelector('.art'); f.remove();
       resolve(!!a && !!a.dataset.pat && a.dataset.pat === mine[0] && a.dataset.tint === mine[1]);
     }, 1200);
   })`), true);
-  check('a built-in tile has a Run link and a menu with only the project delete (the dev server is local here)', await ev(`(() => { const r = ${tile('Workout picker')}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab')]; })()`), ['../../apps/workout/', true]);
-  await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`);
-  await waitFor('document.querySelector("[data-section=idea] input").value === "Workout picker"');
-  check('clicking the card goes to the editor, with an editable copy', [await screen(), await shown('#workspace'), await shown('#home'), await field('Give it a name'), (await status()).includes('editable copy') || (await status()).includes('copy')], ['editor', true, false, 'Workout picker', true]);
+  check('a built-in tile has a Run link and a menu with only the project delete (the dev server is local here)', await ev(`(() => { const r = ${tile(EXAMPLE)}; return [r.querySelector('a').getAttribute('href'), !!r.querySelector('.kebab')]; })()`), ['../../apps/library-example/', true]);
+  await ev(`${tile(EXAMPLE)}.querySelector('.app-main').click()`);
+  await waitFor('document.querySelector("[data-section=idea] input").value === ' + JSON.stringify(EXAMPLE));
+  check('clicking the card goes to the editor, with an editable copy', [await screen(), await shown('#workspace'), await shown('#home'), await field('Give it a name'), (await status()).includes('editable copy') || (await status()).includes('copy')], ['editor', true, false, EXAMPLE, true]);
 
   console.log('saving, then the tile of a saved app');
   await typeTitle('Library test'); 
@@ -69,7 +74,7 @@ try {
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   check('Escape closes it', await ev(`${tile('Library test')}.querySelector('.tile-menu').hidden`), true);
   await ev(`${tile('Library test')}.querySelector('.kebab').click()`);
-  await ev(`${tile('Workout picker')}.querySelector('a').focus()`);
+  await ev(`${tile(EXAMPLE)}.querySelector('a').focus()`);
   await ev('[...document.querySelectorAll("#library .app-row")][0].querySelector(".kebab")?.click()');
   check('opening one menu closes another', await ev('[...document.querySelectorAll(".tile-menu")].filter(m => !m.hidden).length <= 1'), true);
   await ev('document.getElementById("editor").click()');
@@ -95,8 +100,8 @@ try {
   const savedTiles = () => ev('[...document.querySelectorAll("#library .app-row")].filter(r => r.querySelector(".tag").textContent === "Saved here").map(r => r.querySelector("strong").textContent)');
   await typeTitle('Edited but not saved');
   check('renaming a saved app renames its folder too, while the saved copy waits under its old name', [await ev('JSON.parse(localStorage["semastruct.draft"]).config.id'), (await tiles()).includes('Library test')], ['edited-but-not-saved', true]);
-  await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(300);
-  check('opening another app with unsaved changes goes straight ahead, and sets the unsaved work aside', [await field('Give it a name'), (await status()).includes('kept in My apps'), (await stashTiles())], ['Workout picker', true, ['Edited but not saved']]);
+  await ev(`${tile(EXAMPLE)}.querySelector('.app-main').click()`); await sleep(300);
+  check('opening another app with unsaved changes goes straight ahead, and sets the unsaved work aside', [await field('Give it a name'), (await status()).includes('kept in My apps'), (await stashTiles())], [EXAMPLE, true, ['Edited but not saved']]);
   const enter = async () => {
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13 });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
@@ -156,9 +161,9 @@ try {
   check('importing over unsaved work goes ahead at once, and sets that work aside', [await field('Give it a name'), (await status()).includes('kept in My apps'), await stashTiles()], ['Imported one', true, ['Work in progress']]);
   await importWith('Imported two'); await sleep(600);
   check('importing again works at once too (this used to ask again and again)', [await field('Give it a name'), await stashTiles()], ['Imported two', ['Imported one']]);
-  await ev(`${tile('Workout picker')}.querySelector('.app-main').click()`); await sleep(500);
+  await ev(`${tile(EXAMPLE)}.querySelector('.app-main').click()`); await sleep(500);
   await toolbar('Save'); await sleep(300);
-  check('a saved app, with nothing unsaved, starts over in one press, and stays saved', await (async () => { const was = (await savedTiles()).includes('Workout picker'); await press(); await sleep(400); return [was, (await draftNow()).config.title, (await savedTiles()).includes('Workout picker')]; })(), [true, 'My app', true]);
+  check('a saved app, with nothing unsaved, starts over in one press, and stays saved', await (async () => { const was = (await savedTiles()).includes(EXAMPLE); await press(); await sleep(400); return [was, (await draftNow()).config.title, (await savedTiles()).includes(EXAMPLE)]; })(), [true, 'My app', true]);
   console.log('deleting an example (only on the local dev server)');
   await ev(`document.querySelector('[data-action="home"]')?.click()`); await sleep(200);
   const exampleMenu = (title) => `${tile(title)}.querySelector('.tile-menu button')`;

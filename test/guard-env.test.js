@@ -44,7 +44,7 @@ test('a script started through a symlinked path still runs (it must not exit 0 a
   symlinkSync(root, link);
   for (const [script, args, expectCode, expectText] of [
     ['scripts/create-app.js', [], 2, /Usage: npm run create-app/],
-    ['scripts/validate-config.js', ['--dir', join(link, 'apps')], 0, /apps\/workout\/config\.json/],
+    ['scripts/validate-config.js', ['--dir', join(link, 'test/fixtures/apps')], 0, /apps\/workout\/config\.json/],
   ]) {
     const r = spawnSync('node', [join(link, script), ...args], { encoding: 'utf8' });
     assert.equal(r.status, expectCode, `${script}: ${r.stderr}`);

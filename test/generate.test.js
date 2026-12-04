@@ -12,7 +12,7 @@ import { validateApps } from '../scripts/validate-config.js';
 
 const providers = providerParams();
 const opts = { providers };
-const workout = JSON.parse(readFileSync(new URL('../apps/workout/config.json', import.meta.url), 'utf8'));
+const workout = JSON.parse(readFileSync(new URL('./fixtures/apps/workout/config.json', import.meta.url), 'utf8'));
 const matrixApp = () => ({
   config: { ...blankConfig(), id: 'star', title: 'STAR helper', data_source: { type: 'local_matrix', file: 'matrix.json' }, results: { layout: 'highlight', fields: { body: 'text' } } },
   matrix: { parts: [{ id: 'a', text: 'Hello {{topic}}.' }] },
@@ -130,7 +130,7 @@ test('the repo manifest lists every repo app', async () => {
 });
 test('an app with a drawing as its cover gets that drawing as its thumbnail; any other app has none', () => {
   const dir = mkdtempSync(join(tmpdir(), 'semastruct-thumb-'));
-  const base = JSON.parse(readFileSync(new URL('../apps/workout/config.json', import.meta.url), 'utf8'));
+  const base = JSON.parse(readFileSync(new URL('./fixtures/apps/workout/config.json', import.meta.url), 'utf8'));
   generateApp(dir, { config: { ...base, id: 'with-drawing', theme: { cover: 'running' } } }, { providers: providerParams() });
   generateApp(dir, { config: { ...base, id: 'with-pattern', theme: { cover: 'rings' } } }, { providers: providerParams() });
   generateApp(dir, { config: { ...base, id: 'with-nothing' } }, { providers: providerParams() });

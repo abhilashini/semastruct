@@ -19,8 +19,8 @@ test('state notifies subscribers with the change kind and can unsubscribe', () =
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
 
 test('loadRepoApps keeps only well-formed entries and never throws', async () => {
-  const apps = await loadRepoApps(async () => json({ apps: [{ id: 'workout', title: 'W' }, { id: '../x', title: 'bad' }, { id: 'ok' }, null, { id: 'two', title: 'T' }] }));
-  assert.deepEqual(apps.map((a) => a.id), ['workout', 'two']);
+  const apps = await loadRepoApps(async () => json({ apps: [{ id: 'sample-api', title: 'W' }, { id: '../x', title: 'bad' }, { id: 'ok' }, null, { id: 'two', title: 'T' }] }));
+  assert.deepEqual(apps.map((a) => a.id), ['sample-api', 'two']);
   assert.deepEqual(await loadRepoApps(async () => json({}, 404)), []);
   assert.deepEqual(await loadRepoApps(async () => { throw new Error('offline'); }), []);
   assert.deepEqual(await loadRepoApps(async () => json({ apps: 'nope' })), []);
@@ -30,14 +30,14 @@ test('loadRepoApp reads the config and, for a matrix app, its matrix file', asyn
   const calls = [];
   const fetchFn = async (url) => {
     calls.push(url);
-    if (url === '/apps/star/config.json') return json({ id: 'star', data_source: { type: 'local_matrix', file: 'sentences.json' } });
-    if (url === '/apps/star/sentences.json') return json({ parts: [] });
-    if (url === '/apps/workout/config.json') return json({ id: 'workout', data_source: { type: 'api' } });
+    if (url === '/apps/sample-matrix/config.json') return json({ id: 'sample-matrix', data_source: { type: 'local_matrix', file: 'sentences.json' } });
+    if (url === '/apps/sample-matrix/sentences.json') return json({ parts: [] });
+    if (url === '/apps/sample-api/config.json') return json({ id: 'sample-api', data_source: { type: 'api' } });
     return json({}, 404);
   };
-  assert.deepEqual(await loadRepoApp(fetchFn, 'star'), { config: { id: 'star', data_source: { type: 'local_matrix', file: 'sentences.json' } }, matrix: { parts: [] } });
-  assert.equal((await loadRepoApp(fetchFn, 'workout')).matrix, undefined);
-  assert.deepEqual(calls.filter((c) => c.includes('workout')), ['/apps/workout/config.json']);
+  assert.deepEqual(await loadRepoApp(fetchFn, 'sample-matrix'), { config: { id: 'sample-matrix', data_source: { type: 'local_matrix', file: 'sentences.json' } }, matrix: { parts: [] } });
+  assert.equal((await loadRepoApp(fetchFn, 'sample-api')).matrix, undefined);
+  assert.deepEqual(calls.filter((c) => c.includes('sample-api')), ['/apps/sample-api/config.json']);
   await assert.rejects(loadRepoApp(fetchFn, 'missing'), /Could not load/);
 });
 
