@@ -36,6 +36,11 @@
       "image": "/core/covers/running.svg"
     },
     {
+      "id": "pick-a-workout",
+      "title": "Pick a workout",
+      "description": "Want to exercise but unable to decide? Try this to narrow down your choices and get started."
+    },
+    {
       "id": "resume-star-v1",
       "title": "Resume Star v1",
       "description": "Given a sentence rewrite it in STAR format"

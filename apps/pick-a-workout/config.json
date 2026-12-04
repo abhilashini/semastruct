@@ -1,0 +1,104 @@
+{
+  "id": "pick-a-workout",
+  "title": "Pick a workout",
+  "questions": [
+    {
+      "id": "how_is_your_energy",
+      "type": "single",
+      "label": "How is your energy?",
+      "options": [
+        {
+          "label": "Drained",
+          "maps_to": "gentle"
+        },
+        {
+          "label": "Okay",
+          "maps_to": "moderate"
+        },
+        {
+          "label": "Fired up",
+          "maps_to": "intense"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "what_do_you_want_out_of_it",
+      "type": "single",
+      "label": "What do you want out of it?",
+      "options": [
+        {
+          "label": "Relax",
+          "maps_to": "relaxing"
+        },
+        {
+          "label": "Strength",
+          "maps_to": "strength"
+        },
+        {
+          "label": "Cardio",
+          "maps_to": "cardio"
+        },
+        {
+          "label": "Flexibility",
+          "maps_to": "stretching"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "minutes_available",
+      "type": "slider",
+      "label": "Minutes available",
+      "min": 5,
+      "max": 60,
+      "step": 5,
+      "default": 20
+    },
+    {
+      "id": "equipment",
+      "type": "single",
+      "label": "Equipment",
+      "options": [
+        {
+          "label": "None",
+          "maps_to": "no equipment"
+        },
+        {
+          "label": "Dumbbells",
+          "maps_to": "dumbbell"
+        },
+        {
+          "label": "Water bottles",
+          "maps_to": "water bottle"
+        }
+      ]
+    }
+  ],
+  "data_source": {
+    "type": "api",
+    "provider": "youtube",
+    "params": {
+      "q": "{{how_is_your_energy}} {{what_do_you_want_out_of_it}} {{equipment}} {{minutes_available}} minute workout"
+    }
+  },
+  "results": {
+    "layout": "grid",
+    "fields": {
+      "title": "snippet.title",
+      "subtitle": "snippet.channelTitle",
+      "image": "snippet.thumbnails.medium.url",
+      "link": "https://www.youtube.com/watch?v={{id.videoId}}"
+    }
+  },
+  "description": "Want to exercise but unable to decide? Try this to narrow down your choices and get started.",
+  "transform": {
+    "limit": 9
+  },
+  "theme": {
+    "structure": "stepper",
+    "layout": "beside",
+    "accent": "matcha",
+    "mode": "light"
+  }
+}
