@@ -1,0 +1,102 @@
+{
+  "id": "git-rescue",
+  "title": "Git rescue",
+  "description": "Pick what went wrong in git and where your work is now. You'll get the commands to fix it, and a warning if a step could lose your work.",
+  "questions": [
+    {
+      "id": "what_happened",
+      "type": "single",
+      "label": "What happened?",
+      "required": true,
+      "options": [
+        {
+          "label": "I want to undo my last commit"
+        },
+        {
+          "label": "I need to fix my last commit (message or forgotten file)"
+        },
+        {
+          "label": "I committed on the wrong branch"
+        },
+        {
+          "label": "I started work on the wrong branch (not committed yet)"
+        },
+        {
+          "label": "I want to throw away my uncommitted changes"
+        },
+        {
+          "label": "I added or committed a file by mistake"
+        },
+        {
+          "label": "I'm stuck in a merge conflict"
+        },
+        {
+          "label": "Git says 'rejected' or 'divergent branches'"
+        },
+        {
+          "label": "Git says 'HEAD detached'"
+        },
+        {
+          "label": "I want my branch to match the remote exactly"
+        },
+        {
+          "label": "A merge or rebase went wrong"
+        },
+        {
+          "label": "I lost commits, a branch, or a file"
+        },
+        {
+          "label": "reset --hard or clean wiped my work"
+        },
+        {
+          "label": "The server refused a big file"
+        },
+        {
+          "label": "I committed a secret (key or password)"
+        },
+        {
+          "label": "I force-pushed over someone's work"
+        },
+        {
+          "label": "None of these fit"
+        }
+      ]
+    },
+    {
+      "id": "where_is_it_now",
+      "type": "single",
+      "label": "Where is it now?",
+      "required": true,
+      "options": [
+        {
+          "label": "Only on my machine"
+        },
+        {
+          "label": "Pushed, only I use the branch"
+        },
+        {
+          "label": "Pushed, others use the branch"
+        },
+        {
+          "label": "Pushed, not sure who uses it"
+        }
+      ]
+    }
+  ],
+  "data_source": {
+    "type": "local_matrix",
+    "file": "matrix.json"
+  },
+  "results": {
+    "layout": "response",
+    "fields": {}
+  },
+  "theme": {
+    "structure": "compact",
+    "mode": "dark",
+    "backdrop": "dots",
+    "voice": "poster",
+    "accent": "blush",
+    "size": "large"
+  }
+}

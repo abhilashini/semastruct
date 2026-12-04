@@ -16,6 +16,11 @@
       "description": "Given a category, find recipes in that category"
     },
     {
+      "id": "git-rescue",
+      "title": "Git rescue",
+      "description": "Pick what went wrong in git and where your work is now. You'll get the commands to fix it, and a warning if a step could lose your work."
+    },
+    {
       "id": "memory-tricks",
       "title": "Memory tricks"
     },
