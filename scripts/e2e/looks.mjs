@@ -174,6 +174,10 @@ try {
   check('submitting with a required blank empty marks it and says so', [await ev(`document.querySelectorAll('.sentence .invalid').length`), await ev(`document.querySelector('.sentence-error').textContent`)], [2, 'Please fill in the highlighted blanks.']);
   await ev(`(() => { const i = document.querySelector('.sentence .blank > input'); i.value = 'Mysuru'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   check('typing in a blank writes the real text answer', await ev(`document.querySelector('.field input[type=text]').value`), 'Mysuru');
+  await ev(`(() => { const i = document.querySelector('.sentence .blank > input'); i.value = 'Milford '; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  check('a space typed after a word stays in the blank, so a two-word name can be typed', await ev(`document.querySelector('.sentence .blank > input').value`), 'Milford ');
+  await ev(`(() => { const i = document.querySelector('.sentence .blank > input'); i.value = 'Milford Sound'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  check('...and the answer is the whole name', await ev(`document.querySelector('.field input[type=text]').value`), 'Milford Sound');
   await ev(`document.querySelectorAll('.field')[2].querySelector('input').click(); document.querySelectorAll('.field')[2].querySelector('input').dispatchEvent(new Event('change', { bubbles: true }))`);
   check('answers written from outside show in the blanks', (await blanks()).every((t) => t && t !== '\u2026'), true);
 

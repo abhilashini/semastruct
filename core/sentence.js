@@ -41,7 +41,8 @@ export function buildSentence(controls, { onChange }) {
       const input = /** @type {HTMLInputElement} */ (h('input', { type: 'text', 'aria-label': q.label, placeholder: q.placeholder ?? '…', maxlength: q.maxLength ?? 200, autocomplete: 'off' }));
       trigger = input;
       const fit = () => { input.size = Math.max(5, (input.value || input.placeholder).length + 1); };
-      refresh = () => { input.value = String(ui.read() ?? ''); fit(); };
+      // The answer is trimmed; do not echo that back while typing, or a space after a word is erased as it is typed.
+      refresh = () => { const v = String(ui.read() ?? ''); if (v !== input.value.trim()) input.value = v; fit(); };
       input.addEventListener('input', () => { ui.write(input.value); fit(); onChange(); });
       wrap.append(input);
     } else {
